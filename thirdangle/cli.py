@@ -16,6 +16,7 @@ def main(argv=None):
     g.add_argument("--per-level", type=int, default=4)
     g.add_argument("--families", default="mirror,match,count")
     g.add_argument("--levels", default="1,2,3,4")
+    g.add_argument("--photo-twins", type=int, default=0, help="photo twins per family-level (match, count)")
 
     e = sub.add_parser("eval", help="run models over a dataset")
     e.add_argument("--data", default="data/pilot")
@@ -44,7 +45,8 @@ def main(argv=None):
     if a.cmd == "generate":
         from .generate import build
         fams = a.families.split(",")
-        build(Path(a.out), a.seed, {f: a.per_level for f in fams}, tuple(int(x) for x in a.levels.split(",")), fams)
+        build(Path(a.out), a.seed, {f: a.per_level for f in fams}, tuple(int(x) for x in a.levels.split(",")), fams,
+              photo_twins=a.photo_twins)
     elif a.cmd == "eval":
         from .eval.run import run
         fams = set(a.families.split(",")) if a.families else None

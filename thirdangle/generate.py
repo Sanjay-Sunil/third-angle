@@ -4,8 +4,12 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import copy
+import shutil
+
+from . import degrade
 from .families import count, match, mirror
-from .items import Item, write_dataset
+from .items import Item, sha256_file, write_dataset
 
 FAMILIES = ("mirror", "match", "count")
 
@@ -14,8 +18,20 @@ def item_seed(master: int, family: str, level: int, idx: int) -> int:
     return (master * 1_000_003 + FAMILIES.index(family) * 10_007 + level * 101 + idx) % (2**31)
 
 
+def make_twin(item: Item, out_dir: Path, medium: str) -> Item:
+    """Same task, same answer, image re-shot through a medium (photocopy / phone photo)."""
+    twin = copy.deepcopy(item)
+    twin.id = f"{item.id}-{medium}"
+    twin.image = f"images/{twin.id}.png"
+    shutil.copy(Path(out_dir) / item.image, Path(out_dir) / twin.image)
+    degrade.apply(Path(out_dir) / twin.image, medium, item.seed)
+    twin.dials = {**item.dials, "medium": medium, "twin_of": item.id}
+    twin.image_sha256 = sha256_file(Path(out_dir) / twin.image)
+    return twin
+
+
 def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, levels=(1, 2, 3, 4),
-          families=FAMILIES, log=print) -> list[Item]:
+          families=FAMILIES, log=print, photo_twins: int = 0, medium: str = "photo") -> list[Item]:
     out_dir = Path(out_dir)
     per_level = per_level or {f: 10 for f in families}
     items: list[Item] = []
@@ -31,6 +47,8 @@ def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, le
                 else:
                     it = count.make(s, lvl, out_dir, i)
                 items.append(it)
+                if i < photo_twins and fam != "mirror":
+                    items.append(make_twin(it, out_dir, medium))
             log(f"[generate] {fam} L{lvl}: {per_level[fam]} items ({time.time() - t0:.1f}s)")
     write_dataset(items, out_dir)
     return items

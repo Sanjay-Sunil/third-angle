@@ -24,6 +24,12 @@ from .items import Item, read_dataset, sha256_file
 
 
 def rebuild(item: Item, tmp: Path) -> Item:
+    twin_of = item.dials.get("twin_of")
+    if twin_of:
+        from .generate import make_twin
+        base = copy.deepcopy(item)
+        base.id, base.dials = twin_of, {k: v for k, v in item.dials.items() if k not in ("medium", "twin_of")}
+        return make_twin(rebuild(base, tmp), tmp, item.dials["medium"])
     idx = int(item.id.rsplit("-", 1)[1])
     if item.family == "mirror":
         return mirror.make(item.seed, item.level, item.answer if item.answer in ("same", "mirror") else "same", tmp, idx)
