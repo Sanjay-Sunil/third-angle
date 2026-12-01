@@ -84,3 +84,80 @@ def mirror_relation_by_determinant(a, b) -> str | None:
     if len(found) == 1:
         return found.pop()
     return None  # unrelated, or achiral (both)
+
+
+
+def _silhouette_model(cells, no_overhang=True):
+    """CP-SAT model over every part matching the three silhouettes (optionally with no overhangs)."""
+    cells = voxel.normalize(cells)
+    X, Y, Z = voxel.dims(cells)
+    sil = {v: voxel.silhouette(cells, v) for v in ("front", "top", "right")}
+    m = cp_model.CpModel()
+    var = {}
+    for x in range(X):
+        for y in range(Y):
+            for z in range(Z):
+                if (x, z) in sil["front"] and (x, y) in sil["top"] and (y, z) in sil["right"]:
+                    var[(x, y, z)] = m.NewBoolVar(f"c{x}_{y}_{z}")
+    for view in ("front", "top", "right"):
+        u, v, _d, _ = voxel.VIEWS[view]
+        for (a, b) in sil[view]:
+            m.AddBoolOr([bv for c, bv in var.items() if c[u] == a and c[v] == b])
+    if no_overhang:
+        for (x, y, z), bv in var.items():
+            below = var.get((x, y, z - 1))
+            if z > 0:
+                if below is None:
+                    m.Add(bv == 0)
+                else:
+                    m.AddImplication(bv, below)
+    return m, var, cells
+
+
+def section_cells(cells, cut) -> frozenset:
+    """Cross-section of a voxel part. ("z", k): (x, y) cells at height k; ("x", k): (y, z) cells at x = k."""
+    axis, k = cut
+    if axis == "z":
+        return frozenset((x, y) for x, y, z in cells if z == k)
+    return frozenset((y, z) for x, y, z in cells if x == k)
+
+
+def section_forced(cells, cut, no_overhang=True) -> bool:
+    """True if every part matching the drawing (silhouettes, no overhangs) has the same cross-section."""
+    m0, var, cells = _silhouette_model(cells, no_overhang)
+    truth = section_cells(cells, cut)
+    axis, k = cut
+    plane = [c for c in var if (c[2] == k if axis == "z" else c[0] == k)]
+    for c in plane:
+        m, v2, _ = _silhouette_model(cells, no_overhang)
+        key = (c[0], c[1]) if axis == "z" else (c[1], c[2])
+        m.Add(v2[c] == (0 if key in truth else 1))  # try to flip this cell
+        s = cp_model.CpSolver()
+        s.parameters.max_time_in_seconds = 5
+        if s.Solve(m) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            return False
+    return True
+
+
+def fits_into_box(piece, other, box) -> bool:
+    """Exhaustive search: can `piece` and `other` (each turned freely) fill the box exactly?"""
+    bx, by, bz = box
+    full = {(x, y, z) for x in range(bx) for y in range(by) for z in range(bz)}
+    if len(piece) + len(other) != len(full):
+        return False
+    target = voxel.canonical(other)
+    seen = set()
+    for R in voxel.ROTATIONS:
+        p = voxel.rotate(piece, R)
+        px, py, pz = voxel.dims(p)
+        if px > bx or py > by or pz > bz or p in seen:
+            continue
+        seen.add(p)
+        for dx in range(bx - px + 1):
+            for dy in range(by - py + 1):
+                for dz in range(bz - pz + 1):
+                    placed = {(x + dx, y + dy, z + dz) for x, y, z in p}
+                    rest = full - placed
+                    if voxel.is_connected(rest) and voxel.canonical(rest) == target:
+                        return True
+    return False

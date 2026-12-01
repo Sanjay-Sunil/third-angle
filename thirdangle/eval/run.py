@@ -32,6 +32,10 @@ REWORDED = {
     "match": ("Four isometric sketches (A, B, C, D) appear under a third-angle drawing that shows front, top and "
               "right-side views of one cube-built part (dashed lines mark hidden edges). Only one sketch is that "
               "part. Give its letter: A, B, C or D."),
+    "section": ("Look at the cutting plane A-A on the drawing (arrows give the viewing direction). Pick the hatched "
+                "shape A, B, C or D that is the true cross-section, oriented like the matching view. Give one letter."),
+    "assembly": ("One of the four pieces A-D can be turned (not mirrored) to join the given piece into a complete "
+                 "solid block with no gaps. Give the letter of that piece."),
     "count": ("Count the identical unit cubes in the part shown by this orthographic drawing (front, top and "
               "right-side views; dashed lines are hidden edges). No cube floats: each sits on the ground or on "
               "another cube. Reply with one integer."),

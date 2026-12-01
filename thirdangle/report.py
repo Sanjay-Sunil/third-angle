@@ -19,8 +19,9 @@ from .items import read_dataset  # noqa: E402
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
 INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e6e5e1", "#fcfcfb"
 MODEL_ORDER = ["claude:haiku", "claude:sonnet", "claude:opus", "codex:default", "gemini:default"]
-CHANCE = {"mirror": 0.5, "match": 0.25, "count": None}
-FAMILY_TITLE = {"mirror": "Mirror or rotation (F3)", "match": "Views to isometric (F2)", "count": "Count from three views (F1)"}
+CHANCE = {"mirror": 0.5, "match": 0.25, "count": None, "section": 0.25, "assembly": 0.25}
+FAMILY_TITLE = {"mirror": "Mirror or rotation (F3)", "match": "Views to isometric (F2)", "count": "Count from three views (F1)",
+                "section": "Section view A-A (F4)", "assembly": "Assembly fit (F5)"}
 
 
 NICE = {"agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen", "codex:gpt-6-luna": "GPT-6 Luna",
@@ -49,7 +50,7 @@ def _style(ax):
 
 def chart_levels(rows, human_rows, path: Path):
     img = [r for r in rows if r["mode"] == "image"]
-    fams = [f for f in ("mirror", "match", "count") if any(r["family"] == f for r in img)]
+    fams = [f for f in ("mirror", "match", "count", "section", "assembly") if any(r["family"] == f for r in img)]
     models = sorted({r["model"] for r in img})
     cmap, ordered = _color_map(models)
     fig, axes = plt.subplots(1, len(fams), figsize=(4.2 * len(fams), 3.6), sharey=True, facecolor=SURFACE)

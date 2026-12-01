@@ -145,7 +145,7 @@ def projection_symbol(cv: Canvas, x: float, y: float, first_angle: bool, s: floa
 
 
 def three_view_sheet(cells, unit: float = 30, convention: str = "third", hidden_lines: bool = True,
-                     labels: bool = True, title: str | None = None) -> Canvas:
+                     labels: bool = True, title: str | None = None, cut: tuple | None = None) -> Canvas:
     """A standard three-view drawing (front, top, right) with aligned views and one scale."""
     cells = voxel.normalize(cells)
     X, Y, Z = voxel.dims(cells)
@@ -184,6 +184,8 @@ def three_view_sheet(cells, unit: float = 30, convention: str = "third", hidden_
                "front": (front_x + X * unit / 2, margin + top_h - 8),
                "right": (right_x + Y * unit / 2, margin + top_h - 8)}
         cv.width = margin * 2 + Y * unit + gap + X * unit
+    if cut is not None and third:
+        _cutting_plane(cv, cut, front_x, front_base, top_y_base, X, Y, unit)
     if labels:
         names = {"front": "FRONT", "top": "TOP", "right": "RIGHT SIDE"}
         for k, (x, y) in pos.items():
@@ -266,3 +268,58 @@ def iso_extent(cells, unit, view_dir=ISO_DIR):
             pts.append(np.add(c, corner))
     pts = np.array(pts, dtype=float)
     return (np.ptp(pts @ right)) * unit, (np.ptp(pts @ upv)) * unit
+
+
+def _arrow(cv, x, y, dx, dy, s=10):
+    """Filled arrowhead at (x, y) pointing along (dx, dy)."""
+    import math
+    a = math.atan2(dy, dx)
+    p1 = (x - s * math.cos(a - 0.45), y - s * math.sin(a - 0.45))
+    p2 = (x - s * math.cos(a + 0.45), y - s * math.sin(a + 0.45))
+    cv.add(f'<polygon points="{x:.1f},{y:.1f} {p1[0]:.1f},{p1[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}" fill="{INK}"/>')
+
+
+def _cutting_plane(cv, cut, front_x, front_base, top_y_base, X, Y, unit):
+    """ISO cutting-plane line (thin chain, thick ends) with view arrows and letters A.
+
+    ("z", k): horizontal cut at height k+0.5 drawn on the FRONT view, viewed from above.
+    ("x", k): vertical cut at x = k+0.5 drawn on the TOP view, viewed from the right (toward -x).
+    """
+    axis, k = cut
+    dash = f'stroke="{INK}" stroke-width="1.3" stroke-dasharray="{unit * 0.5:.0f},{unit * 0.12:.0f},{unit * 0.08:.0f},{unit * 0.12:.0f}"'
+    ext = 0.7 * unit
+    if axis == "z":
+        y = front_base - (k + 0.5) * unit
+        x1, x2 = front_x - ext, front_x + X * unit + ext
+        cv.add(f'<line x1="{x1:.1f}" y1="{y:.1f}" x2="{x2:.1f}" y2="{y:.1f}" {dash}/>')
+        for x in (x1, x2):
+            cv.add(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{y + 18:.1f}" stroke="{INK}" stroke-width="2"/>')
+            _arrow(cv, x, y + 22, 0, 1)
+            cv.text(x, y - 6, "A", size=14, weight="bold")
+    else:
+        x = front_x + (k + 0.5) * unit
+        y1, y2 = top_y_base + ext, top_y_base - Y * unit - ext
+        cv.add(f'<line x1="{x:.1f}" y1="{y1:.1f}" x2="{x:.1f}" y2="{y2:.1f}" {dash}/>')
+        for y in (y1, y2):
+            cv.add(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x - 18:.1f}" y2="{y:.1f}" stroke="{INK}" stroke-width="2"/>')
+            _arrow(cv, x - 22, y, -1, 0)
+            cv.text(x + 12, y + 5, "A", size=14, weight="bold", anchor="start")
+
+
+def section_shape(cv, cells2d, ox, oy, unit, label=None):
+    """A hatched 2D section (set of (u, v) cells), bottom-left at (ox, oy)."""
+    cells2d = set(cells2d)
+    pid = f"h{abs(hash(frozenset(cells2d))) % 10**8}"
+    cv.add(f'<defs><pattern id="{pid}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+           f'<line x1="0" y1="0" x2="0" y2="8" stroke="{INK}" stroke-width="1.4"/></pattern></defs>')
+    for (u, v) in cells2d:
+        cv.add(f'<rect x="{ox + u * unit:.1f}" y="{oy - (v + 1) * unit:.1f}" width="{unit:.1f}" height="{unit:.1f}" '
+               f'fill="url(#{pid})" stroke="none"/>')
+    for (u, v) in cells2d:  # outline only where the region ends
+        for du, dv, x1, y1, x2, y2 in ((-1, 0, 0, 0, 0, 1), (1, 0, 1, 0, 1, 1), (0, -1, 0, 0, 1, 0), (0, 1, 0, 1, 1, 1)):
+            if (u + du, v + dv) not in cells2d:
+                cv.add(f'<line x1="{ox + (u + x1) * unit:.1f}" y1="{oy - (v + y1) * unit:.1f}" '
+                       f'x2="{ox + (u + x2) * unit:.1f}" y2="{oy - (v + y2) * unit:.1f}" stroke="{INK}" stroke-width="2.2" stroke-linecap="square"/>')
+    if label:
+        w = (max(u for u, _ in cells2d) + 1) * unit
+        cv.text(ox + w / 2, oy + 28, label, size=18, weight="bold")

@@ -19,7 +19,7 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .families import count, match, mirror
+from .families import assembly, count, match, mirror, section
 from .items import Item, read_dataset, sha256_file
 
 
@@ -35,6 +35,10 @@ def rebuild(item: Item, tmp: Path) -> Item:
         return mirror.make(item.seed, item.level, item.answer if item.answer in ("same", "mirror") else "same", tmp, idx)
     if item.family == "match":
         return match.make(item.seed, item.level, tmp, idx, item.dials.get("shift", 0))
+    if item.family == "section":
+        return section.make(item.seed, item.level, tmp, idx)
+    if item.family == "assembly":
+        return assembly.make(item.seed, item.level, tmp, idx)
     return count.make(item.seed, item.level, tmp, idx, item.dials.get("convention", "third"))
 
 

@@ -8,10 +8,10 @@ import copy
 import shutil
 
 from . import degrade
-from .families import count, match, mirror
+from .families import assembly, count, match, mirror, section
 from .items import Item, sha256_file, write_dataset
 
-FAMILIES = ("mirror", "match", "count")
+FAMILIES = ("mirror", "match", "count", "section", "assembly")
 
 
 def item_seed(master: int, family: str, level: int, idx: int) -> int:
@@ -47,11 +47,15 @@ def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, le
                     it = match.make(s, lvl, out_dir, i)
                     if circular:
                         items.extend(match.make(s, lvl, out_dir, i, k) for k in (1, 2, 3))
+                elif fam == "section":
+                    it = section.make(s, lvl, out_dir, i)
+                elif fam == "assembly":
+                    it = assembly.make(s, lvl, out_dir, i)
                 else:
                     conv = "first" if (first_angle_mix and i % 2 == 1) else "third"
                     it = count.make(s, lvl, out_dir, i, conv)
                 items.append(it)
-                if i < photo_twins and fam != "mirror":
+                if i < photo_twins and fam in ("match", "count"):
                     items.append(make_twin(it, out_dir, medium))
             log(f"[generate] {fam} L{lvl}: {per_level[fam]} items ({time.time() - t0:.1f}s)")
     write_dataset(items, out_dir)
