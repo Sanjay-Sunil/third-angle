@@ -31,6 +31,15 @@ def main(argv=None):
     r.add_argument("--by", default="model,mode,family,level")
     r.add_argument("--json", action="store_true")
 
+    st = sub.add_parser("study", help="build the human study page")
+    st.add_argument("--data", default="data/pilot")
+    st.add_argument("--out", default="out/study")
+    st.add_argument("--n", type=int, default=0)
+
+    ss = sub.add_parser("study-score", help="score human study exports")
+    ss.add_argument("--data", default="data/pilot")
+    ss.add_argument("exports", nargs="+")
+
     a = ap.parse_args(argv)
     if a.cmd == "generate":
         from .generate import build
@@ -41,6 +50,14 @@ def main(argv=None):
         fams = set(a.families.split(",")) if a.families else None
         run(Path(a.data), a.models.split(","), a.modes.split(","), Path(a.out), a.workers,
             (lambda i: i.family in fams) if fams else None, a.repeats)
+    elif a.cmd == "study":
+        from .study import build_study
+        print(build_study(Path(a.data), Path(a.out), a.n or None))
+    elif a.cmd == "study-score":
+        from .eval.score import table
+        from .study import score_study
+        print(table(score_study(Path(a.data), [Path(x) for x in a.exports]),
+                    ["family", "level", "n", "acc", "ci_lo", "ci_hi", "median_seconds"]))
     elif a.cmd == "report":
         from .eval.score import consistency, load, summarize, table
         recs = load(Path(a.runs))
