@@ -15,11 +15,12 @@ where models break.
 
 | Model (via CLI) | Mirror | Match (views to isometric) | Count |
 | --- | --- | --- | --- |
-| Gemini 4 Hydrogen (`agy`) | 20/20 on levels 1-4 (levels 5-6 pending quota) | 89% (L1 100%, L3 81%) | 93% |
+| Gemini 4 Hydrogen (`agy`) | 93% overall: 100% on L1-L4, 80% on L5, 67% on L6 | 88% (L1 100%, L3 81%) | 94% (L4 88%) |
 | GPT-6 Luna (`codex`, levels 3+) | 33% (L6 17%, below chance) | 31%; 0/12 under circular eval | 75% |
 | Claude Opus (pilot, levels 3-4) | 8/8 | 5/8 | - |
 | Claude Sonnet / Haiku (pilot) | about chance, answers "mirror" almost always | 1/8, 3/10 | - |
 
+- Difficulty dials bite even on the strongest model: Gemini 4 Hydrogen falls from 100% (mirror L1-L4) to 80% (L5, line drawing from a new viewpoint) and 67% (L6, odd one out); small samples (n=3-6), so treat as a trend.
 - The task separates frontier models sharply: one model is near the ceiling while another is below chance on the same certified items.
 - Overconfidence: GPT-6 Luna said 80%+ confidence on 17 wrong match answers.
 - Position bias: under MMBench-style circular evaluation (each match item asked with all 4 option orders), GPT-6 Luna solved 0 of 12.
