@@ -26,6 +26,7 @@ def main(argv=None):
     e.add_argument("--workers", type=int, default=3)
     e.add_argument("--families", default="")
     e.add_argument("--repeats", type=int, default=1)
+    e.add_argument("--levels", default="")
 
     r = sub.add_parser("report", help="summarise a run file")
     r.add_argument("--runs", default="runs/pilot.jsonl")
@@ -50,8 +51,9 @@ def main(argv=None):
     elif a.cmd == "eval":
         from .eval.run import run
         fams = set(a.families.split(",")) if a.families else None
-        run(Path(a.data), a.models.split(","), a.modes.split(","), Path(a.out), a.workers,
-            (lambda i: i.family in fams) if fams else None, a.repeats)
+        lvls = {int(x) for x in a.levels.split(",")} if a.levels else None
+        keep = lambda i: (not fams or i.family in fams) and (not lvls or i.level in lvls)  # noqa: E731
+        run(Path(a.data), a.models.split(","), a.modes.split(","), Path(a.out), a.workers, keep, a.repeats)
     elif a.cmd == "study":
         from .study import build_study
         print(build_study(Path(a.data), Path(a.out), a.n or None))

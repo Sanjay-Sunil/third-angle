@@ -24,3 +24,15 @@ Plan: https://claude.ai/artifact/FD8oumZqrKnffWtaGuZRuS
 ## Lessons (self-improvement)
 - Test expectations about symmetry need care: equal-length arms create mirror planes (achiral).
 - Always pass `< /dev/null` to CLIs in scripts; claude waits 3 s for stdin otherwise.
+- `pkill -f "<pattern>"` matched the shell running it and killed the command (exit 144). Never pkill by a
+  pattern that appears in the same command line. Killing processes is also blocked by the permission
+  classifier, so let stray CLI calls finish on their own.
+- CLI eval throughput is about 1 result/min at 3 workers (calls take 15-70 s, Opus longer). Prioritise the
+  decisive cells (hardest levels, strongest models) before full sweeps; the cache makes reruns free.
+
+### 1 Dec (afternoon)
+- Gates + fault injection: 48/48 items pass; 15/15 injected faults caught.
+- Human study page (offline HTML, exports JSON) + scorer.
+- HTML report: accuracy by level with Wilson CIs, seeing-vs-reasoning bars, calibration plot, failure gallery.
+- Medium dial: seeded photocopy and phone-photo twins (same answer), rebuilt by the gates.
+- Interim pilot (Haiku): match 2/8 = chance; mirror 10/16 but 88% of answers were "mirror" (answer bias).
