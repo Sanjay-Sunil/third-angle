@@ -115,8 +115,7 @@ class CodexCLI(Backend):
             out = Path(box) / "last.txt"
             cmd = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "-C", box,
                    "-o", str(out)]
-            if self.model and self.model != "default":
-                cmd += ["-m", self.model]
+            cmd += ["-m", self.model if self.model and self.model != "default" else "gpt-6-luna"]
             cmd.append(prompt)
             if image is not None:
                 img = Path(box) / "image.png"
@@ -147,6 +146,31 @@ class GeminiCLI(Backend):
         try:
             d = json.loads(p.stdout)
             return Response(text=d.get("response", ""), raw={"stats": d.get("stats")})
+        except json.JSONDecodeError:
+            return Response(text="", error=f"bad output (exit {p.returncode}): {p.stderr[-300:]}")
+
+
+class AgyCLI(Backend):
+    """Antigravity CLI (`agy -p`), sandboxed, in a temp dir holding only the image."""
+    name = "agy"
+
+    def _call(self, prompt, image):
+        with tempfile.TemporaryDirectory(prefix="ta-agy-") as box:
+            full = prompt
+            if image is not None:
+                shutil.copy(image, Path(box) / "image.png")
+                full = "Open and look at the image file image.png in the current directory.\n\n" + prompt
+            cmd = ["agy", "--disable-slash-commands", "--sandbox", "--output-format", "json", f"-p={full}"]
+            if self.model and self.model != "default":
+                cmd[1:1] = ["--model", self.model]
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, cwd=box,
+                               stdin=subprocess.DEVNULL)
+        try:
+            d = json.loads(p.stdout)
+            r = d.get("result", d)
+            if r.get("status") != "SUCCESS":
+                return Response(text=r.get("response", ""), error=f"status {r.get('status')}: {r.get('error', '')}"[:200])
+            return Response(text=r.get("response", ""), raw={"usage": r.get("usage")})
         except json.JSONDecodeError:
             return Response(text="", error=f"bad output (exit {p.returncode}): {p.stderr[-300:]}")
 
@@ -199,5 +223,5 @@ class GeminiAPI(Backend):
 def make_backend(spec: str) -> Backend:
     """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro' ..."""
     name, _, model = spec.partition(":")
-    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "gemini-api": GeminiAPI}[name]
+    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "gemini-api": GeminiAPI, "agy": AgyCLI}[name]
     return cls(model or "default")
