@@ -177,9 +177,9 @@ def three_view_sheet(cells, unit: float = 30, convention: str = "third", hidden_
         top_y_base = front_base + gap + Y * unit
         draw_view(cv, cells, "front", front_x, front_base, unit, hidden_lines)
         draw_view(cv, cells, "right", right_x, front_base, unit, hidden_lines)
-        # In first angle the plan is projected below; its sheet "up" is toward the front view,
-        # which is -y. Mirror v so the front edge of the part faces the front view.
-        draw_view_flipped_top(cv, cells, front_x, top_y_base, unit, hidden_lines)
+        # The views are identical in both systems; only their placement changes
+        # (plan below the front view, right-side view on the left).
+        draw_view(cv, cells, "top", front_x, top_y_base, unit, hidden_lines)
         pos = {"top": (front_x + X * unit / 2, top_y_base + 20),
                "front": (front_x + X * unit / 2, margin + top_h - 8),
                "right": (right_x + Y * unit / 2, margin + top_h - 8)}
@@ -193,12 +193,6 @@ def three_view_sheet(cells, unit: float = 30, convention: str = "third", hidden_
             size=11, anchor="start", fill="#333333")
     return cv
 
-
-def draw_view_flipped_top(cv, cells, ox, oy_top_edge_base, unit, hidden_lines):
-    """Top view for first-angle layout: y runs downward on the sheet (front edge nearest the front view)."""
-    Y = voxel.dims(cells)[1]
-    flipped = voxel.normalize((x, Y - 1 - y, z) for x, y, z in cells)
-    draw_view(cv, flipped, "top", ox, oy_top_edge_base, unit, hidden_lines)
 
 # ---------------------------------------------------------------- isometric pictorial
 

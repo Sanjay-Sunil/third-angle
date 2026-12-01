@@ -36,3 +36,11 @@ def test_build_and_balance(tmp_path):
     assert (tmp_path / "manifest.sha256").exists()
     for i in items:
         assert (tmp_path / i.image).exists()
+
+
+def test_first_angle_count_rebuilds_and_states_convention(tmp_path):
+    from thirdangle.gates import run_gates
+    items = build(tmp_path, 4, {"count": 2}, (1,), families=("count",), log=lambda *_: None, first_angle_mix=True)
+    assert [i.dials["convention"] for i in items] == ["third", "first"]
+    assert "first-angle" in items[1].question
+    assert run_gates(tmp_path)["passed"] == 2

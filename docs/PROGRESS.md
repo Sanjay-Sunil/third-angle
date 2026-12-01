@@ -36,3 +36,5 @@ Plan: https://claude.ai/artifact/FD8oumZqrKnffWtaGuZRuS
 - HTML report: accuracy by level with Wilson CIs, seeing-vs-reasoning bars, calibration plot, failure gallery.
 - Medium dial: seeded photocopy and phone-photo twins (same answer), rebuilt by the gates.
 - Interim pilot (Haiku): match 2/8 = chance; mirror 10/16 but 88% of answers were "mirror" (answer bias).
+- Bug found by visual check: first-angle layout flipped the plan view. In both systems the views are
+  identical; only placement differs. Fixed (pilot used third angle only, so unaffected).
