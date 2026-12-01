@@ -31,11 +31,12 @@ def grid_text(cells: set, w: int, h: int) -> str:
     return "\n".join(rows)
 
 
-def iso_png(cells, path: Path, unit: float = 30, label: str | None = None, pad: int = 30, size=None) -> Image.Image:
-    w, h = render.iso_extent(cells, unit)
+def iso_png(cells, path: Path, unit: float = 30, label: str | None = None, pad: int = 30, size=None,
+            shaded: bool = True, view_dir=render.ISO_DIR) -> Image.Image:
+    w, h = render.iso_extent(cells, unit, view_dir)
     W, H = size if size else (w + 2 * pad, h + 2 * pad + (40 if label else 0))
     cv = render.Canvas(W, H)
-    render.iso_picture(cv, cells, W / 2, (H - (40 if label else 0)) / 2, unit)
+    render.iso_picture(cv, cells, W / 2, (H - (40 if label else 0)) / 2, unit, view_dir=view_dir, shaded=shaded)
     if label:
         cv.text(W / 2, H - 14, label, size=20, weight="bold")
     cv.png(str(path))

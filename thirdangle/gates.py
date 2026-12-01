@@ -56,7 +56,11 @@ def check_item(item: Item, base: Path, tmp: Path) -> list[str]:
     except Exception as e:  # noqa: BLE001
         fails.append(f"G2: rebuild failed: {e}")
     c = item.certificate
-    if item.family == "mirror":
+    if item.family == "mirror" and item.level == 6:
+        want = ["mirror" if L == item.answer else "same" for L in "ABCD"]
+        if not (c.get("solver_canonical") == c.get("solver_determinant") == want):
+            fails.append("G3: odd-one-out solvers disagree with answer")
+    elif item.family == "mirror":
         if not (c.get("solver_canonical") == c.get("solver_determinant") == item.answer and c.get("chiral")):
             fails.append("G3: mirror solvers disagree with answer")
     elif item.family == "count":
@@ -76,7 +80,7 @@ def balance(items: list[Item]) -> list[str]:
     for (fam, lvl), answers in cells.items():
         n = len(answers)
         top = Counter(answers).most_common(1)[0][1]
-        if fam == "mirror" and n % 2 == 0 and top != n // 2:
+        if fam == "mirror" and lvl != 6 and n % 2 == 0 and top != n // 2:
             fails.append(f"G4: mirror L{lvl} not 50:50")
         elif fam == "match" and n >= 5 and top / n > 0.6:
             fails.append(f"G4: match L{lvl} answer skew {top}/{n}")

@@ -230,7 +230,7 @@ def _face_quad(c, n):
 
 
 def iso_picture(cv: Canvas, cells, cx: float, cy: float, unit: float, view_dir=ISO_DIR,
-                line_w: float = 1.6, label: str | None = None):
+                line_w: float = 1.6, label: str | None = None, shaded: bool = True):
     """Draw a shaded isometric of the part centred at (cx, cy)."""
     cells = set(voxel.normalize(cells))
     d, right, upv = _iso_basis(view_dir)
@@ -249,7 +249,8 @@ def iso_picture(cv: Canvas, cells, cx: float, cy: float, unit: float, view_dir=I
     mx, my = (sx.min() + sx.max()) / 2, (sy.min() + sy.max()) / 2
     for _depth, n, quad in faces:
         pts = " ".join(f"{cx + (p @ right - mx) * unit:.1f},{cy - (p @ upv - my) * unit:.1f}" for p in quad)
-        cv.add(f'<polygon points="{pts}" fill="{SHADE[tuple(n)]}" stroke="{INK}" stroke-width="{line_w}" '
+        fill = SHADE[tuple(n)] if shaded else "#ffffff"
+        cv.add(f'<polygon points="{pts}" fill="{fill}" stroke="{INK}" stroke-width="{line_w}" '
                f'stroke-linejoin="round"/>')
     if label:
         cv.text(cx, cy + (sy.max() - sy.min()) * unit / 2 + 28, label, size=18, weight="bold")

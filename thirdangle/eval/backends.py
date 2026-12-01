@@ -1,4 +1,4 @@
-"""Model backends that drive logged-in CLIs (no API keys).
+"""Model backends: logged-in CLIs, plus the free Gemini API (AI Studio key).
 
 Each call runs in a fresh empty temp directory. The image is sent inline (base64)
 for claude, so the model has no tools and no file access at all; codex and gemini
@@ -151,8 +151,53 @@ class GeminiCLI(Backend):
             return Response(text="", error=f"bad output (exit {p.returncode}): {p.stderr[-300:]}")
 
 
+def _env_key(name: str) -> str:
+    import os
+    if os.environ.get(name):
+        return os.environ[name]
+    env = Path(__file__).resolve().parents[2] / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == name:
+                return v.strip().strip('"').strip("'")
+    raise RuntimeError(f"{name} not set (add it to .env)")
+
+
+class GeminiAPI(Backend):
+    """Google AI Studio REST API (free tier), image sent inline. Key from GEMINI_API_KEY / .env."""
+    name = "gemini-api"
+
+    def _call(self, prompt, image):
+        import urllib.request
+        parts = []
+        if image is not None:
+            parts.append({"inline_data": {"mime_type": "image/png",
+                                          "data": base64.b64encode(Path(image).read_bytes()).decode()}})
+        parts.append({"text": prompt})
+        url = (f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+               f"?key={_env_key('GEMINI_API_KEY')}")
+        body = json.dumps({"contents": [{"parts": parts}]}).encode()
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    d = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 503) and attempt < 3:
+                    time.sleep(20 * (attempt + 1))  # free-tier rate limit: back off
+                    continue
+                return Response(text="", error=f"HTTP {e.code}: {e.read()[:200]!r}")
+        cands = d.get("candidates") or []
+        text = "".join(p.get("text", "") for p in (cands[0].get("content", {}).get("parts", []) if cands else []))
+        if not text:
+            return Response(text="", error=f"empty response: {str(d)[:200]}")
+        return Response(text=text, raw={"usage": d.get("usageMetadata")})
+
+
 def make_backend(spec: str) -> Backend:
     """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro' ..."""
     name, _, model = spec.partition(":")
-    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI}[name]
+    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "gemini-api": GeminiAPI}[name]
     return cls(model or "default")
