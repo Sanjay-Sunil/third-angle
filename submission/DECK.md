@@ -5,7 +5,7 @@ submitting). `[HUMAN]` marks a number we fill in once the human study comes back
 
 ## 1. Title
 **Third Angle**: proof-carrying engineering-drawing tasks for multimodal AI.
-Team KKCA · Track 2, Visual Task Factory · Innodata AI Hackathon 2026.
+Team KKCA (Sanjay S, Johnston Purathoor Saji, Abhijith Ambadi, Nevil Mathew Sanish) · Track 2, Visual Task Factory · Innodata AI Hackathon 2026.
 
 ## 2. Problem
 - Frontier models read clean charts and gauges at 90-100%, as other teams have shown.
@@ -41,7 +41,7 @@ sandboxes: they cannot see the answers.
 
 ## 7. Headline result
 Put `docs/results/accuracy_by_level.png` here.
-- Gemini 4 Hydrogen: 100% on mirror L1-L4, then 80% (L5) and 67% (L6); match 88%; count 94%.
+- Gemini 4 Hydrogen: 22/22 mirror L1-4, 21/23 mirror L5-6, 81% match L3-4, 15/16 count L3-4.
 - GPT-6 Luna: mirror 33%, match 31%; **0 of 12** match items correct under all four option orders.
 - Same certified items: one frontier model near the ceiling, another at chance.
 

@@ -1,91 +1,114 @@
 # Third Angle
 
-**A visual task factory that draws engineering parts the way a drafting textbook does, asks the questions a
-machinist must get right, and proves with a solver that each drawing decides its answer.**
-Built for the Innodata AI Hackathon 2026, Track 2 (Visual Task Factory).
+**A visual task factory for engineering drawings. It draws parts the way a drafting textbook does,
+asks the questions a machinist must get right, and proves with a solver that every drawing decides
+its answer.**
 
-Frontier models read clean charts and gauges at 90-100% (other teams' results). Engineering drawings are
-different: reading them needs mental rotation, telling a part from its mirror image, and combining three
-2D views into one 3D object. Third Angle generates those tasks without limit, from a seed, and measures
-where models break.
+Innodata AI Hackathon 2026 · Track 2 (Visual Task Factory) · Team KKCA:
+Sanjay S, Johnston Purathoor Saji, Abhijith Ambadi, Nevil Mathew Sanish.
 
-## Results so far (v2 dataset, 172 certified items; full report: `docs/results/index.html`)
+Frontier models read clean charts and gauges at 90-100%. Engineering drawings ask for something else:
+combining three 2D views into one 3D part, mental rotation, and telling a part from its mirror image.
+Errors there mean a wrong part gets made. Third Angle generates these tasks without limit from a seed,
+certifies each one without any model, and measures where models break.
+
+## Results
+
+Dataset v2: 172 certified items (plus 28 extra hard mirror items). Full report with charts, calibration
+and a failure gallery: [`docs/results/index.html`](docs/results/index.html).
 
 ![Accuracy by difficulty](docs/results/accuracy_by_level.png)
 
-| Model (via CLI) | Mirror | Match (views to isometric) | Count |
-| --- | --- | --- | --- |
-| Gemini 4 Hydrogen (`agy`) | 93% overall: 100% on L1-L4, 80% on L5, 67% on L6 | 88% (L1 100%, L3 81%) | 94% (L4 88%) |
-| GPT-6 Luna (`codex`, levels 3+) | 33% (L6 17%, below chance) | 31%; 0/12 under circular eval | 75% |
-| Claude Opus (pilot, levels 3-4) | 8/8 | 5/8 | - |
-| Claude Sonnet / Haiku (pilot) | about chance, answers "mirror" almost always | 1/8, 3/10 | - |
+| Model (run through its CLI) | Mirror L1-4 | Mirror L5-6 | Match L3-4 | Count L3-4 |
+| --- | --- | --- | --- | --- |
+| Gemini 4 Hydrogen (`agy`) | 22/22 | 21/23 | 42/52 (81%) | 15/16 |
+| GPT-6 Luna (`codex`) | 5/12 | 3/12 (below chance) | 16/52 (31%) | 12/16 |
 
-- Difficulty dials bite even on the strongest model: Gemini 4 Hydrogen falls from 100% (mirror L1-L4) to 80% (L5, line drawing from a new viewpoint) and 67% (L6, odd one out); small samples (n=3-6), so treat as a trend.
-- The task separates frontier models sharply: one model is near the ceiling while another is below chance on the same certified items.
-- Overconfidence: GPT-6 Luna said 80%+ confidence on 17 wrong match answers.
-- Position bias: under MMBench-style circular evaluation (each match item asked with all 4 option orders), GPT-6 Luna solved 0 of 12.
+Pilot (48 items, levels 3-4): Claude Opus 8/8 mirror and 5/8 match; Claude Sonnet and Haiku near chance,
+answering "mirror" on almost every mirror item.
+
+What the numbers show:
+- **Same certified items, opposite outcomes.** One frontier model is near the ceiling; another is at or
+  below chance. Matching three views to a 3D part is the hardest family for every model.
+- **Position bias.** Under circular evaluation (each match item asked with all 4 option orders, as in
+  MMBench), GPT-6 Luna solved 0 of 12 items.
+- **Overconfidence.** GPT-6 Luna stated 80%+ confidence on 17 wrong match answers.
+- **Humans.** A live study collects human answers on the same items: https://thirdangle-study.vercel.app
 
 ## Quick start
 
 ```bash
 uv venv .venv -p 3.11 && . .venv/bin/activate
 uv pip install -e ".[dev]"
-thirdangle generate --out data/demo --per-level 10 --photo-twins 2   # certified items in seconds
-python -m thirdangle.gates data/demo                               # model-free validation + fault injection
-thirdangle eval --data data/demo --models claude:haiku,claude:sonnet --modes image,text,blind
-thirdangle report --runs runs/pilot.jsonl
-thirdangle study --data data/demo --out out/study                  # human-baseline page (open index.html)
-pytest -q
+thirdangle generate --out data/demo --per-level 10 --photo-twins 2 --first-angle-mix --circular
+python -m thirdangle.gates data/demo        # model-free validation + fault injection
+thirdangle eval --data data/demo --models agy:gemini-4-hydrogen-medium --modes image,blind,swap
+thirdangle report --runs runs/v2.jsonl
+thirdangle harbor --data data/demo --out out/harbor   # export as Harbor tasks
+pytest -q                                   # 40 tests
 ```
 
-Models are driven through their logged-in command-line tools (`claude`, `codex`, `gemini`); no API keys.
-Each call runs in an empty temp directory. The claude backend sends the image inline with all tools
-disabled, so the model cannot read the dataset or its answers.
+Models run through their logged-in command-line tools (`claude`, `codex`, `agy`) in empty temporary
+directories; the claude backend sends the image inline with every tool disabled. Models never see the
+dataset or its answers. Every response is cached by a hash of model, prompt and image.
 
-## Task families
+## How it works
 
-| Family | Question | Skill | Answer | Certificate (model-free) |
-| --- | --- | --- | --- | --- |
-| Mirror (F3) | Is B the same object as A rotated, or its mirror image? | Mental rotation, chirality | same / mirror (50:50) | Part is chiral; two independent solvers agree (canonical form over 24 rotations; signed-permutation search with determinant sign); every cube visible in both pictures |
-| Match (F2) | Which isometric (A-D) shows the part in this three-view drawing? | View-to-3D correspondence | letter | Each distractor provably draws differently in at least one view (exact visible-edge comparison), is not the same part rotated, and looks different (raster diff) |
-| Count (F1) | How many cubes make the part? | Combining three views | integer | CP-SAT proves min = max cubes over every part that fits the three silhouettes, and equals the generator's count |
+1. **Generate.** A seed builds a voxel part (Shepard-Metzler arm figures or milled block parts).
+2. **Render.** An exact renderer draws three-view sheets (visible lines from depth jumps, hidden lines
+   dashed from 3D feature edges, first- or third-angle layout with the ISO symbol) and shaded or
+   line-only isometrics.
+3. **Ask and certify.** Each family writes a question and proves its answer without any model.
+4. **Validate.** Gates rebuild every item byte-for-byte from its seed and check every certificate.
+5. **Measure.** Models and humans answer the same frozen items; the report shows accuracy by
+   difficulty with 95% Wilson intervals.
 
-## Difficulty dials
+### Task families
 
-| Dial | Range |
-| --- | --- |
-| Complexity | 4 to 18 cubes; 4 or 5 arms for mirror figures |
-| Rotation (mirror) | about the vertical axis, about one axis, any of the 23 rotations |
-| Distractors (match) | mirror image and one-cube-moved near misses |
-| Projection convention | third angle (US) or first angle (ISO, Indian SP 46), with the ISO symbol |
-| Medium | clean vector, photocopy, phone photo of a printout (paired twins, same answer) |
+| Family | Question | Skill | Certificate |
+| --- | --- | --- | --- |
+| Mirror (6 levels) | Is B the same object rotated, or its mirror image? L6: which of four is the mirror? | Mental rotation, chirality | Part is chiral; two independent solvers agree (canonical form over 24 rotations; signed-permutation search with determinant sign); every cube visible |
+| Match (4 levels) | Which isometric (A-D) shows the part in this three-view drawing? | Views to 3D | Every distractor provably draws differently in some view (exact edge comparison), is not the same part rotated, and looks different (raster check) |
+| Count (4 levels) | How many cubes make the part? | Combining views | CP-SAT proves min = max cubes over every part that fits the silhouettes |
 
-## Validity evidence
+### Difficulty dials
 
-- **Gates** (`thirdangle/gates.py`): image hash, rebuild-from-seed byte identity, certificate checks,
-  answer balance.
-- **Fault injection**: wrong answers, swapped images and tampered certificates must all be caught.
-- **Controls**: no image (blind), geometry as text (separates seeing from reasoning), answer bias,
-  repeat consistency, verbalised-confidence calibration (ECE, confidently-wrong rate).
-- **Human baseline**: the same items through an offline study page (`thirdangle study`).
+Complexity (4-18 cubes, 4-5 arms) · rotation (vertical axis, one axis, any of 23) · shading and viewpoint
+(L5 line drawing from a new viewpoint) · format (L6 odd one out) · projection convention (third angle, or
+first angle as in the Indian standard SP 46) · medium (clean, photocopy, phone photo of a printout; same answer).
 
-## Reuse: add a family
+### Validity evidence
 
-A family is one module with a `make(seed, level, out_dir, idx) -> Item` function that samples a scene,
-renders it, writes the question, solves it independently and records a certificate. See
-`thirdangle/families/count.py` (about 60 lines).
+- 172/172 items pass every gate ([`runs/gates_v2.json`](runs/gates_v2.json)); fault injection catches
+  15/15 corrupted items (wrong answer, swapped image, tampered certificate).
+- Controls: no image, wrong image, geometry as text, reworded question, circular option order.
+- Scores: accuracy with Wilson intervals, PIA (position-bias adjusted), answer bias, calibration (ECE,
+  confidently-wrong rate), repeat consistency.
+- Harbor export: oracle scores 1.0 and no-op 0.0 on every task (tested).
+
+## Reuse
+
+A family is one module with `make(seed, level, out_dir, idx) -> Item`: sample a scene, render it, ask,
+solve independently, record a certificate. See [`thirdangle/families/count.py`](thirdangle/families/count.py).
 
 ## Limitations
 
-- Parts are unit-cube (voxel) solids, not general CAD geometry with curves and holes.
-- The count certificate uses silhouettes only (conservative): items whose count needs hidden-line
-  information are dropped rather than labelled.
-- The mirror visibility certificate checks that every cube shows a face; it does not rule out a
-  differently shaped hidden interior (the classic Shepard-Metzler assumption).
-- Model access is through CLI subscriptions, so model versions follow what each CLI serves that day.
+- Parts are unit-cube solids, not general CAD with curves and holes.
+- The count certificate uses silhouettes only, so it is conservative: undecidable counts are dropped.
+- The mirror visibility check rules out hidden cubes, not hidden interiors (the Shepard-Metzler assumption).
+- Cells at the hardest levels hold 12-26 items; the main run covers two vendors because of CLI quotas.
+- Model versions are whatever each CLI served on 1-2 Dec 2026.
 
-## Repository map
+## Repository
 
-`thirdangle/voxel.py` geometry · `render.py` exact line drawings · `certify.py` CP-SAT and solvers ·
-`families/` tasks · `degrade.py` medium dial · `gates.py` validation · `eval/` backends, runner, scores ·
-`study.py` human baseline · `report.py` charts · `docs/PROGRESS.md` build log.
+| Path | Contents |
+| --- | --- |
+| `thirdangle/` | generator, renderer, certificates, families, gates, eval backends, report, Harbor export |
+| `tests/` | 40 tests |
+| `data/v2`, `data/v2x`, `data/pilot` | frozen datasets with SHA-256 manifests |
+| `runs/` | every model response (JSONL) and the gate report |
+| `docs/results/` | HTML report and charts |
+| `webstudy/`, `supabase/` | hosted human study (Vercel + Supabase, one response per email) |
+| `submission/` | portal text, deck content, video script |
+
+MIT licence.
