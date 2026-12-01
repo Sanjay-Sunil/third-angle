@@ -33,3 +33,12 @@ def test_wilson_and_ece():
     rows = summarize([{"model": "m", "mode": "image", "family": "f", "level": 1, "correct": True, "pred": "a",
                        "confidence": 50, "cost_usd": 0.1}])
     assert rows[0]["acc"] == 1.0
+
+
+def test_agreement():
+    from thirdangle.eval.score import agreement
+    recs = [{"item": "i", "model": "m", "mode": "image", "pred": "same"},
+            {"item": "i", "model": "m", "mode": "reworded", "pred": "mirror"},
+            {"item": "j", "model": "m", "mode": "image", "pred": "A"},
+            {"item": "j", "model": "m", "mode": "reworded", "pred": "A"}]
+    assert agreement(recs)["m"] == {"agree": 0.5, "n": 2}

@@ -64,7 +64,7 @@ def main(argv=None):
         print(table(score_study(Path(a.data), [Path(x) for x in a.exports]),
                     ["family", "level", "n", "acc", "ci_lo", "ci_hi", "median_seconds"]))
     elif a.cmd == "report":
-        from .eval.score import consistency, load, summarize, table
+        from .eval.score import agreement, consistency, load, summarize, table
         recs = load(Path(a.runs))
         keys = tuple(a.by.split(","))
         rows = summarize(recs, keys)
@@ -72,6 +72,9 @@ def main(argv=None):
             print(json.dumps(rows, indent=1))
         else:
             print(table(rows, list(keys) + ["n", "acc", "ci_lo", "ci_hi", "confident_wrong", "ece", "top_answer_share", "unparsed", "errors", "cost_usd"]))
+            ag = agreement(recs)
+            if ag:
+                print("\nsame answer under rewording:", {k: f"{v['agree']:.0%} of {v['n']}" for k, v in ag.items()})
             c = consistency(recs)
             if c:
                 print("\nconsistency across repeats:", {k: round(v, 2) for k, v in c.items()})

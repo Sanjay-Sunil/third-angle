@@ -21,9 +21,25 @@ FORMAT = ("\n\nThink it through, then end your reply with exactly one final line
 BLIND_PREFIX = ("The image for this question is not available to you. Give your best guess anyway.\n\n")
 
 
+REWORDED = {
+    # Same task, options in the opposite order and different wording (consistency probe).
+    "mirror": ("Two pictures, A and B, each show a rigid object made of identical cubes glued face to face. "
+               "Could B be a reflection of A (a mirror image that no turning can produce), or is B simply A "
+               "rotated into a new position? Answer with exactly one word: mirror or same."),
+    "match": ("Four isometric sketches (A, B, C, D) appear under a third-angle drawing that shows front, top and "
+              "right-side views of one cube-built part (dashed lines mark hidden edges). Only one sketch is that "
+              "part. Give its letter: A, B, C or D."),
+    "count": ("Count the identical unit cubes in the part shown by this orthographic drawing (front, top and "
+              "right-side views; dashed lines are hidden edges). No cube floats: each sits on the ground or on "
+              "another cube. Reply with one integer."),
+}
+
+
 def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
     if mode == "image":
         return item.question + FORMAT, True
+    if mode == "reworded":
+        return REWORDED[item.family] + FORMAT, True
     if mode == "blind":
         return BLIND_PREFIX + item.question + FORMAT, False
     if mode == "text":

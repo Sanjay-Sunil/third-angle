@@ -88,3 +88,13 @@ def table(rows: list[dict], cols=None) -> str:
             cells.append(f"{v:.2f}" if isinstance(v, float) else ("" if v is None else str(v)))
         out.append("| " + " | ".join(cells) + " |")
     return "\n".join(out)
+
+
+def agreement(records: list[dict], mode_a: str = "image", mode_b: str = "reworded") -> dict:
+    """Per model: share of items answered identically under two wordings of the same task."""
+    a = {(r["item"], r["model"]): r["pred"] for r in records if r["mode"] == mode_a and r.get("repeat", 0) == 0}
+    b = {(r["item"], r["model"]): r["pred"] for r in records if r["mode"] == mode_b and r.get("repeat", 0) == 0}
+    per = defaultdict(list)
+    for k in a.keys() & b.keys():
+        per[k[1]].append(a[k] == b[k])
+    return {m: {"agree": sum(v) / len(v), "n": len(v)} for m, v in per.items()}
