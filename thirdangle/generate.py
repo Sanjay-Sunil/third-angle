@@ -35,6 +35,7 @@ def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, le
           first_angle_mix: bool = False, circular: bool = False) -> list[Item]:
     out_dir = Path(out_dir)
     per_level = per_level or {f: 10 for f in families}
+    families = [f for f in families if f in per_level]
     items: list[Item] = []
     t0 = time.time()
     for fam in families:
