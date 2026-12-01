@@ -38,3 +38,11 @@ Plan: https://claude.ai/artifact/FD8oumZqrKnffWtaGuZRuS
 - Interim pilot (Haiku): match 2/8 = chance; mirror 10/16 but 88% of answers were "mirror" (answer bias).
 - Bug found by visual check: first-angle layout flipped the plan view. In both systems the views are
   identical; only placement differs. Fixed (pilot used third angle only, so unaffected).
+
+### Pilot gate result (hardest levels 3-4, n=8 per cell, CLI-served Claude models)
+| Model | Mirror | Match |
+| --- | --- | --- |
+| Opus | 8/8 (100%, CI 68-100%) | 5/8 (62%) |
+| Sonnet | 4/8 (always "mirror") | 1/8 |
+| Haiku (all levels) | 10/16 (88% "mirror") | 3/10 |
+Total spend so far: $3.49. Opus crossed the 90% stop rule on mirror -> paused and asked the team.
