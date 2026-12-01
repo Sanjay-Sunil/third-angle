@@ -1,0 +1,60 @@
+"""Command line: thirdangle generate | eval | report."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="thirdangle")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    g = sub.add_parser("generate", help="build a certified dataset")
+    g.add_argument("--out", default="data/pilot")
+    g.add_argument("--seed", type=int, default=7)
+    g.add_argument("--per-level", type=int, default=4)
+    g.add_argument("--families", default="mirror,match,count")
+    g.add_argument("--levels", default="1,2,3,4")
+
+    e = sub.add_parser("eval", help="run models over a dataset")
+    e.add_argument("--data", default="data/pilot")
+    e.add_argument("--models", default="claude:haiku,claude:sonnet,claude:opus")
+    e.add_argument("--modes", default="image")
+    e.add_argument("--out", default="runs/pilot.jsonl")
+    e.add_argument("--workers", type=int, default=3)
+    e.add_argument("--families", default="")
+    e.add_argument("--repeats", type=int, default=1)
+
+    r = sub.add_parser("report", help="summarise a run file")
+    r.add_argument("--runs", default="runs/pilot.jsonl")
+    r.add_argument("--by", default="model,mode,family,level")
+    r.add_argument("--json", action="store_true")
+
+    a = ap.parse_args(argv)
+    if a.cmd == "generate":
+        from .generate import build
+        fams = a.families.split(",")
+        build(Path(a.out), a.seed, {f: a.per_level for f in fams}, tuple(int(x) for x in a.levels.split(",")), fams)
+    elif a.cmd == "eval":
+        from .eval.run import run
+        fams = set(a.families.split(",")) if a.families else None
+        run(Path(a.data), a.models.split(","), a.modes.split(","), Path(a.out), a.workers,
+            (lambda i: i.family in fams) if fams else None, a.repeats)
+    elif a.cmd == "report":
+        from .eval.score import consistency, load, summarize, table
+        recs = load(Path(a.runs))
+        keys = tuple(a.by.split(","))
+        rows = summarize(recs, keys)
+        if a.json:
+            print(json.dumps(rows, indent=1))
+        else:
+            print(table(rows, list(keys) + ["n", "acc", "ci_lo", "ci_hi", "confident_wrong", "ece", "unparsed", "errors", "cost_usd"]))
+            c = consistency(recs)
+            if c:
+                print("\nconsistency across repeats:", {k: round(v, 2) for k, v in c.items()})
+            print(f"\ntotal cost: ${sum(x['cost_usd'] or 0 for x in recs):.2f}")
+
+
+if __name__ == "__main__":
+    main()

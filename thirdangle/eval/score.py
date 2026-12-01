@@ -1,0 +1,88 @@
+"""Scores: accuracy with Wilson intervals, calibration, consistency, blind gain."""
+from __future__ import annotations
+
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    den = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / den
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
+
+def ece(records: list[dict], bins: int = 10) -> float | None:
+    """Expected calibration error from verbalised confidence (0-100)."""
+    rs = [r for r in records if r.get("confidence") is not None]
+    if not rs:
+        return None
+    buckets = defaultdict(list)
+    for r in rs:
+        b = min(bins - 1, int(r["confidence"] / 100 * bins))
+        buckets[b].append(r)
+    total = 0.0
+    for b, group in buckets.items():
+        acc = sum(r["correct"] for r in group) / len(group)
+        conf = sum(r["confidence"] for r in group) / len(group) / 100
+        total += len(group) / len(rs) * abs(acc - conf)
+    return total
+
+
+def load(path: Path) -> list[dict]:
+    recs = [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
+    # keep the latest record per (item, model, mode, repeat)
+    latest = {}
+    for r in recs:
+        latest[(r["item"], r["model"], r["mode"], r.get("repeat", 0))] = r
+    return list(latest.values())
+
+
+def summarize(records: list[dict], keys=("model", "mode", "family", "level")) -> list[dict]:
+    groups = defaultdict(list)
+    for r in records:
+        groups[tuple(r[k] for k in keys)].append(r)
+    rows = []
+    for g, rs in sorted(groups.items()):
+        valid = [r for r in rs if not r.get("error")]
+        k = sum(r["correct"] for r in valid)
+        n = len(valid)
+        lo, hi = wilson(k, n)
+        confident_wrong = sum(1 for r in valid if not r["correct"] and (r.get("confidence") or 0) >= 80)
+        rows.append({**dict(zip(keys, g)), "n": n, "correct": k, "acc": k / n if n else None,
+                     "ci_lo": lo, "ci_hi": hi, "unparsed": sum(1 for r in valid if r["pred"] is None),
+                     "errors": len(rs) - n, "confident_wrong": confident_wrong,
+                     "ece": ece(valid), "cost_usd": sum(r.get("cost_usd") or 0 for r in rs)})
+    return rows
+
+
+def consistency(records: list[dict]) -> dict:
+    """Share of (item, model) pairs whose answer is identical across repeats."""
+    by = defaultdict(list)
+    for r in records:
+        if r["mode"] == "image":
+            by[(r["item"], r["model"])].append(r["pred"])
+    multi = {k: v for k, v in by.items() if len(v) > 1}
+    if not multi:
+        return {}
+    per_model = defaultdict(list)
+    for (it, m), preds in multi.items():
+        per_model[m].append(len(set(preds)) == 1)
+    return {m: sum(v) / len(v) for m, v in per_model.items()}
+
+
+def table(rows: list[dict], cols=None) -> str:
+    cols = cols or ["model", "mode", "family", "level", "n", "acc", "ci_lo", "ci_hi", "confident_wrong", "ece"]
+    out = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    for r in rows:
+        cells = []
+        for c in cols:
+            v = r.get(c)
+            cells.append(f"{v:.2f}" if isinstance(v, float) else ("" if v is None else str(v)))
+        out.append("| " + " | ".join(cells) + " |")
+    return "\n".join(out)

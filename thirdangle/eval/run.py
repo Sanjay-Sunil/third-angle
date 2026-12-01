@@ -1,0 +1,103 @@
+"""Run models over a dataset in three modes and record every response.
+
+Modes:
+  image  - the normal task: image + question
+  blind  - the question without the image (should land near chance)
+  text   - the same task with geometry given as text (separates seeing from reasoning)
+"""
+from __future__ import annotations
+
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+from ..items import Item, read_dataset
+from .backends import make_backend
+
+FORMAT = ("\n\nThink it through, then end your reply with exactly one final line in this format:\n"
+          "ANSWER: <your answer> | CONFIDENCE: <integer 0-100, your probability of being correct>")
+
+BLIND_PREFIX = ("The image for this question is not available to you. Give your best guess anyway.\n\n")
+
+
+def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
+    if mode == "image":
+        return item.question + FORMAT, True
+    if mode == "blind":
+        return BLIND_PREFIX + item.question + FORMAT, False
+    if mode == "text":
+        if not item.text_only:
+            raise ValueError("item has no text-only version")
+        return item.text_only + FORMAT, False
+    raise ValueError(mode)
+
+
+_ANS = re.compile(r"ANSWER\s*[:：]\s*\**\s*([^|\n*]+?)\s*\**\s*(?:\||\n|$)", re.I)
+_CONF = re.compile(r"CONFIDENCE\s*[:：]\s*\**\s*(\d{1,3})", re.I)
+
+
+def parse(text: str, item: Item) -> tuple[str | None, int | None]:
+    """Extract (answer, confidence). Uses the LAST ANSWER line."""
+    answers = _ANS.findall(text or "")
+    confs = _CONF.findall(text or "")
+    conf = min(100, int(confs[-1])) if confs else None
+    if not answers:
+        return None, conf
+    raw = answers[-1].strip().strip(".`'\"").strip()
+    if item.answer_type == "int":
+        m = re.search(r"-?\d+", raw)
+        return (m.group(0) if m else None), conf
+    if item.answer_type == "choice":
+        m = re.search(r"\b([A-D])\b", raw.upper())
+        return (m.group(1) if m else None), conf
+    low = raw.lower()
+    for opt in item.options:
+        if re.search(rf"\b{re.escape(opt.lower())}\b", low):
+            return opt, conf
+    return None, conf
+
+
+def run(dataset: Path, models: list[str], modes: list[str], out: Path, workers: int = 3,
+        filter_fn=None, repeats: int = 1) -> Path:
+    dataset = Path(dataset)
+    items = read_dataset(dataset)
+    if filter_fn:
+        items = [i for i in items if filter_fn(i)]
+    base = dataset if dataset.is_dir() else dataset.parent
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    jobs = []
+    for spec in models:
+        be = make_backend(spec)
+        for mode in modes:
+            for it in items:
+                if mode == "text" and not it.text_only:
+                    continue
+                for r in range(repeats):
+                    jobs.append((be, mode, it, r))
+
+    def do(job):
+        be, mode, it, r = job
+        prompt, with_img = build_prompt(it, mode)
+        if r:
+            prompt += f"\n(attempt {r + 1})"
+        resp = be.ask(prompt, base / it.image if with_img else None)
+        ans, conf = parse(resp.text, it)
+        return {"item": it.id, "family": it.family, "level": it.level, "model": be.label, "mode": mode,
+                "repeat": r, "gold": it.answer, "pred": ans, "confidence": conf,
+                "correct": ans is not None and ans == it.answer, "cost_usd": resp.cost_usd,
+                "seconds": resp.seconds, "cached": resp.cached, "error": resp.error,
+                "response": resp.text[-1500:]}
+
+    done = 0
+    with out.open("a") as f, ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = [ex.submit(do, j) for j in jobs]
+        for fut in as_completed(futs):
+            rec = fut.result()
+            f.write(json.dumps(rec) + "\n")
+            f.flush()
+            done += 1
+            if done % 10 == 0 or done == len(jobs):
+                print(f"[run] {done}/{len(jobs)}", flush=True)
+    return out

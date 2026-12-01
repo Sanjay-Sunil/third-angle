@@ -1,0 +1,158 @@
+"""Model backends that drive logged-in CLIs (no API keys).
+
+Each call runs in a fresh empty temp directory. The image is sent inline (base64)
+for claude, so the model has no tools and no file access at all; codex and gemini
+get a temp dir holding only the image. Every response is cached by a hash of
+(backend, model, prompt, image bytes), so re-runs cost nothing.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+CACHE_DIR = Path(__file__).resolve().parents[2] / "runs" / "cache"
+
+
+@dataclass
+class Response:
+    text: str
+    cost_usd: float = 0.0
+    seconds: float = 0.0
+    error: str = ""
+    cached: bool = False
+    raw: dict = field(default_factory=dict)
+
+
+class Backend:
+    name = "base"
+
+    def __init__(self, model: str, timeout: int = 240):
+        self.model = model
+        self.timeout = timeout
+
+    @property
+    def label(self) -> str:
+        return f"{self.name}:{self.model}"
+
+    def _key(self, prompt: str, image: Path | None) -> str:
+        h = hashlib.sha256()
+        h.update(self.label.encode())
+        h.update(prompt.encode())
+        if image is not None:
+            h.update(Path(image).read_bytes())
+        return h.hexdigest()
+
+    def ask(self, prompt: str, image: Path | None = None, use_cache: bool = True) -> Response:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        key = self._key(prompt, image)
+        cpath = CACHE_DIR / f"{key}.json"
+        if use_cache and cpath.exists():
+            d = json.loads(cpath.read_text())
+            if not d.get("error"):
+                return Response(**{**d, "cached": True})
+        t0 = time.time()
+        try:
+            resp = self._call(prompt, image)
+        except subprocess.TimeoutExpired:
+            resp = Response(text="", error="timeout")
+        except Exception as e:  # noqa: BLE001 - record any backend failure as data
+            resp = Response(text="", error=f"{type(e).__name__}: {e}")
+        resp.seconds = round(time.time() - t0, 2)
+        cpath.write_text(json.dumps({"text": resp.text, "cost_usd": resp.cost_usd, "seconds": resp.seconds,
+                                     "error": resp.error, "raw": resp.raw}))
+        return resp
+
+    def _call(self, prompt: str, image: Path | None) -> Response:  # pragma: no cover
+        raise NotImplementedError
+
+
+class ClaudeCLI(Backend):
+    """`claude -p` with the image as an inline content block and every tool disabled."""
+    name = "claude"
+
+    def _call(self, prompt, image):
+        content = []
+        if image is not None:
+            data = base64.b64encode(Path(image).read_bytes()).decode()
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
+        content.append({"type": "text", "text": prompt})
+        msg = json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n"
+        with tempfile.TemporaryDirectory(prefix="ta-claude-") as box:
+            p = subprocess.run(
+                ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+                 "--model", self.model, "--setting-sources", "project", "--strict-mcp-config", "--tools", "",
+                 "--no-session-persistence"],
+                input=msg, capture_output=True, text=True, timeout=self.timeout, cwd=box)
+        result = None
+        for line in p.stdout.splitlines():
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if d.get("type") == "result":
+                result = d
+        if result is None:
+            return Response(text="", error=f"no result (exit {p.returncode}): {p.stderr[-300:]}")
+        if result.get("is_error"):
+            return Response(text=result.get("result", ""), error="is_error", raw={"usage": result.get("usage")})
+        return Response(text=result.get("result", ""), cost_usd=float(result.get("total_cost_usd") or 0),
+                        raw={"usage": result.get("usage"), "model": self.model})
+
+
+class CodexCLI(Backend):
+    """`codex exec` in a read-only sandbox inside a temp dir holding only the image."""
+    name = "codex"
+
+    def _call(self, prompt, image):
+        with tempfile.TemporaryDirectory(prefix="ta-codex-") as box:
+            out = Path(box) / "last.txt"
+            cmd = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "-C", box,
+                   "-o", str(out)]
+            if self.model and self.model != "default":
+                cmd += ["-m", self.model]
+            cmd.append(prompt)
+            if image is not None:
+                img = Path(box) / "image.png"
+                shutil.copy(image, img)
+                cmd += ["-i", str(img)]
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, stdin=subprocess.DEVNULL)
+            text = out.read_text() if out.exists() else ""
+        if not text:
+            return Response(text="", error=f"no output (exit {p.returncode}): {p.stderr[-300:]}")
+        return Response(text=text)
+
+
+class GeminiCLI(Backend):
+    """`gemini -p` with the image referenced via @file from a temp dir."""
+    name = "gemini"
+
+    def _call(self, prompt, image):
+        with tempfile.TemporaryDirectory(prefix="ta-gemini-") as box:
+            full = prompt
+            if image is not None:
+                shutil.copy(image, Path(box) / "image.png")
+                full = "@image.png " + prompt
+            cmd = ["gemini", "-p", full, "-o", "json"]
+            if self.model and self.model != "default":
+                cmd += ["-m", self.model]
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, cwd=box,
+                               stdin=subprocess.DEVNULL)
+        try:
+            d = json.loads(p.stdout)
+            return Response(text=d.get("response", ""), raw={"stats": d.get("stats")})
+        except json.JSONDecodeError:
+            return Response(text="", error=f"bad output (exit {p.returncode}): {p.stderr[-300:]}")
+
+
+def make_backend(spec: str) -> Backend:
+    """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro' ..."""
+    name, _, model = spec.partition(":")
+    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI}[name]
+    return cls(model or "default")
