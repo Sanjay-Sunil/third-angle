@@ -57,3 +57,6 @@ Total spend so far: $3.49. Opus crossed the 90% stop rule on mirror -> paused an
   all gates pass, 15/15 faults caught. v1 retired (never evaluated; regenerable from seed 2026).
 - Evaluators now: agy (Gemini 4 Hydrogen, sandboxed temp dir) and codex gpt-6-luna (new account).
 - Gemini rerun after account switch: mirror L5 4/5, L6 2/3 (6 calls still timing out).
+- Hosted human study live: https://thirdangle-study.vercel.app (Vercel) -> Supabase project "pendi",
+  table thirdangle_responses. Verified: insert 201, duplicate email 409, public read blocked 401.
+  One test row "TEST - delete me" (selftest@thirdangle.dev) to delete in the dashboard.
