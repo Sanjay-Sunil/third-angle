@@ -43,6 +43,10 @@ def main(argv=None):
     ss.add_argument("--data", default="data/pilot")
     ss.add_argument("exports", nargs="+")
 
+    h = sub.add_parser("harbor", help="export items as Harbor task directories")
+    h.add_argument("--data", default="data/pilot")
+    h.add_argument("--out", default="out/harbor")
+
     a = ap.parse_args(argv)
     if a.cmd == "generate":
         from .generate import build
@@ -63,6 +67,9 @@ def main(argv=None):
         from .study import score_study
         print(table(score_study(Path(a.data), [Path(x) for x in a.exports]),
                     ["family", "level", "n", "acc", "ci_lo", "ci_hi", "median_seconds"]))
+    elif a.cmd == "harbor":
+        from .harbor_export import export
+        print(f"exported {export(Path(a.data), Path(a.out))} Harbor tasks to {a.out}")
     elif a.cmd == "report":
         from .eval.score import agreement, consistency, load, summarize, table
         recs = load(Path(a.runs))
