@@ -55,3 +55,4 @@ Total spend so far: $3.49. Opus crossed the 90% stop rule on mirror -> paused an
   limited until 9 Dec. Added free Gemini API backend (needs GEMINI_API_KEY in .env); user re-logging codex.
 - v2 dataset: 172 items (mirror L1-6, match with circular copies, count with first-angle mix, photo twins);
   all gates pass, 15/15 faults caught. v1 retired (never evaluated; regenerable from seed 2026).
+- Evaluators now: agy (Gemini 4 Hydrogen, sandboxed temp dir) and codex gpt-6-luna (new account).

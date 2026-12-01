@@ -23,6 +23,14 @@ CHANCE = {"mirror": 0.5, "match": 0.25, "count": None}
 FAMILY_TITLE = {"mirror": "Mirror or rotation (F3)", "match": "Views to isometric (F2)", "count": "Count from three views (F1)"}
 
 
+NICE = {"agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen", "codex:gpt-6-luna": "GPT-6 Luna",
+        "claude:haiku": "Claude Haiku", "claude:sonnet": "Claude Sonnet", "claude:opus": "Claude Opus"}
+
+
+def nice(m: str) -> str:
+    return NICE.get(m, m)
+
+
 def _color_map(models):
     ordered = [m for m in MODEL_ORDER if m in models] + sorted(m for m in models if m not in MODEL_ORDER)
     return {m: SERIES[i % len(SERIES)] for i, m in enumerate(ordered)}, ordered
@@ -49,24 +57,27 @@ def chart_levels(rows, human_rows, path: Path):
     for ax, fam in zip(axes, fams):
         _style(ax)
         for i, m in enumerate(ordered):
-            pts = sorted((r["level"], r) for r in img if r["family"] == fam and r["model"] == m)
+            pts = sorted(((r["level"], r) for r in img if r["family"] == fam and r["model"] == m
+                          and r["acc"] is not None), key=lambda t: t[0])
             if not pts:
                 continue
             xs = [p[0] + (i - (len(ordered) - 1) / 2) * 0.07 for p in pts]
             ys = [p[1]["acc"] for p in pts]
-            lo = [p[1]["acc"] - p[1]["ci_lo"] for p in pts]
-            hi = [p[1]["ci_hi"] - p[1]["acc"] for p in pts]
+            lo = [max(0.0, p[1]["acc"] - p[1]["ci_lo"]) for p in pts]
+            hi = [max(0.0, p[1]["ci_hi"] - p[1]["acc"]) for p in pts]
             ax.errorbar(xs, ys, yerr=[lo, hi], color=cmap[m], linewidth=2, marker="o", markersize=6,
-                        capsize=0, elinewidth=1, label=m.split(":")[-1].capitalize() if m.startswith("claude") else m)
-        hs = sorted((r["level"], r) for r in human_rows if r["family"] == fam and r["level"] != "all")
+                        capsize=0, elinewidth=1, label=nice(m))
+        hs = sorted(((r["level"], r) for r in human_rows if r["family"] == fam and r["level"] != "all"),
+                    key=lambda t: t[0])
         if hs:
             ax.plot([h[0] for h in hs], [h[1]["acc"] for h in hs], color=INK, linewidth=2, linestyle="--",
                     marker="s", markersize=6, label="Humans")
         if CHANCE.get(fam):
             ax.axhline(CHANCE[fam], color=MUTED, linewidth=1, linestyle=":")
-            ax.text(4.25, CHANCE[fam], "chance", color=MUTED, fontsize=8, va="center")
+            ax.text(0.6, CHANCE[fam] + 0.02, "chance", color=MUTED, fontsize=8)
         ax.set_title(FAMILY_TITLE[fam], fontsize=11, color=INK, loc="left")
-        ax.set_xticks([1, 2, 3, 4])
+        levels = sorted({r["level"] for r in img if r["family"] == fam})
+        ax.set_xticks(levels)
         ax.set_xlabel("Difficulty level", color=INK2, fontsize=9)
         ax.set_ylim(0, 1.05)
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
@@ -103,11 +114,11 @@ def chart_modes(records, path: Path) -> bool:
             lo, hi = wilson(sum(v), len(v))
             x = i + (j - (len(modes) - 1) / 2) * width
             ax.bar(x, acc, width * 0.92, color=cmap[m], alpha=shades[mode], edgecolor=SURFACE, linewidth=2)
-            ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], color=INK2, linewidth=1, capsize=0)
+            ax.errorbar(x, acc, yerr=[[max(0.0, acc - lo)], [max(0.0, hi - acc)]], color=INK2, linewidth=1, capsize=0)
             ax.text(x, 0.02, mode, rotation=90, color=INK if mode != "image" else "white", fontsize=8,
                     ha="center", va="bottom")
     ax.set_xticks(range(len(ordered)))
-    ax.set_xticklabels([m.split(":")[-1].capitalize() for m in ordered])
+    ax.set_xticklabels([nice(m) for m in ordered])
     ax.set_ylim(0, 1.05)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     ax.set_title("Same tasks: drawing vs geometry as text vs no image", fontsize=11, color=INK, loc="left")
@@ -133,7 +144,7 @@ def chart_calibration(records, path: Path):
         conf = sum(r["confidence"] for r in rs) / len(rs) / 100
         acc = sum(r["correct"] for r in rs) / len(rs)
         ax.scatter([conf], [acc], s=70, color=cmap[m], edgecolor=SURFACE, linewidth=2, zorder=3)
-        ax.annotate(m.split(":")[-1].capitalize(), (conf, acc), xytext=(6, -12), textcoords="offset points",
+        ax.annotate(nice(m), (conf, acc), xytext=(6, -12), textcoords="offset points",
                     fontsize=9, color=INK)
     ax.set_xlim(0, 1.02)
     ax.set_ylim(0, 1.02)
