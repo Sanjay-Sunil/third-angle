@@ -54,7 +54,9 @@ def summarize(records: list[dict], keys=("model", "mode", "family", "level")) ->
         n = len(valid)
         lo, hi = wilson(k, n)
         confident_wrong = sum(1 for r in valid if not r["correct"] and (r.get("confidence") or 0) >= 80)
-        rows.append({**dict(zip(keys, g)), "n": n, "correct": k, "acc": k / n if n else None,
+        preds = [r["pred"] for r in valid if r["pred"] is not None]
+        bias = (max(preds.count(x) for x in set(preds)) / len(preds)) if preds else None
+        rows.append({**dict(zip(keys, g)), "n": n, "top_answer_share": bias, "correct": k, "acc": k / n if n else None,
                      "ci_lo": lo, "ci_hi": hi, "unparsed": sum(1 for r in valid if r["pred"] is None),
                      "errors": len(rs) - n, "confident_wrong": confident_wrong,
                      "ece": ece(valid), "cost_usd": sum(r.get("cost_usd") or 0 for r in rs)})

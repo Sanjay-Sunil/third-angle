@@ -66,7 +66,7 @@ def main(argv=None):
         if a.json:
             print(json.dumps(rows, indent=1))
         else:
-            print(table(rows, list(keys) + ["n", "acc", "ci_lo", "ci_hi", "confident_wrong", "ece", "unparsed", "errors", "cost_usd"]))
+            print(table(rows, list(keys) + ["n", "acc", "ci_lo", "ci_hi", "confident_wrong", "ece", "top_answer_share", "unparsed", "errors", "cost_usd"]))
             c = consistency(recs)
             if c:
                 print("\nconsistency across repeats:", {k: round(v, 2) for k, v in c.items()})

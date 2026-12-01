@@ -1,0 +1,230 @@
+"""Build out/report: charts (PNG) + a self-contained HTML report with tables and a failure gallery."""
+from __future__ import annotations
+
+import base64
+import html
+import json
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from .eval.score import consistency, load, summarize, wilson  # noqa: E402
+from .items import read_dataset  # noqa: E402
+
+# Validated default categorical palette (dataviz reference instance), fixed order.
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
+INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e6e5e1", "#fcfcfb"
+MODEL_ORDER = ["claude:haiku", "claude:sonnet", "claude:opus", "codex:default", "gemini:default"]
+CHANCE = {"mirror": 0.5, "match": 0.25, "count": None}
+FAMILY_TITLE = {"mirror": "Mirror or rotation (F3)", "match": "Views to isometric (F2)", "count": "Count from three views (F1)"}
+
+
+def _color_map(models):
+    ordered = [m for m in MODEL_ORDER if m in models] + sorted(m for m in models if m not in MODEL_ORDER)
+    return {m: SERIES[i % len(SERIES)] for i, m in enumerate(ordered)}, ordered
+
+
+def _style(ax):
+    ax.set_facecolor(SURFACE)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color(MUTED)
+    ax.tick_params(colors=INK2, labelsize=9)
+    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def chart_levels(rows, human_rows, path: Path):
+    img = [r for r in rows if r["mode"] == "image"]
+    fams = [f for f in ("mirror", "match", "count") if any(r["family"] == f for r in img)]
+    models = sorted({r["model"] for r in img})
+    cmap, ordered = _color_map(models)
+    fig, axes = plt.subplots(1, len(fams), figsize=(4.2 * len(fams), 3.6), sharey=True, facecolor=SURFACE)
+    axes = [axes] if len(fams) == 1 else axes
+    for ax, fam in zip(axes, fams):
+        _style(ax)
+        for i, m in enumerate(ordered):
+            pts = sorted((r["level"], r) for r in img if r["family"] == fam and r["model"] == m)
+            if not pts:
+                continue
+            xs = [p[0] + (i - (len(ordered) - 1) / 2) * 0.07 for p in pts]
+            ys = [p[1]["acc"] for p in pts]
+            lo = [p[1]["acc"] - p[1]["ci_lo"] for p in pts]
+            hi = [p[1]["ci_hi"] - p[1]["acc"] for p in pts]
+            ax.errorbar(xs, ys, yerr=[lo, hi], color=cmap[m], linewidth=2, marker="o", markersize=6,
+                        capsize=0, elinewidth=1, label=m.split(":")[-1].capitalize() if m.startswith("claude") else m)
+        hs = sorted((r["level"], r) for r in human_rows if r["family"] == fam and r["level"] != "all")
+        if hs:
+            ax.plot([h[0] for h in hs], [h[1]["acc"] for h in hs], color=INK, linewidth=2, linestyle="--",
+                    marker="s", markersize=6, label="Humans")
+        if CHANCE.get(fam):
+            ax.axhline(CHANCE[fam], color=MUTED, linewidth=1, linestyle=":")
+            ax.text(4.25, CHANCE[fam], "chance", color=MUTED, fontsize=8, va="center")
+        ax.set_title(FAMILY_TITLE[fam], fontsize=11, color=INK, loc="left")
+        ax.set_xticks([1, 2, 3, 4])
+        ax.set_xlabel("Difficulty level", color=INK2, fontsize=9)
+        ax.set_ylim(0, 1.05)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    axes[0].set_ylabel("Accuracy (95% Wilson CI)", color=INK2, fontsize=9)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, fontsize=9,
+               bbox_to_anchor=(0.5, 1.02))
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    fig.savefig(path, dpi=160, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def chart_modes(records, path: Path) -> bool:
+    """Image vs text-only vs blind accuracy, per model, for families that have controls."""
+    groups = defaultdict(list)
+    for r in records:
+        if not r.get("error"):
+            groups[(r["model"], r["mode"])].append(r["correct"])
+    modes = [m for m in ("image", "text", "blind") if any(k[1] == m for k in groups)]
+    if len(modes) < 2:
+        return False
+    models = sorted({k[0] for k in groups if k[1] != "image"})
+    cmap, ordered = _color_map(models)
+    fig, ax = plt.subplots(figsize=(6.4, 3.4), facecolor=SURFACE)
+    _style(ax)
+    width = 0.8 / len(modes)
+    shades = {"image": 1.0, "text": 0.62, "blind": 0.32}
+    for j, mode in enumerate(modes):
+        for i, m in enumerate(ordered):
+            v = groups.get((m, mode))
+            if not v:
+                continue
+            acc = sum(v) / len(v)
+            lo, hi = wilson(sum(v), len(v))
+            x = i + (j - (len(modes) - 1) / 2) * width
+            ax.bar(x, acc, width * 0.92, color=cmap[m], alpha=shades[mode], edgecolor=SURFACE, linewidth=2)
+            ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], color=INK2, linewidth=1, capsize=0)
+            ax.text(x, 0.02, mode, rotation=90, color=INK if mode != "image" else "white", fontsize=8,
+                    ha="center", va="bottom")
+    ax.set_xticks(range(len(ordered)))
+    ax.set_xticklabels([m.split(":")[-1].capitalize() for m in ordered])
+    ax.set_ylim(0, 1.05)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.set_title("Same tasks: drawing vs geometry as text vs no image", fontsize=11, color=INK, loc="left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=160, facecolor=SURFACE)
+    plt.close(fig)
+    return True
+
+
+def chart_calibration(records, path: Path):
+    img = [r for r in records if r["mode"] == "image" and r.get("confidence") is not None and not r.get("error")]
+    by = defaultdict(list)
+    for r in img:
+        by[r["model"]].append(r)
+    cmap, ordered = _color_map(list(by))
+    fig, ax = plt.subplots(figsize=(4.4, 4.0), facecolor=SURFACE)
+    _style(ax)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.plot([0, 1], [0, 1], color=MUTED, linewidth=1, linestyle=":")
+    ax.text(0.62, 0.55, "perfectly calibrated", color=MUTED, fontsize=8, rotation=38)
+    for m in ordered:
+        rs = by[m]
+        conf = sum(r["confidence"] for r in rs) / len(rs) / 100
+        acc = sum(r["correct"] for r in rs) / len(rs)
+        ax.scatter([conf], [acc], s=70, color=cmap[m], edgecolor=SURFACE, linewidth=2, zorder=3)
+        ax.annotate(m.split(":")[-1].capitalize(), (conf, acc), xytext=(6, -12), textcoords="offset points",
+                    fontsize=9, color=INK)
+    ax.set_xlim(0, 1.02)
+    ax.set_ylim(0, 1.02)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.set_xlabel("Mean stated confidence", color=INK2, fontsize=9)
+    ax.set_ylabel("Actual accuracy", color=INK2, fontsize=9)
+    ax.set_title("Below the line = overconfident", fontsize=11, color=INK, loc="left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=160, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def _img_tag(path: Path, alt: str, width: str = "100%") -> str:
+    data = base64.b64encode(Path(path).read_bytes()).decode()
+    return f'<img alt="{html.escape(alt)}" style="max-width:{width}" src="data:image/png;base64,{data}">'
+
+
+def _table(rows, cols, fmt=None) -> str:
+    fmt = fmt or {}
+    head = "".join(f"<th>{html.escape(c)}</th>" for c in cols)
+    body = []
+    for r in rows:
+        cells = []
+        for c in cols:
+            v = r.get(c)
+            if c in fmt and v is not None:
+                v = fmt[c](v)
+            elif isinstance(v, float):
+                v = f"{v:.2f}"
+            cells.append(f"<td>{html.escape('' if v is None else str(v))}</td>")
+        body.append("<tr>" + "".join(cells) + "</tr>")
+    return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
+
+
+def build(dataset: Path, runs: list[Path], out_dir: Path, gates: dict | None = None,
+          human: list[dict] | None = None) -> Path:
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    records = [r for p in runs for r in load(p)]
+    items = {i.id: i for i in read_dataset(dataset)}
+    human = human or []
+    rows = summarize(records, ("model", "mode", "family", "level"))
+    chart_levels(rows, human, out_dir / "accuracy_by_level.png")
+    has_modes = chart_modes(records, out_dir / "modes.png")
+    chart_calibration(records, out_dir / "calibration.png")
+
+    overall = summarize([r for r in records if r["mode"] == "image"], ("model", "family"))
+    pct = {"acc": lambda v: f"{v:.0%}", "ci_lo": lambda v: f"{v:.0%}", "ci_hi": lambda v: f"{v:.0%}",
+           "ece": lambda v: f"{v:.2f}", "cost_usd": lambda v: f"${v:.2f}"}
+    # failure gallery: items most models got wrong in image mode
+    wrong = defaultdict(list)
+    for r in records:
+        if r["mode"] == "image" and not r.get("error"):
+            wrong[r["item"]].append(r)
+    worst = sorted(wrong.items(), key=lambda kv: -sum(not x["correct"] for x in kv[1]))[:8]
+    gallery = []
+    for iid, rs in worst:
+        it = items.get(iid)
+        if not it or all(x["correct"] for x in rs):
+            continue
+        answers = "; ".join(f"{x['model'].split(':')[-1]}: {x['pred']} ({x['confidence']}%)" for x in rs)
+        gallery.append(f"<figure>{_img_tag(Path(dataset) / it.image, it.id, '520px')}<figcaption><b>{it.id}</b>"
+                       f" - correct answer <b>{html.escape(it.answer)}</b>. Models: {html.escape(answers)}</figcaption></figure>")
+    cons = consistency(records)
+    gate_html = ""
+    if gates:
+        g = gates["gates"]
+        fi = gates["fault_injection"]
+        gate_html = (f"<p>{g['passed']} of {g['items']} items pass every model-free gate; dataset-level failures: "
+                     f"{len(g['dataset_failures'])}. Fault injection: " +
+                     ", ".join(f"{k.replace('_', ' ')} caught {v['caught']}/{v['total']}" for k, v in fi.items()) + ".</p>")
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Third Angle results</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{{font:15px/1.5 system-ui,sans-serif;color:{INK};background:#f9f9f7;margin:0}}main{{max-width:1000px;margin:auto;padding:16px}}
+table{{border-collapse:collapse;margin:8px 0 20px;font-size:13px}}td,th{{border-bottom:1px solid #ddd;padding:4px 10px;text-align:left}}
+img{{max-width:100%;background:white;border-radius:6px}}figure{{margin:16px 0}}figcaption{{font-size:13px;color:{INK2}}}
+</style></head><body><main><h1>Third Angle: results</h1>
+<p>Dataset: {len(items)} certified items. Model calls: {len(records)}. Total cost ${sum(r.get('cost_usd') or 0 for r in records):.2f}.</p>
+<h2>Validity</h2>{gate_html}
+<h2>Accuracy by difficulty</h2>{_img_tag(out_dir / 'accuracy_by_level.png', 'accuracy by level')}
+{_table(overall, ['model', 'family', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece', 'cost_usd'], pct)}
+{('<h2>Seeing vs reasoning</h2>' + _img_tag(out_dir / 'modes.png', 'modes')) if has_modes else ''}
+<h2>Calibration</h2>{_img_tag(out_dir / 'calibration.png', 'calibration', '480px')}
+{('<p>Answer consistency across repeats: ' + ', '.join(f'{k}: {v:.0%}' for k, v in cons.items()) + '</p>') if cons else ''}
+{('<h2>Humans</h2>' + _table(human, ['family', 'level', 'n', 'acc', 'ci_lo', 'ci_hi', 'median_seconds'], pct)) if human else ''}
+<h2>Where models fail</h2>{''.join(gallery)}
+<h2>All cells</h2>{_table(rows, ['model', 'mode', 'family', 'level', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece'], pct)}
+</main></body></html>"""
+    path = out_dir / "index.html"
+    path.write_text(page)
+    (out_dir / "summary.json").write_text(json.dumps({"cells": rows, "overall": overall, "consistency": cons,
+                                                      "human": human}, indent=1))
+    return path
