@@ -30,11 +30,11 @@ def rebuild(item: Item, tmp: Path) -> Item:
         base = copy.deepcopy(item)
         base.id, base.dials = twin_of, {k: v for k, v in item.dials.items() if k not in ("medium", "twin_of")}
         return make_twin(rebuild(base, tmp), tmp, item.dials["medium"])
-    idx = int(item.id.rsplit("-", 1)[1])
+    idx = int(item.id.split("-")[2])
     if item.family == "mirror":
         return mirror.make(item.seed, item.level, item.answer if item.answer in ("same", "mirror") else "same", tmp, idx)
     if item.family == "match":
-        return match.make(item.seed, item.level, tmp, idx)
+        return match.make(item.seed, item.level, tmp, idx, item.dials.get("shift", 0))
     return count.make(item.seed, item.level, tmp, idx, item.dials.get("convention", "third"))
 
 

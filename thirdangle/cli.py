@@ -17,6 +17,7 @@ def main(argv=None):
     g.add_argument("--families", default="mirror,match,count")
     g.add_argument("--levels", default="1,2,3,4")
     g.add_argument("--first-angle-mix", action="store_true", help="odd count items use first-angle projection")
+    g.add_argument("--circular", action="store_true", help="add 3 option-rotated copies of each match item")
     g.add_argument("--photo-twins", type=int, default=0, help="photo twins per family-level (match, count)")
 
     e = sub.add_parser("eval", help="run models over a dataset")
@@ -52,7 +53,7 @@ def main(argv=None):
         from .generate import build
         fams = a.families.split(",")
         build(Path(a.out), a.seed, {f: a.per_level for f in fams}, tuple(int(x) for x in a.levels.split(",")), fams,
-              photo_twins=a.photo_twins, first_angle_mix=a.first_angle_mix)
+              photo_twins=a.photo_twins, first_angle_mix=a.first_angle_mix, circular=a.circular)
     elif a.cmd == "eval":
         from .eval.run import run
         fams = set(a.families.split(",")) if a.families else None
@@ -79,6 +80,13 @@ def main(argv=None):
             print(json.dumps(rows, indent=1))
         else:
             print(table(rows, list(keys) + ["n", "acc", "ci_lo", "ci_hi", "confident_wrong", "ece", "top_answer_share", "unparsed", "errors", "cost_usd"]))
+            from .eval.score import circular_accuracy, pia
+            ca = circular_accuracy(recs)
+            if ca:
+                print("\ncircular accuracy (correct under all 4 option orders):", {k: f"{v['acc']:.0%} of {v['n']}" for k, v in ca.items()})
+            ch = [r for r in recs if r.get("gold") in ("A", "B", "C", "D")]
+            if ch:
+                print("PIA (position-bias adjusted):", {m: round(pia([r for r in ch if r["model"] == m]) or 0, 2) for m in {r["model"] for r in ch}})
             ag = agreement(recs)
             if ag:
                 print("\nsame answer under rewording:", {k: f"{v['agree']:.0%} of {v['n']}" for k, v in ag.items()})

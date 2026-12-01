@@ -53,7 +53,7 @@ def _moved_variants(part, rng, k=30):
     return out
 
 
-def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
+def make(seed: int, level: int, out_dir: Path, idx: int, shift: int = 0) -> Item:
     rng = np.random.default_rng(seed)
     lo_n, hi_n, grid = LEVELS[level]
     img_dir = out_dir / "images"
@@ -95,6 +95,11 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     kinds = [k for k, _ in chosen]
     options.insert(answer_pos, part)
     kinds.insert(answer_pos, "answer")
+    if shift:  # circular evaluation: rotate option order, same drawing
+        options = options[-shift:] + options[:-shift]
+        kinds = kinds[-shift:] + kinds[:-shift]
+        answer_pos = (answer_pos + shift) % 4
+        item_id = f"{item_id}-c{shift}"
 
     sheet_path = img_dir / f"_{item_id}_sheet.png"
     render.three_view_sheet(part, unit=30, labels=True).png(str(sheet_path))
@@ -113,7 +118,7 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     return Item(
         id=item_id, family="match", level=level, seed=seed, question=QUESTION,
         answer=LETTERS[answer_pos], answer_type="choice", options=list(LETTERS), image=f"images/{item_id}.png",
-        dials={"cubes": len(part), "grid": grid, "distractors": kinds, "convention": "third"},
+        dials={"shift": shift, "cubes": len(part), "grid": grid, "distractors": kinds, "convention": "third"},
         certificate={"distractors_draw_differently": True, "distractors_not_rotations": True,
                      "options_visually_distinct": True, "min_raster_diff_px": 150},
         text_only="", image_sha256=sha256_file(path),

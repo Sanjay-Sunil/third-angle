@@ -32,7 +32,7 @@ def make_twin(item: Item, out_dir: Path, medium: str) -> Item:
 
 def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, levels=(1, 2, 3, 4),
           families=FAMILIES, log=print, photo_twins: int = 0, medium: str = "photo",
-          first_angle_mix: bool = False) -> list[Item]:
+          first_angle_mix: bool = False, circular: bool = False) -> list[Item]:
     out_dir = Path(out_dir)
     per_level = per_level or {f: 10 for f in families}
     items: list[Item] = []
@@ -45,6 +45,8 @@ def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, le
                     it = mirror.make(s, lvl, "same" if i % 2 == 0 else "mirror", out_dir, i)
                 elif fam == "match":
                     it = match.make(s, lvl, out_dir, i)
+                    if circular:
+                        items.extend(match.make(s, lvl, out_dir, i, k) for k in (1, 2, 3))
                 else:
                     conv = "first" if (first_angle_mix and i % 2 == 1) else "third"
                     it = count.make(s, lvl, out_dir, i, conv)

@@ -17,3 +17,9 @@ def test_photo_twins_rebuild(tmp_path):
     assert len(twins) == 2 and all(t.answer for t in twins)
     g = run_gates(tmp_path)
     assert g["passed"] == g["items"] == 4
+
+
+def test_circular_match_variants(tmp_path):
+    items = build(tmp_path, 8, {"match": 1}, (1,), families=("match",), log=lambda *_: None, circular=True)
+    assert len(items) == 4 and len({i.answer for i in items}) == 4  # answer moves through every slot
+    assert run_gates(tmp_path)["passed"] == 4

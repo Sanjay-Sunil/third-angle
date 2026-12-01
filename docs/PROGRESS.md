@@ -46,3 +46,12 @@ Plan: https://claude.ai/artifact/FD8oumZqrKnffWtaGuZRuS
 | Sonnet | 4/8 (always "mirror") | 1/8 |
 | Haiku (all levels) | 10/16 (88% "mirror") | 3/10 |
 Total spend so far: $3.49. Opus crossed the 90% stop rule on mirror -> paused and asked the team.
+
+### Hardening (user chose: stay Track 2, harden)
+- Mirror L5 (line drawing, B from another viewpoint) and L6 (odd one out of four). Opus: L5 4/4, L6 3/4.
+- Research-driven tests: circular eval (MMBench), PIA position-bias metric, direct-vs-reasoning prompt,
+  wrong-image swap control, reworded-prompt agreement.
+- Evaluators: Claude testing stopped (user request). Gemini CLI rejects individual accounts; codex free plan
+  limited until 9 Dec. Added free Gemini API backend (needs GEMINI_API_KEY in .env); user re-logging codex.
+- v2 dataset: 172 items (mirror L1-6, match with circular copies, count with first-angle mix, photo twins);
+  all gates pass, 15/15 faults caught. v1 retired (never evaluated; regenerable from seed 2026).

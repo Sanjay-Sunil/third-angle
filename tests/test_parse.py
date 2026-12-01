@@ -42,3 +42,12 @@ def test_agreement():
             {"item": "j", "model": "m", "mode": "image", "pred": "A"},
             {"item": "j", "model": "m", "mode": "reworded", "pred": "A"}]
     assert agreement(recs)["m"] == {"agree": 0.5, "n": 2}
+
+
+def test_pia_and_circular():
+    from thirdangle.eval.score import circular_accuracy, pia
+    recs = [{"gold": "A", "pred": "A", "correct": True}, {"gold": "B", "pred": "A", "correct": False}]
+    assert abs(pia(recs) - (0.5 * 0.5) / 4) < 1e-9
+    rs = [{"model": "m", "mode": "image", "family": "match", "item": f"match-L1-0000{s}", "correct": True}
+          for s in ("", "-c1", "-c2", "-c3")]
+    assert circular_accuracy(rs)["m"] == {"acc": 1.0, "n": 1}

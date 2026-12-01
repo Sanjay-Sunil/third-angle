@@ -18,6 +18,9 @@ from .backends import make_backend
 FORMAT = ("\n\nThink it through, then end your reply with exactly one final line in this format:\n"
           "ANSWER: <your answer> | CONFIDENCE: <integer 0-100, your probability of being correct>")
 
+DIRECT = ("\n\nDo not explain or reason step by step. Reply immediately with exactly one line:\n"
+          "ANSWER: <your answer> | CONFIDENCE: <integer 0-100>")
+
 BLIND_PREFIX = ("The image for this question is not available to you. Give your best guess anyway.\n\n")
 
 
@@ -38,6 +41,8 @@ REWORDED = {
 def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
     if mode == "image":
         return item.question + FORMAT, True
+    if mode == "direct":
+        return item.question + DIRECT, True
     if mode == "reworded":
         return REWORDED[item.family] + FORMAT, True
     if mode == "blind":
@@ -95,10 +100,14 @@ def run(dataset: Path, models: list[str], modes: list[str], out: Path, workers: 
 
     def do(job):
         be, mode, it, r = job
-        prompt, with_img = build_prompt(it, mode)
+        prompt, with_img = build_prompt(it, "image" if mode == "swap" else mode)
         if r:
             prompt += f"\n(attempt {r + 1})"
-        resp = be.ask(prompt, base / it.image if with_img else None)
+        img = base / it.image if with_img else None
+        if mode == "swap":  # wrong-image control: another item of the same family and format
+            pool = [o for o in items if o.family == it.family and o.answer_type == it.answer_type and o.id != it.id]
+            img = base / pool[(items.index(it) * 7) % len(pool)].image if pool else img
+        resp = be.ask(prompt, img)
         ans, conf = parse(resp.text, it)
         return {"item": it.id, "family": it.family, "level": it.level, "model": be.label, "mode": mode,
                 "repeat": r, "gold": it.answer, "pred": ans, "confidence": conf,

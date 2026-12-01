@@ -98,3 +98,32 @@ def agreement(records: list[dict], mode_a: str = "image", mode_b: str = "reworde
     for k in a.keys() & b.keys():
         per[k[1]].append(a[k] == b[k])
     return {m: {"agree": sum(v) / len(v), "n": len(v)} for m, v in per.items()}
+
+
+def pia(records: list[dict], options=("A", "B", "C", "D")) -> float | None:
+    """Position-bias-adjusted accuracy (Tan et al. 2024): (1/M) sum_i (C_i/Pr_i)(C_i/N)."""
+    rs = [r for r in records if r.get("gold") in options and not r.get("error")]
+    if not rs:
+        return None
+    n = len(rs)
+    total = 0.0
+    for o in options:
+        picked = sum(1 for r in rs if r["pred"] == o)
+        correct = sum(1 for r in rs if r["pred"] == o and r["correct"])
+        if picked:
+            total += (correct / picked) * (correct / n)
+    return total / len(options)
+
+
+def circular_accuracy(records: list[dict]) -> dict:
+    """MMBench CircularEval: a match item counts only if all its option rotations are correct."""
+    import re as _re
+    groups = defaultdict(list)
+    for r in records:
+        if r["mode"] == "image" and r["family"] == "match" and not r.get("error"):
+            groups[(r["model"], _re.sub(r"-c\d$", "", r["item"]))].append(r["correct"])
+    per = defaultdict(list)
+    for (m, _), v in groups.items():
+        if len(v) == 4:
+            per[m].append(all(v))
+    return {m: {"acc": sum(v) / len(v), "n": len(v)} for m, v in per.items()}

@@ -1,0 +1,22 @@
+{
+ "gates": {
+  "items": 172,
+  "passed": 172,
+  "failed": {},
+  "dataset_failures": []
+ },
+ "fault_injection": {
+  "wrong_answer": {
+   "caught": 5,
+   "total": 5
+  },
+  "swapped_image": {
+   "caught": 5,
+   "total": 5
+  },
+  "tampered_certificate": {
+   "caught": 5,
+   "total": 5
+  }
+ }
+}
