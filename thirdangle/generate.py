@@ -1,0 +1,36 @@
+"""Build a dataset: N items per family x level, deterministic from one master seed."""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+from .families import count, match, mirror
+from .items import Item, write_dataset
+
+FAMILIES = ("mirror", "match", "count")
+
+
+def item_seed(master: int, family: str, level: int, idx: int) -> int:
+    return (master * 1_000_003 + FAMILIES.index(family) * 10_007 + level * 101 + idx) % (2**31)
+
+
+def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, levels=(1, 2, 3, 4),
+          families=FAMILIES, log=print) -> list[Item]:
+    out_dir = Path(out_dir)
+    per_level = per_level or {f: 10 for f in families}
+    items: list[Item] = []
+    t0 = time.time()
+    for fam in families:
+        for lvl in levels:
+            for i in range(per_level[fam]):
+                s = item_seed(master_seed, fam, lvl, i)
+                if fam == "mirror":
+                    it = mirror.make(s, lvl, "same" if i % 2 == 0 else "mirror", out_dir, i)
+                elif fam == "match":
+                    it = match.make(s, lvl, out_dir, i)
+                else:
+                    it = count.make(s, lvl, out_dir, i)
+                items.append(it)
+            log(f"[generate] {fam} L{lvl}: {per_level[fam]} items ({time.time() - t0:.1f}s)")
+    write_dataset(items, out_dir)
+    return items
