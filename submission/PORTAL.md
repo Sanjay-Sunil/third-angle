@@ -29,6 +29,6 @@ Harbor task export.
 
 **Demo video:** <video URL> (script: `submission/VIDEO_SCRIPT.md`)
 
-**Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 14 slides; PDF alongside)
+**Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 16 slides; PDF alongside)
 
 **Live human study:** https://thirdangle-study.vercel.app

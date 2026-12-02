@@ -118,8 +118,8 @@ def results():
     return rows, prior_pull(recs), recs
 
 
-MODELS = [("claude:opus", "Claude Opus 5.5"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen"),
-          ("codex:gpt-6-luna", "GPT-6 Luna")]
+MODELS = [("claude:opus", "Claude Opus 5.5 (n=4-8)"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (n=21-24)"),
+          ("codex:gpt-6-luna", "GPT-6 Luna (n=24)")]
 FAMS = [("boltcircle", "Bolt circle"), ("routing", "Pipe routing"), ("spot", "Spot the error"),
         ("scale", "Scale reading"), ("impossible", "Impossible figure")]
 
@@ -135,7 +135,9 @@ def s1_title(slide):
     text(slide, 0.4, 4.3, 9.3, 1.0, [[("Problem Statement :  ", lab),
                                        ("Track 2, Visual Task Factory. ", {"size": 13, "bold": True}),
                                        ("Third Angle: proof-carrying engineering-drawing tasks that find where frontier "
-                                        "vision models break.", {"size": 13})]])
+                                        "vision models break.", {"size": 13})],
+                                      [("Repo: github.com/Sanjay-Sunil/Innodata-Hackathon  ·  demo video: link in the "
+                                        "submission form", {"size": 10, "color": GREY})]])
 
 
 def s2_brief(slide, rows, a):
@@ -160,6 +162,60 @@ def s2_brief(slide, rows, a):
         box(slide, x, y, 1.8, 1.8, fill=WHITE, line=RGBColor(0xD9, 0xDC, 0xE1))
         picture(slide, a / f"{f}.png", x + 0.08, y + 0.08, 1.64, 1.38)
         text(slide, x + 0.05, y + 1.5, 1.7, 0.25, cap, size=10, color=GREY, align=PP_ALIGN.CENTER)
+
+
+def s_anatomy(slide, a):
+    clear_body(slide)
+    heading(slide, "One task, end to end")
+    box(slide, 0.45, 1.25, 3.75, 3.75, fill=WHITE, line=RGBColor(0xD9, 0xDC, 0xE1))
+    picture(slide, a / "anatomy.png", 0.55, 1.35, 3.55, 3.55)
+    rows = [("Question", BLUE, "Count the bolt holes actually drawn on the bolt circle. Answer with a single integer."),
+            ("Answer and proof", BLUE, "88. Generated as 96 positions with 8 left out; an independent pixel recount "
+                                       "around the pitch circle finds 88. No model is involved."),
+            ("Dials at this level", INK, "72-120 positions, 3-8 holes left out, holes 6 px in radius (level 4 of 4)")]
+    y = 1.25
+    for t, c, d in rows:
+        text(slide, 4.55, y, 5.0, 0.28, t, size=12, bold=True, color=c)
+        text(slide, 4.55, y + 0.27, 5.0, 0.5, d, size=12)
+        y += 0.74
+    text(slide, 4.55, y + 0.02, 5.0, 0.28, "Model answers (tools off)", size=12, bold=True, color=ORANGE)
+    answers = [("Claude Opus 5.5", "88", "72%", True), ("Gemini 4 Hydrogen", "87", "97%", False),
+               ("GPT-6 Luna", "96", "84%", False)]
+    for i, (m, v, c, ok) in enumerate(answers):
+        yy = y + 0.34 + i * 0.34
+        box(slide, 4.55, yy, 5.0, 0.3, fill=BLUE_T if ok else ORANGE_T)
+        text(slide, 4.7, yy, 2.2, 0.32, m, size=12, anchor=MSO_ANCHOR.MIDDLE)
+        text(slide, 6.9, yy, 0.8, 0.32, v, size=12, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+        text(slide, 7.7, yy, 1.8, 0.32, f"{'correct' if ok else 'wrong'} · {c} sure", size=11,
+             color=BLUE if ok else ORANGE, anchor=MSO_ANCHOR.MIDDLE)
+    footer_note(slide, "GPT-6 Luna answered 96: the full pattern, as if no hole were missing. Item boltcircle-L4-0001 in "
+                       "data/v4; answers in runs/v4.jsonl.")
+
+
+def s_impact(slide):
+    clear_body(slide)
+    heading(slide, "Why errors matter: each family is a shop-floor job")
+    rows = [("Bolt circle", "Drill a flange to match its mate", "Holes miscounted: the flange does not bolt up; scrap"),
+            ("Pipe routing", "Trace a piping or wiring diagram", "Wrong connection: rework, or a safety hazard"),
+            ("Spot the error", "Check a drawing against the model", "A wrong view reaches the shop and is machined"),
+            ("Scale reading", "Measure a missing dimension from a print", "Wrong size: the part does not fit"),
+            ("Impossible figure", "Catch an inconsistent drawing", "Machining starts on a part that cannot exist"),
+            ("Mirror, match, count, section, assembly", "Read views, handedness, cuts and fits",
+             "Left-hand part made for a right-hand slot; wrong mating part")]
+    head = [("Family", 2.3), ("What a person does with the drawing", 3.35), ("Cost of a misread", 3.35)]
+    x = 0.45
+    for t, w in head:
+        text(slide, x + 0.1, 1.22, w - 0.2, 0.3, t, size=12, bold=True, color=GREY)
+        x += w + 0.05
+    for i, row in enumerate(rows):
+        y, x = 1.55 + i * 0.58, 0.45
+        for j, (val, (_, w)) in enumerate(zip(row, head)):
+            box(slide, x, y, w, 0.5, fill=(ORANGE if j == 0 and i < 5 else BLUE) if j == 0 else LIGHT)
+            text(slide, x + 0.12, y, w - 0.24, 0.5, val, size=12 if j else 12, bold=j == 0,
+                 color=WHITE if j == 0 else INK, anchor=MSO_ANCHOR.MIDDLE)
+            x += w + 0.05
+    footer_note(slide, "The synthetic drawings keep exactly the visual demand of each job (dense patterns, close lines, "
+                       "hidden edges, scale) while every answer stays provable.")
 
 
 def s3_opportunity(slide):
@@ -251,17 +307,16 @@ def s6_wireframes(slide, a):
     clear_body(slide)
     heading(slide, "Wireframes / screens of the working solution")
     box(slide, 0.45, 1.3, 4.3, 3.7, fill=INK)
-    term = [("$ thirdangle generate --per-level 2 \\", BLUE), ("    --families mirror,...,impossible", BLUE),
-            ("[generate] boltcircle L4: 2 items (12.1s)", WHITE), ("[generate] impossible L4: 2 items (38.9s)", WHITE),
-            ("$ python -m thirdangle.gates data/demo", BLUE), ("passed 80 / 80", WHITE),
-            ("faults caught 5/5  5/5  5/5", WHITE), ("$ thirdangle eval --data data/v4 \\", BLUE),
-            ("    --models agy:...,codex:...,claude:opus", BLUE), ("[run] 288/288   tool_use flagged: 0", WHITE),
-            ("$ thirdangle breakpoint --family routing", BLUE), ('"breaking_point": 8', ORANGE)]
-    text(slide, 0.65, 1.45, 3.9, 3.4, [[(t, {"color": c, "font": "Courier New"})] for t, c in term], size=10)
+    term = [("$ docker run --rm thirdangle", BLUE), ("== 1. generate: 2 items per level, all 10 families", WHITE),
+            ("[generate] impossible L4: 2 items (38.9s)", WHITE), ("== 2. gates + fault injection on the fresh set", WHITE),
+            ("passed 80 / 80 | faults caught 5/5 5/5 5/5", ORANGE), ("== 3. unit tests", WHITE), ("54 passed in 14.87s", ORANGE),
+            ("== 4. frozen v4 set: rebuild + re-check", WHITE), ("v4 passed 120 / 120 | byte-identical 120", ORANGE),
+            ("== 5. report from recorded model answers", WHITE), ("out/demo/report/index.html", WHITE)]
+    text(slide, 0.6, 1.45, 4.0, 3.4, [[(t, {"color": c, "font": "Courier New"})] for t, c in term], size=9.5)
     box(slide, 4.95, 1.3, 4.6, 3.7, fill=WHITE, line=RGBColor(0xD9, 0xDC, 0xE1))
-    picture(slide, a / "report.png", 5.0, 1.35, 4.5, 3.6)
-    footer_note(slide, "Left: the CLI (scripts/demo.sh runs it end to end in Docker). Right: the generated report, "
-                       "docs/results/v4/index.html.")
+    picture(slide, a / "report_crop.png", 5.0, 1.35, 4.5, 3.6)
+    footer_note(slide, "Left: actual output of scripts/demo.sh in the Docker image (no model calls). Right: the generated "
+                       "report, docs/results/v4/index.html.")
 
 
 def s7_architecture(slide):
@@ -284,7 +339,7 @@ def s7_architecture(slide):
         text(slide, 0.5, y, 1.45, 0.52, name, size=13, bold=True, color=WHITE, align=PP_ALIGN.CENTER,
              anchor=MSO_ANCHOR.MIDDLE)
         box(slide, 2.1, y, 7.45, 0.52, fill=LIGHT)
-        text(slide, 2.25, y, 7.2, 0.52, desc, size=11, anchor=MSO_ANCHOR.MIDDLE)
+        text(slide, 2.25, y, 7.2, 0.52, desc, size=11.5, anchor=MSO_ANCHOR.MIDDLE)
     footer_note(slide, "Everything above the Evaluate layer runs with no model at all; models only ever see the image "
                        "and the question.")
 
@@ -339,7 +394,7 @@ def s10_requirements(slide):
         box(slide, 0.45, y, 2.45, 0.62, fill=BLUE)
         text(slide, 0.55, y, 2.25, 0.62, k, size=12, bold=True, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
         box(slide, 3.0, y, 6.55, 0.62, fill=LIGHT)
-        text(slide, 3.15, y, 6.3, 0.62, v, size=11, anchor=MSO_ANCHOR.MIDDLE)
+        text(slide, 3.15, y, 6.3, 0.62, v, size=11.5, anchor=MSO_ANCHOR.MIDDLE)
 
 
 def s11_results(slide, rows):
@@ -377,11 +432,13 @@ def s11_results(slide, rows):
         [("Routing: ", {"bold": True, "color": ORANGE}), ("weaker models fall apart (12-24%); Opus traces 16 pipes.", {})],
         [("Vendors fail differently: ", {"bold": True}), ("Gemini wins spot (92%) but not scale (21%); "
                                                           "Luna the reverse (50%, 96%).", {})],
+        [("Scale is our control: ", {"bold": True, "color": BLUE}), ("solvable on clean drawings, so the tasks are not "
+                                                                     "rigged; it collapses on phone photos.", {})],
         [("Opus 5.5 leads ", {"bold": True}), (f"({sum(v['correct'] for v in o.values())}/{sum(v['n'] for v in o.values())}), "
                                                "near chance only on impossible figures.", {})],
-    ], size=11)
-    footer_note(slide, "Gemini and Luna: 24 items per family (6 per level). Opus: 4-8 per family, kept low by quota. "
-                       "Chance: spot 33%, scale 25%, impossible 50%.")
+    ], size=10.5)
+    footer_note(slide, "Opus ran 4-8 items per family (quota), so its bars are indicative. Chance: spot 33%, scale 25%, "
+                       "impossible 50%. Mirror, match, count, section, assembly: v2-v3 results in docs/results.")
 
 
 def s12_validity(slide):
@@ -401,30 +458,66 @@ def s12_validity(slide):
         x, y = 0.45 + (i % 2) * 4.6, 1.28 + (i // 2) * 1.9
         box(slide, x, y, 4.45, 1.75, fill=ORANGE_T if c == ORANGE else (BLUE_T if c == BLUE else LIGHT))
         text(slide, x + 0.2, y + 0.12, 4.05, 0.35, t, size=14, bold=True, color=c)
-        text(slide, x + 0.2, y + 0.5, 4.05, 1.2, d, size=11)
+        text(slide, x + 0.2, y + 0.5, 4.05, 1.2, d, size=12)
+
+
+def _line_or_bar(slide, kind, x, y, w, h, cats, series, title, color):
+    cd = CategoryChartData()
+    cd.categories = cats
+    cd.add_series(title, series)
+    gf = slide.shapes.add_chart(kind, Inches(x), Inches(y), Inches(w), Inches(h), cd)
+    ch = gf.chart
+    ch.has_legend = False
+    ch.has_title = True
+    ch.chart_title.text_frame.text = title
+    ch.chart_title.text_frame.paragraphs[0].runs[0].font.size = Pt(11)
+    ch.chart_title.text_frame.paragraphs[0].runs[0].font.bold = True
+    s = ch.series[0]
+    if kind == XL_CHART_TYPE.LINE_MARKERS:
+        s.format.line.color.rgb = color
+        s.format.line.width = Pt(2.25)
+        s.marker.format.fill.solid()
+        s.marker.format.fill.fore_color.rgb = color
+    else:
+        s.format.fill.solid()
+        s.format.fill.fore_color.rgb = color
+    s.data_labels.show_value = True
+    s.data_labels.number_format = "0%"
+    s.data_labels.number_format_is_linked = False
+    s.data_labels.font.size = Pt(9)
+    s.data_labels.position = XL_LABEL_POSITION.ABOVE if kind == XL_CHART_TYPE.LINE_MARKERS else XL_LABEL_POSITION.OUTSIDE_END
+    va = ch.value_axis
+    va.maximum_scale, va.minimum_scale = 1.0, 0
+    va.tick_labels.number_format = "0%"
+    va.tick_labels.number_format_is_linked = False
+    va.tick_labels.font.size = Pt(9)
+    va.major_gridlines.format.line.color.rgb = RGBColor(0xE3, 0xE3, 0xE3)
+    ch.category_axis.tick_labels.font.size = Pt(9)
 
 
 def s13_findings(slide, a, pull, recs):
     clear_body(slide)
-    heading(slide, "Findings and limitations")
+    heading(slide, "Findings: the dials move models to chance")
     lw = pull.get("codex:gpt-6-luna", {})
     wrong = [r for r in recs if not r["error"] and not r["correct"]]
     cw = sum(1 for r in wrong if (r["confidence"] or 0) >= 80)
     pts = [
         [("Prior pull: ", {"bold": True, "color": ORANGE}),
-         (f"{lw.get('round_share_wrong', 0):.0%} of GPT-6 Luna's wrong hole counts are round numbers (truth: "
-          f"{lw.get('round_share_truth', 0):.0%}).", {})],
+         (f"{lw.get('round_share_wrong', 0):.0%} of GPT-6 Luna's wrong hole counts are round numbers "
+          f"(truth: {lw.get('round_share_truth', 0):.0%}).", {})],
         [("Overconfidence: ", {"bold": True, "color": ORANGE}),
-         (f"{cw} of {len(wrong)} wrong answers came with 80%+ stated confidence.", {})],
-        [("Medium dial: ", {"bold": True}), ("GPT-6 Luna 45% on clean drawings, 25% photocopied, 15% as phone photos.", {})],
-        [("Breaking point: ", {"bold": True}), ("Luna is at chance tracing 2 pipes and at 0% by 8 (right).", {})],
-        [("Limits: ", {"bold": True, "color": GREY}), ("voxel and shaft parts, not free-form CAD; small Opus samples; "
-                                                       "human study still collecting.", {})],
+         (f"{cw} of {len(wrong)} wrong answers came with 80%+ confidence.", {})],
+        [("Limits: ", {"bold": True, "color": GREY}),
+         ("voxel and shaft parts, not free-form CAD; small Opus samples; the human study has a 3-person pilot so far, "
+          "not yet a baseline.", {})],
     ]
-    text(slide, 0.45, 1.3, 4.8, 3.75, pts, size=13.5)
-    picture(slide, a / "breakpoints.png", 5.4, 1.3, 4.15, 3.7)
-    footer_note(slide, "Full numbers: docs/results/v4/index.html · runs/v4.jsonl · runs/v4m.jsonl · "
-                       "runs/breakpoint_routing_codex/")
+    text(slide, 0.45, 1.25, 3.0, 3.8, pts, size=12.5)
+    _line_or_bar(slide, XL_CHART_TYPE.COLUMN_CLUSTERED, 3.55, 1.2, 3.0, 3.75, ["Clean", "Photocopy", "Phone photo"],
+                 [9 / 20, 5 / 20, 3 / 20], "Medium dial: GPT-6 Luna, same items", ORANGE)
+    _line_or_bar(slide, XL_CHART_TYPE.LINE_MARKERS, 6.6, 1.2, 2.95, 3.75, ["2", "4", "6", "8"],
+                 [0.5, 0.5, 0.5, 0.0], "Pipes to trace: GPT-6 Luna", BLUE)
+    footer_note(slide, "Medium: runs/v4m.jsonl (20 items x 3 media). Pipes: thirdangle breakpoint, runs/breakpoint_routing_codex "
+                       "(4 items per step; 2 pipes = chance 50%).")
 
 
 def main(template, assets, out):
@@ -434,17 +527,19 @@ def main(template, assets, out):
     s = list(prs.slides)
     s1_title(s[0])
     s2_brief(s[1], rows, a)
-    s3_opportunity(s[2])
-    s4_features(s[3], a)
-    s5_flow(s[4])
-    s6_wireframes(s[5], a)
-    s7_architecture(s[6])
-    s8_tech(s[7])
-    s9_cost(s[8])
-    s10_requirements(s[9])
-    s11_results(s[10], rows)
-    s12_validity(s[11])
-    s13_findings(s[12], a, pull, recs)
+    s_anatomy(s[2], a)
+    s_impact(s[3])
+    s3_opportunity(s[4])
+    s4_features(s[5], a)
+    s5_flow(s[6])
+    s6_wireframes(s[7], a)
+    s7_architecture(s[8])
+    s8_tech(s[9])
+    s9_cost(s[10])
+    s10_requirements(s[11])
+    s11_results(s[12], rows)
+    s12_validity(s[13])
+    s13_findings(s[14], a, pull, recs)
     prs.save(out)
     print("saved", out)
 
