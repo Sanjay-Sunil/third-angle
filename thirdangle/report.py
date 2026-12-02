@@ -75,7 +75,7 @@ def chart_levels(rows, human_rows, path: Path):
             lo = [max(0.0, p[1]["acc"] - p[1]["ci_lo"]) for p in pts]
             hi = [max(0.0, p[1]["ci_hi"] - p[1]["acc"]) for p in pts]
             ax.errorbar(xs, ys, yerr=[lo, hi], color=cmap[m], linewidth=2, marker="o", markersize=6,
-                        capsize=0, elinewidth=1, label=nice(m))
+                        capsize=3, elinewidth=0.8, label=nice(m))
         hs = sorted(((r["level"], r) for r in human_rows if r["family"] == fam and r["level"] != "all"),
                     key=lambda t: t[0])
         if hs:
@@ -114,24 +114,27 @@ def chart_families(overall, path: Path):
                 continue
             x = j + (i - (len(ordered) - 1) / 2) * w
             ax.bar(x, r["acc"], w * 0.9, color=cmap[m], label=nice(m) if j == 0 or not ax.containers else None)
-            ax.errorbar(x, r["acc"], yerr=[[r["acc"] - r["ci_lo"]], [r["ci_hi"] - r["acc"]]], color=INK2,
-                        linewidth=1, capsize=0)
-            ax.text(x, r["acc"] + 0.02, f"{r['acc']:.0%}", ha="center", fontsize=7, color=INK2)
+            ax.errorbar(x, r["acc"], yerr=[[r["acc"] - r["ci_lo"]], [r["ci_hi"] - r["acc"]]], color=MUTED,
+                        linewidth=1, capsize=4, capthick=1)
+            ax.text(x, r["ci_hi"] + 0.02, f"{r['acc']:.0%}", ha="center", fontsize=7.5, color=INK2)
     for j, fam in enumerate(fams):
         if CHANCE.get(fam):
             ax.hlines(CHANCE[fam], j - 0.45, j + 0.45, color=MUTED, linewidth=1, linestyles=":")
     ax.set_xticks(range(len(fams)))
     ax.set_xticklabels([FAMILY_TITLE[f].rsplit(" (", 1)[0] for f in fams], fontsize=9)
-    ax.set_ylim(0, 1.1)
+    ax.set_ylim(0, 1.12)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    ax.set_ylabel("Accuracy, all levels (95% CI)", color=INK2, fontsize=9)
+    ax.set_ylabel("Accuracy, all levels", color=INK2, fontsize=9)
+    fig.text(0.01, 0.01, "Whiskers: 95% Wilson confidence interval (wide where few items were run, e.g. Opus n=4-8). "
+             "Dotted line: chance.", fontsize=7.5, color=MUTED)
     handles, labels = ax.get_legend_handles_labels()
     seen = {}
     for h, lab in zip(handles, labels):
         seen.setdefault(lab, h)
     fig.legend(list(seen.values()), list(seen.keys()), loc="upper center", ncol=len(seen), frameon=False,
                fontsize=9, bbox_to_anchor=(0.5, 1.02))
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.tight_layout(rect=(0, 0.04, 1, 0.9))
     fig.savefig(path, dpi=160, facecolor=SURFACE)
     plt.close(fig)
 
@@ -237,7 +240,7 @@ def chart_breakpoints(results: list[dict], path: Path) -> bool:
         st = [s for s in r["steps"] if s["acc"] is not None]
         ax.errorbar([s["value"] for s in st], [s["acc"] for s in st],
                     yerr=[[s["acc"] - s["ci"][0] for s in st], [s["ci"][1] - s["acc"] for s in st]],
-                    color=cmap[r["model"]], linewidth=2, marker="o", capsize=0, elinewidth=1,
+                    color=cmap[r["model"]], linewidth=2, marker="o", capsize=4, elinewidth=1,
                     label=f"{nice(r['model'])} ({r['family']})")
     ax.set_xlabel(f"{results[0]['dial']} (dial)", color=INK2, fontsize=9)
     ax.set_ylabel("Accuracy (95% CI)", color=INK2, fontsize=9)
@@ -301,6 +304,8 @@ img{{max-width:100%;background:white;border-radius:6px}}figure{{margin:16px 0}}f
 <p>Dataset: {len(items)} certified items. Model calls: {len(records)}. Total cost ${sum(r.get('cost_usd') or 0 for r in records):.2f}.</p>
 <h2>Validity</h2>{gate_html}
 <h2>Accuracy by family</h2>{_img_tag(out_dir / 'accuracy_by_family.png', 'accuracy by family')}
+<p>The whisker on each bar is the 95% Wilson confidence interval: the range the true accuracy is likely in, given
+the number of items run. It is wide for Claude Opus (4-8 items per family) and narrow for the others (24).</p>
 <h2>Accuracy by difficulty</h2>{_img_tag(out_dir / 'accuracy_by_level.png', 'accuracy by level')}
 {_table(overall, ['model', 'family', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece', 'cost_usd'], pct)}
 {('<h2>Seeing vs reasoning</h2>' + _img_tag(out_dir / 'modes.png', 'modes')) if has_modes else ''}
