@@ -127,15 +127,17 @@ function countUp(el, to, ms){
   requestAnimationFrame(step);
 }
 
-let justLoaded = true;
+const startedMidQuiz = (st.screen === "quiz" || st.screen === "submitting");
+let resumeShown = false;
 let t0 = 0;
 
 function render(){
   if(st.screen === "landing") return renderLanding();
   if(st.screen === "email") return renderEmail();
   if(st.screen === "name") return renderName();
-  if(justLoaded && (st.screen === "quiz" || st.screen === "submitting")){ justLoaded = false; return renderWelcomeBack(); }
-  justLoaded = false;
+  if(startedMidQuiz && !resumeShown && (st.screen === "quiz" || st.screen === "submitting")){
+    resumeShown = true; return renderWelcomeBack();
+  }
   if(st.screen === "quiz") return renderQuiz();
   if(st.screen === "submitting") return doSubmit();
   if(st.screen === "results") return renderResults();
