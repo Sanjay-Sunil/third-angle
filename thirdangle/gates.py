@@ -6,6 +6,7 @@ Gates (per item):
   G3 certificate the family's certificate fields hold (solvers agree, CP-SAT forced, ...)
 Dataset gates:
   G4 balance    no answer class above 60% within a family-level cell (mirror: exactly 50:50)
+  G5 diversity  no identical images; per family, the most similar pair's ink difference is reported
 
 Fault injection corrupts copies of items (wrong answer, swapped image, tampered
 certificate) and checks that the gates reject every corrupted copy.
@@ -18,6 +19,8 @@ import shutil
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
+
+import numpy as np
 
 from .families import count, match, mirror
 from .generate import SIMPLE
@@ -36,6 +39,8 @@ def rebuild(item: Item, tmp: Path) -> Item:
         return mirror.make(item.seed, item.level, item.answer if item.answer in ("same", "mirror") else "same", tmp, idx)
     if item.family == "match":
         return match.make(item.seed, item.level, tmp, idx, item.dials.get("shift", 0))
+    if item.dials.get("override"):
+        return SIMPLE[item.family].make(item.seed, item.level, tmp, idx, dial=item.dials["override"])
     if item.family in SIMPLE:
         return SIMPLE[item.family].make(item.seed, item.level, tmp, idx)
     return count.make(item.seed, item.level, tmp, idx, item.dials.get("convention", "third"))
@@ -109,6 +114,39 @@ def balance(items: list[Item]) -> list[str]:
     return fails
 
 
+def _ink(path: Path, size: int = 256) -> np.ndarray:
+    """Ink mask of the image fitted into a size x size box (aspect kept, centred)."""
+    from PIL import Image
+    im = Image.open(path).convert("L")
+    im.thumbnail((size, size), Image.BILINEAR)
+    box = Image.new("L", (size, size), 255)
+    box.paste(im, ((size - im.width) // 2, (size - im.height) // 2))
+    return np.asarray(box) < 160
+
+
+def diversity(items: list[Item], base: Path, near: float = 0.10) -> dict:
+    """G5: no two distinct items (twins excluded) share an image; within each family, report how different
+    the most similar pair is (share of ink pixels that differ) and flag near-duplicates below `near`."""
+    originals = [it for it in items if not it.dials.get("twin_of")]
+    shas = Counter(it.image_sha256 for it in originals)
+    per_family, flagged = {}, []
+    for fam in sorted({it.family for it in originals}):
+        group = [it for it in originals if it.family == fam]
+        masks = [_ink(base / it.image) for it in group]
+        worst = 1.0
+        for a in range(len(group)):
+            for b in range(a + 1, len(group)):
+                union = (masks[a] | masks[b]).sum()
+                d = float((masks[a] ^ masks[b]).sum() / union) if union else 0.0
+                worst = min(worst, d)
+                if d < near:
+                    flagged.append((group[a].id, group[b].id, round(d, 3)))
+        per_family[fam] = round(worst, 3)
+    return {"items": len(originals), "identical_images": sum(v - 1 for v in shas.values() if v > 1),
+            "min_ink_difference_by_family": per_family, "near_duplicate_pairs": len(flagged),
+            "examples": flagged[:5]}
+
+
 def run_gates(dataset: Path) -> dict:
     dataset = Path(dataset)
     items = read_dataset(dataset)
@@ -117,9 +155,12 @@ def run_gates(dataset: Path) -> dict:
         for it in items:
             per_item[it.id] = check_item(it, dataset, Path(t))
     ds = balance(items)
+    div = diversity(items, dataset)
+    if div["identical_images"]:
+        ds.append(f"G5: {div['identical_images']} identical images")
     passed = sum(1 for f in per_item.values() if not f)
     return {"items": len(items), "passed": passed, "failed": {k: v for k, v in per_item.items() if v},
-            "dataset_failures": ds}
+            "dataset_failures": ds, "diversity": div}
 
 
 def fault_injection(dataset: Path, n_per_kind: int = 5) -> dict:

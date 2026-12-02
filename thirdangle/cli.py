@@ -48,6 +48,13 @@ def main(argv=None):
     h.add_argument("--data", default="data/pilot")
     h.add_argument("--out", default="out/harbor")
 
+    b = sub.add_parser("breakpoint", help="raise a dial until a model's accuracy falls to a target")
+    b.add_argument("--family", default="routing")
+    b.add_argument("--model", default="codex:gpt-6-luna")
+    b.add_argument("--out", default="runs/breakpoint")
+    b.add_argument("--n", type=int, default=6)
+    b.add_argument("--target", type=float, default=0.5)
+
     a = ap.parse_args(argv)
     if a.cmd == "generate":
         from .generate import build
@@ -68,6 +75,9 @@ def main(argv=None):
         from .study import score_study
         print(table(score_study(Path(a.data), [Path(x) for x in a.exports]),
                     ["family", "level", "n", "acc", "ci_lo", "ci_hi", "median_seconds"]))
+    elif a.cmd == "breakpoint":
+        from .breakpoint import search
+        print(json.dumps(search(a.family, a.model, Path(a.out), a.n, a.target), indent=1))
     elif a.cmd == "harbor":
         from .harbor_export import export
         print(f"exported {export(Path(a.data), Path(a.out))} Harbor tasks to {a.out}")

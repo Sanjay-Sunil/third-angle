@@ -181,6 +181,9 @@ class AgyCLI(Backend):
     name = "agy"
     key_salt = "notools-v1"
 
+    def __init__(self, model: str, timeout: int = 420):  # dense sheets take Gemini several minutes
+        super().__init__(model, timeout)
+
     def _call(self, prompt, image):
         with tempfile.TemporaryDirectory(prefix="ta-agy-") as box:
             full = prompt

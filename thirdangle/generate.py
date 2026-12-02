@@ -35,12 +35,14 @@ def make_twin(item: Item, out_dir: Path, medium: str) -> Item:
 
 def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, levels=(1, 2, 3, 4),
           families=FAMILIES, log=print, photo_twins: int = 0, medium: str = "photo",
-          first_angle_mix: bool = False, circular: bool = False) -> list[Item]:
+          first_angle_mix: bool = False, circular: bool = False,
+          twin_families=("match", "count")) -> list[Item]:
     out_dir = Path(out_dir)
     per_level = per_level or {f: 10 for f in families}
     families = [f for f in families if f in per_level]
     items: list[Item] = []
     t0 = time.time()
+    seen: set[str] = set()
     for fam in families:
         for lvl in levels:
             for i in range(per_level[fam]):
@@ -51,13 +53,16 @@ def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, le
                     it = match.make(s, lvl, out_dir, i)
                     if circular:
                         items.extend(match.make(s, lvl, out_dir, i, k) for k in (1, 2, 3))
-                elif fam in SIMPLE:
-                    it = SIMPLE[fam].make(s, lvl, out_dir, i)
                 else:
                     conv = "first" if (first_angle_mix and i % 2 == 1) else "third"
-                    it = count.make(s, lvl, out_dir, i, conv)
+                    for retry in range(20):  # reseed on an exact duplicate image (G5); the seed is recorded
+                        s2 = s + retry * 1_000_033
+                        it = SIMPLE[fam].make(s2, lvl, out_dir, i) if fam in SIMPLE else count.make(s2, lvl, out_dir, i, conv)
+                        if it.image_sha256 not in seen:
+                            break
+                seen.add(it.image_sha256)
                 items.append(it)
-                if i < photo_twins and fam in ("match", "count"):
+                if i < photo_twins and fam in twin_families:
                     items.append(make_twin(it, out_dir, medium))
             log(f"[generate] {fam} L{lvl}: {per_level[fam]} items ({time.time() - t0:.1f}s)")
     write_dataset(items, out_dir)

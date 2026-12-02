@@ -127,3 +127,28 @@ def circular_accuracy(records: list[dict]) -> dict:
         if len(v) == 4:
             per[m].append(all(v))
     return {m: {"acc": sum(v) / len(v), "n": len(v)} for m, v in per.items()}
+
+
+ROUND = (4, 6, 10, 12)
+
+
+def is_round(v: int) -> bool:
+    return any(v % k == 0 for k in ROUND)
+
+
+def prior_pull(records: list[dict], family: str = "boltcircle") -> dict:
+    """Do wrong counts drift to 'standard' numbers (multiples of 4, 6, 10, 12)? Per model:
+    share of wrong answers that are round vs share of true answers that are round, and the mean signed error."""
+    out = {}
+    for m in sorted({r["model"] for r in records}):
+        rs = [r for r in records if r["model"] == m and r["family"] == family and r["mode"] == "image"
+              and not r.get("error") and r["pred"] is not None]
+        wrong = [r for r in rs if not r["correct"]]
+        if not wrong:
+            continue
+        out[m] = {"wrong": len(wrong),
+                  "round_share_wrong": sum(is_round(int(r["pred"])) for r in wrong) / len(wrong),
+                  "round_share_truth": sum(is_round(int(r["gold"])) for r in rs) / len(rs),
+                  "mean_signed_error": sum(int(r["pred"]) - int(r["gold"]) for r in wrong) / len(wrong),
+                  "mean_abs_rel_error": sum(abs(int(r["pred"]) - int(r["gold"])) / int(r["gold"]) for r in wrong) / len(wrong)}
+    return out

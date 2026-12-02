@@ -2,7 +2,7 @@
 
 Targets metric geometric accuracy. A stepped shaft is drawn exactly to scale with arbitrary
 millimetre lengths (no unit grid to count). One step length is dimensioned; another length
-or diameter is marked "?". Four options sit a fixed relative gap apart (15%, 10%, 6%, 4% at
+or diameter is marked "?". Four options sit a fixed relative gap apart (8%, 5%, 3%, 2% at
 L1-L4), so careful measurement decides the answer. L1: "?" is another step length. L2: a
 diameter. L3: the overall length. L4: a diameter, with the given dimension a short step at the
 far end. Certificate: the answer re-measured from the drawn coordinates, and every distractor
@@ -17,9 +17,9 @@ import numpy as np
 from .. import render
 from ..items import Item, sha256_file
 
-GAP = {1: 0.15, 2: 0.10, 3: 0.06, 4: 0.04}
+GAP = {1: 0.08, 2: 0.05, 3: 0.03, 4: 0.02}
 LETTERS = "ABCD"
-PX = 3.0  # px per mm
+PX = 2.4  # px per mm
 
 
 def _arrow(cv, x, y, dx, dy):
@@ -50,8 +50,8 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     gap = GAP[level]
     for _attempt in range(200):
         n = int(rng.integers(4, 7))
-        lengths = [int(x) for x in rng.integers(12, 55, size=n)]
-        dias = [int(x) for x in rng.integers(20, 70, size=n)]
+        lengths = [int(x) for x in rng.integers(20, 75, size=n)]
+        dias = [int(x) for x in rng.integers(50, 120, size=n)]
         if len(set(dias)) < n or len(set(lengths)) < n:
             continue
         if level == 1:
@@ -65,7 +65,7 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
             given, asked, kind = lengths[gi], sum(lengths), "overall_length"
         else:
             gi, ai = n - 1, int(rng.integers(n - 2))
-            lengths[gi] = int(rng.integers(10, 16))
+            lengths[gi] = int(rng.integers(12, 20))
             given, asked, kind = lengths[gi], dias[ai], "diameter_far"
         ladder, k = _options(asked, gap, rng)
         near = min(abs(v - asked) / asked for i, v in enumerate(ladder) if i != k)
@@ -120,10 +120,10 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     img_dir.mkdir(parents=True, exist_ok=True)
     path = img_dir / f"{item_id}.png"
     cv.png(str(path))
-    what = "diameter marked Ø?" if kind.startswith("diameter") else "length marked ?"
+    what = "diameter marked 'Ø?'" if kind.startswith("diameter") else "length marked '?'"
     opts = "  ".join(f"{L}) {v} mm" for L, v in zip(LETTERS, ladder))
     q = (f"The image is an engineering drawing of a stepped shaft, drawn exactly to scale. One dimension is given in "
-         f"mm ({given}). What is the {what}? Options: {opts}. Answer with a single letter.")
+         f"mm ({given}). Find the {what}. Options: {opts}. Answer with a single letter.")
     nearest = min(abs(v - asked) / asked for i, v in enumerate(ladder) if i != k)
     return Item(
         id=item_id, family="scale", level=level, seed=seed, question=q, answer=LETTERS[k], answer_type="choice",

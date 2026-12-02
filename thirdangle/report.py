@@ -19,9 +19,12 @@ from .items import read_dataset  # noqa: E402
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
 INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e6e5e1", "#fcfcfb"
 MODEL_ORDER = ["claude:haiku", "claude:sonnet", "claude:opus", "codex:default", "gemini:default"]
-CHANCE = {"mirror": 0.5, "match": 0.25, "count": None, "section": 0.25, "assembly": 0.25}
+CHANCE = {"mirror": 0.5, "match": 0.25, "count": None, "section": 0.25, "assembly": 0.25, "boltcircle": None,
+          "routing": None, "spot": 1 / 3, "scale": 0.25, "impossible": 0.5}
 FAMILY_TITLE = {"mirror": "Mirror or rotation (F3)", "match": "Views to isometric (F2)", "count": "Count from three views (F1)",
-                "section": "Section view A-A (F4)", "assembly": "Assembly fit (F5)"}
+                "section": "Section view A-A (F4)", "assembly": "Assembly fit (F5)", "boltcircle": "Bolt circle (F6)",
+                "routing": "Pipe routing (F7)", "spot": "Spot the error (F8)", "scale": "Scale reading (F9)",
+                "impossible": "Impossible figure (F10)"}
 
 
 NICE = {"agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen", "codex:gpt-6-luna": "GPT-6 Luna",
@@ -50,11 +53,16 @@ def _style(ax):
 
 def chart_levels(rows, human_rows, path: Path):
     img = [r for r in rows if r["mode"] == "image"]
-    fams = [f for f in ("mirror", "match", "count", "section", "assembly") if any(r["family"] == f for r in img)]
+    fams = [f for f in FAMILY_TITLE if any(r["family"] == f for r in img)]
     models = sorted({r["model"] for r in img})
     cmap, ordered = _color_map(models)
-    fig, axes = plt.subplots(1, len(fams), figsize=(4.2 * len(fams), 3.6), sharey=True, facecolor=SURFACE)
-    axes = [axes] if len(fams) == 1 else axes
+    ncol = min(len(fams), 5)
+    nrow = -(-len(fams) // ncol)
+    fig, grid = plt.subplots(nrow, ncol, figsize=(4.2 * ncol, 3.6 * nrow), sharey=True, facecolor=SURFACE,
+                             squeeze=False)
+    axes = [a for row in grid for a in row]
+    for a in axes[len(fams):]:
+        a.set_visible(False)
     for ax, fam in zip(axes, fams):
         _style(ax)
         for i, m in enumerate(ordered):
@@ -87,6 +95,43 @@ def chart_levels(rows, human_rows, path: Path):
     fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, fontsize=9,
                bbox_to_anchor=(0.5, 1.02))
     fig.tight_layout(rect=(0, 0, 1, 0.92))
+    fig.savefig(path, dpi=160, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def chart_families(overall, path: Path):
+    """Accuracy per family pooled over levels, one bar per model, with 95% Wilson intervals."""
+    fams = [f for f in FAMILY_TITLE if any(r["family"] == f for r in overall)]
+    models = sorted({r["model"] for r in overall})
+    cmap, ordered = _color_map(models)
+    fig, ax = plt.subplots(figsize=(1.5 * len(fams) + 2, 3.8), facecolor=SURFACE)
+    _style(ax)
+    w = 0.8 / max(1, len(ordered))
+    for i, m in enumerate(ordered):
+        for j, fam in enumerate(fams):
+            r = next((r for r in overall if r["model"] == m and r["family"] == fam and r["acc"] is not None), None)
+            if not r:
+                continue
+            x = j + (i - (len(ordered) - 1) / 2) * w
+            ax.bar(x, r["acc"], w * 0.9, color=cmap[m], label=nice(m) if j == 0 or not ax.containers else None)
+            ax.errorbar(x, r["acc"], yerr=[[r["acc"] - r["ci_lo"]], [r["ci_hi"] - r["acc"]]], color=INK2,
+                        linewidth=1, capsize=0)
+            ax.text(x, r["acc"] + 0.02, f"{r['acc']:.0%}", ha="center", fontsize=7, color=INK2)
+    for j, fam in enumerate(fams):
+        if CHANCE.get(fam):
+            ax.hlines(CHANCE[fam], j - 0.45, j + 0.45, color=MUTED, linewidth=1, linestyles=":")
+    ax.set_xticks(range(len(fams)))
+    ax.set_xticklabels([FAMILY_TITLE[f].rsplit(" (", 1)[0] for f in fams], fontsize=9)
+    ax.set_ylim(0, 1.1)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.set_ylabel("Accuracy, all levels (95% CI)", color=INK2, fontsize=9)
+    handles, labels = ax.get_legend_handles_labels()
+    seen = {}
+    for h, lab in zip(handles, labels):
+        seen.setdefault(lab, h)
+    fig.legend(list(seen.values()), list(seen.keys()), loc="upper center", ncol=len(seen), frameon=False,
+               fontsize=9, bbox_to_anchor=(0.5, 1.02))
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(path, dpi=160, facecolor=SURFACE)
     plt.close(fig)
 
@@ -194,6 +239,7 @@ def build(dataset: Path, runs: list[Path], out_dir: Path, gates: dict | None = N
     chart_calibration(records, out_dir / "calibration.png")
 
     overall = summarize([r for r in records if r["mode"] == "image"], ("model", "family"))
+    chart_families(overall, out_dir / "accuracy_by_family.png")
     pct = {"acc": lambda v: f"{v:.0%}", "ci_lo": lambda v: f"{v:.0%}", "ci_hi": lambda v: f"{v:.0%}",
            "ece": lambda v: f"{v:.2f}", "cost_usd": lambda v: f"${v:.2f}"}
     # failure gallery: items most models got wrong in image mode
@@ -226,6 +272,7 @@ img{{max-width:100%;background:white;border-radius:6px}}figure{{margin:16px 0}}f
 </style></head><body><main><h1>Third Angle: results</h1>
 <p>Dataset: {len(items)} certified items. Model calls: {len(records)}. Total cost ${sum(r.get('cost_usd') or 0 for r in records):.2f}.</p>
 <h2>Validity</h2>{gate_html}
+<h2>Accuracy by family</h2>{_img_tag(out_dir / 'accuracy_by_family.png', 'accuracy by family')}
 <h2>Accuracy by difficulty</h2>{_img_tag(out_dir / 'accuracy_by_level.png', 'accuracy by level')}
 {_table(overall, ['model', 'family', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece', 'cost_usd'], pct)}
 {('<h2>Seeing vs reasoning</h2>' + _img_tag(out_dir / 'modes.png', 'modes')) if has_modes else ''}

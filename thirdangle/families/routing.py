@@ -63,9 +63,10 @@ def walk(segments, start, x_end):
     return None
 
 
-def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
+def make(seed: int, level: int, out_dir: Path, idx: int, dial: tuple | None = None) -> Item:
+    """dial=(pipes, jogs, spacing) overrides the level table (used by the breaking-point search)."""
     rng = np.random.default_rng(seed)
-    n, jogs, sp = LEVELS[level]
+    n, jogs, sp = tuple(dial) if dial else LEVELS[level]
     n_rows = n * (jogs + 1)
     n_cols = n * jogs
     left, top = 70, 50
@@ -135,7 +136,8 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     return Item(
         id=item_id, family="routing", level=level, seed=seed, question=q, answer=answer, answer_type="choice",
         options=opts, image=f"images/{item_id}.png",
-        dials={"pipes": n, "bends_per_pipe": 2 * jogs, "spacing_px": sp, "inlet": inlet_no},
+        dials={"pipes": n, "bends_per_pipe": 2 * jogs, "spacing_px": sp, "inlet": inlet_no,
+               **({"override": [n, jogs, sp]} if dial else {})},
         certificate={"geometry_unambiguous": True, "walk_outlet": walk_letter},
         image_sha256=sha256_file(path),
     )
