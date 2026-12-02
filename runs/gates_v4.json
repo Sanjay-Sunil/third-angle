@@ -1,0 +1,38 @@
+{
+ "gates": {
+  "items": 120,
+  "passed": 120,
+  "byte_identical": 120,
+  "render_drift_only": 0,
+  "max_drift": 0.0,
+  "failed": {},
+  "dataset_failures": [],
+  "diversity": {
+   "items": 120,
+   "identical_images": 0,
+   "min_ink_difference_by_family": {
+    "boltcircle": 0.189,
+    "impossible": 0.487,
+    "routing": 0.679,
+    "scale": 0.808,
+    "spot": 0.249
+   },
+   "near_duplicate_pairs": 0,
+   "examples": []
+  }
+ },
+ "fault_injection": {
+  "wrong_answer": {
+   "caught": 5,
+   "total": 5
+  },
+  "swapped_image": {
+   "caught": 5,
+   "total": 5
+  },
+  "tampered_certificate": {
+   "caught": 5,
+   "total": 5
+  }
+ }
+}

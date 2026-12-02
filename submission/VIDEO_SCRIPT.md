@@ -1,14 +1,15 @@
-# Demo video script (about 4 minutes)
+# Demo video script (about 4 minutes, end to end)
 
-Record the screen at 1080p. Speak slowly; one idea per scene.
+The guide asks for "a video demonstration showing the pipeline operating end-to-end". Record the screen at
+1080p, speak slowly, one idea per scene. Everything shown runs from the repo.
 
 | Time | Screen | Say |
 | --- | --- | --- |
-| 0:00-0:20 | A mirror item (L6 odd one out) full screen | "Three of these are the same part rotated. One is its mirror image. A machinist must get this right every time. Can frontier AI?" |
-| 0:20-0:45 | Terminal: `thirdangle generate --out data/demo --per-level 10` | "Third Angle is a factory. One command makes hundreds of new engineering-drawing tasks in seconds, from a seed, so nobody can memorise them." |
-| 0:45-1:30 | Open a count item and `runs/gates_v2.json` | "Every answer is proved, not labelled. A CP-SAT solver shows the drawing forces the cube count. Two independent solvers agree on every mirror answer. Our gates rebuild all 172 items byte-for-byte, and catch all 15 faults we inject on purpose." |
-| 1:30-2:00 | `thirdangle eval ... --modes image,blind,swap` | "We test models through their own command-line tools, in empty sandboxes, so they cannot see the answers. We add controls: no image, wrong image, geometry as text, rotated option order." |
-| 2:00-2:50 | `docs/results/index.html`: accuracy chart | "The result: on the same certified items, Gemini 4 Hydrogen is near perfect on mirror tasks and 81 percent on the hardest matching, while GPT-6 Luna is at chance on the same items, and solved zero matching items once we rotated the option order. It was also 80 percent sure of 17 wrong answers." |
-| 2:50-3:20 | Human study page, then the humans row | "People can do these: [HUMAN] percent, in about [HUMAN] seconds each." |
-| 3:20-3:45 | First-angle sheet and a phone-photo twin | "Dials make it harder in realistic ways: first-angle drawings, the Indian standard, and photos of printouts." |
-| 3:45-4:00 | README | "Third Angle: certified, endless, and honest about where AI still can't read a drawing. Code and data are in the repo." |
+| 0:00-0:20 | A bolt-circle item (`data/v4/images/boltcircle-L1-0000.png`) full screen | "How many holes? A machinist has to get this right every time. Gemini 4 Hydrogen and GPT-6 Luna got it right once or twice in 24, usually while saying they were 80 percent sure." |
+| 0:20-0:45 | Terminal: `docker build -t thirdangle . && docker run --rm thirdangle` | "Third Angle is a factory, not a dataset. One command in Docker builds fresh engineering-drawing tasks for all ten families from a seed, so nothing can be memorised." |
+| 0:45-1:30 | The demo output: gates 80/80, faults 15/15, 54 tests; then a count item and `runs/gates_v4.json` | "Every answer is proved, not labelled: a CP-SAT solver shows the drawing forces the cube count, a pixel recount confirms every hole, a segment walk confirms every pipe. The gates rebuild every item byte for byte and catch every fault we inject on purpose." |
+| 1:30-2:00 | The four new families side by side (routing, spot, scale, impossible) | "Five families come from failures published this year: counting against expectation, tracing lines, spotting a wrong view, scale reading, and Penrose-style impossible figures, where the proof is a cycle in the drawing." |
+| 2:00-2:30 | `runs/trial2_tooluse.jsonl` vs `runs/trial2.jsonl`, then `eval/backends.py` tool check | "Then we caught the evaluator. Gemini's agent CLI wrote Python to count gear teeth. With tools off it said 88 for a 75-tooth gear, 98 percent sure. Now every call is checked, and any call that runs code is thrown out." |
+| 2:30-3:20 | `docs/results/v4/index.html`: family chart, then breaking-point chart | "Results on 120 certified items: bolt circles one and two out of 24; the vendors fail on different skills; Opus 5.5 leads but is near chance on impossible figures. The dials work: GPT-6 Luna drops from 45 to 15 percent when the same drawing is a phone photo, and the breaking-point search finds it cannot trace eight pipes." |
+| 3:20-3:45 | Human study page | "People take the same certified items in our hosted study, so humans and models are measured on identical tasks." |
+| 3:45-4:00 | README and `docs/TECHNICAL.md` | "Third Angle: proof-carrying tasks, tool-free evaluation, and dials that keep up with new models. Code, data, every model answer and the technical write-up are in the repo." |

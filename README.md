@@ -14,43 +14,64 @@ certifies each one without any model, and measures where models break.
 
 ## Results
 
-Dataset v2: 172 certified items (plus 28 extra hard mirror items). Full report with charts, calibration
-and a failure gallery: [`docs/results/index.html`](docs/results/index.html).
+**v4 (120 certified items, five research-driven families, every call checked for tool use).** Full report:
+[`docs/results/v4/index.html`](docs/results/v4/index.html).
 
-![Accuracy by difficulty](docs/results/accuracy_by_level.png)
+![Accuracy by family](docs/results/v4/accuracy_by_family.png)
 
-| Model (run through its CLI) | Mirror L1-4 | Mirror L5-6 | Match L3-4 | Count L3-4 |
+| Family | Claude Opus 5.5 | Gemini 4 Hydrogen | GPT-6 Luna | Chance |
 | --- | --- | --- | --- | --- |
-| Gemini 4 Hydrogen (`agy`) | 22/22 | 21/23 | 42/52 (81%) | 15/16 |
-| GPT-6 Luna (`codex`) | 5/12 | 3/12 (below chance) | 16/52 (31%) | 12/16 |
-
-Pilot (48 items, levels 3-4): Claude Opus 8/8 mirror and 5/8 match; Claude Sonnet and Haiku near chance,
-answering "mirror" on almost every mirror item.
+| Bolt circle (61-140 holes or teeth) | 3/4 | **1/24** | **2/24** | ~0% |
+| Pipe routing (10-16 pipes) | 3/4 | **5/21** | **3/24** | 6-10% |
+| Spot the error | 3/4 | 22/24 | 12/24 | 33% |
+| Scale reading (options 2-8% apart) | 4/4 | **5/24** | 23/24 | 25% |
+| Impossible figure | 5/8 | 12/23 | 12/24 | 50% |
 
 What the numbers show:
-- **Same certified items, opposite outcomes.** One frontier model is near the ceiling; another is at or
-  below chance. Matching three views to a 3D part is the hardest family for every model.
-- **Position bias.** Under circular evaluation (each match item asked with all 4 option orders, as in
-  MMBench), GPT-6 Luna solved 0 of 12 items.
-- **Overconfidence.** GPT-6 Luna stated 80%+ confidence on 17 wrong match answers.
-- **Humans.** A live study collects human answers on the same items: https://thirdangle-study.vercel.app
+- **Counting against expectation fails.** On bolt circles, Gemini and GPT-6 Luna are right 1 and 2 times in
+  24, and 95% of Luna's wrong counts are round numbers (truth: 38%): the VLMBias failure, reproduced with
+  certified answers.
+- **Overconfidence.** 76 of 145 wrong answers came with 80%+ stated confidence; Gemini was that sure on 23 of
+  its 23 wrong bolt-circle answers.
+- **Vendors fail differently.** Gemini is strong on spot the error (92%) and weak on scale (21%); GPT-6 Luna
+  is the reverse (50%, 96%). Opus 5.5 leads overall (18/24) and is near chance only on impossible figures.
+- **Dials work.** GPT-6 Luna: 45% on clean drawings, 25% photocopied, 15% as phone photos (`runs/v4m.jsonl`).
+  Breaking-point search: Luna is at chance tracing 2 pipes and at 0% by 8 (`runs/breakpoint_routing_codex/`).
+- **We caught the evaluator.** With tools allowed, Gemini (via its agent CLI) wrote Python to count gear
+  teeth and scored 100%. Tools off, it answered 88 for a 75-tooth gear at 98% confidence. Every reported call
+  is tool-free; any call that ran a command is excluded (`trial2_tooluse.jsonl` is kept as evidence).
+
+Earlier sets (v2: mirror, match, count; v3: section, assembly) are in [`docs/results/index.html`](docs/results/index.html).
+On v2, Gemini 4 Hydrogen scored 22/22 mirror L1-4 and 81% match L3-4 while GPT-6 Luna was at or below chance;
+those Gemini runs predate the tool-use check.
 
 ## Quick start
 
 ```bash
+docker build -t thirdangle .
+docker run --rm thirdangle      # generate all 10 families -> gates + fault injection -> tests -> report (no model calls)
+```
+
+Without Docker:
+
+```bash
 uv venv .venv -p 3.11 && . .venv/bin/activate
 uv pip install -e ".[dev]"
-thirdangle generate --out data/demo --per-level 10 --photo-twins 2 --first-angle-mix --circular
+thirdangle generate --out data/demo --per-level 2 --families mirror,match,count,section,assembly,boltcircle,routing,spot,scale,impossible
 python -m thirdangle.gates data/demo        # model-free validation + fault injection
-thirdangle eval --data data/demo --models agy:gemini-4-hydrogen-medium --modes image,blind,swap
-thirdangle report --runs runs/v2.jsonl
-thirdangle harbor --data data/demo --out out/harbor   # export as Harbor tasks
-pytest -q                                   # 40 tests
+thirdangle eval --data data/v4 --models agy:gemini-4-hydrogen-medium,codex:gpt-6-luna,claude:opus
+thirdangle report --runs runs/v4.jsonl
+thirdangle breakpoint --family routing --model codex:gpt-6-luna
+thirdangle harbor --data data/v4 --out out/harbor   # export as Harbor tasks
+pytest -q                                   # 54 tests
 ```
 
 Models run through their logged-in command-line tools (`claude`, `codex`, `agy`) in empty temporary
-directories; the claude backend sends the image inline with every tool disabled. Models never see the
-dataset or its answers. Every response is cached by a hash of model, prompt and image.
+directories, told not to use tools, and checked: agy writes a per-call log and codex streams JSON events, so
+any executed command marks the call `tool_use` and excludes it. The claude backend sends the image inline with
+every tool disabled. Every response is cached by a hash of model, prompt and image.
+
+Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 
 ## How it works
 
@@ -98,8 +119,9 @@ first angle as in the Indian standard SP 46) · medium (clean, photocopy, phone 
 
 ### Validity evidence
 
-- 172/172 items pass every gate ([`runs/gates_v2.json`](runs/gates_v2.json)); fault injection catches
-  15/15 corrupted items (wrong answer, swapped image, tampered certificate).
+- 340/340 frozen items (v2, v3, v4) pass every gate, byte-identically, on this machine and in the Docker
+  image ([`runs/gates_v4.json`](runs/gates_v4.json)); fault injection (mutation testing) catches 15/15
+  corrupted items (wrong answer, swapped image, tampered certificate); G5 found and now prevents duplicates.
 - Controls: no image, wrong image, geometry as text, reworded question, circular option order.
 - Scores: accuracy with Wilson intervals, PIA (position-bias adjusted), answer bias, calibration (ECE,
   confidently-wrong rate), repeat consistency.
@@ -112,10 +134,11 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 
 ## Limitations
 
-- Parts are unit-cube solids, not general CAD with curves and holes.
+- Parts are unit-cube solids, stepped shafts and orthogonal pipe layouts, not general CAD.
 - The count certificate uses silhouettes only, so it is conservative: undecidable counts are dropped.
 - The mirror visibility check rules out hidden cubes, not hidden interiors (the Shepard-Metzler assumption).
-- Cells at the hardest levels hold 12-26 items; the main run covers two vendors because of CLI quotas.
+- v4 cells hold 6 items per level for Gemini and GPT-6 Luna; Opus 5.5 ran 4-8 items per family (quota shared
+  with other work). Gemini missed 1 impossible and 3 routing items (quota, timeouts).
 - Model versions are whatever each CLI served on 1-2 Dec 2026.
 
 ## Repository
@@ -123,11 +146,14 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 | Path | Contents |
 | --- | --- |
 | `thirdangle/` | generator, renderer, certificates, families, gates, eval backends, report, Harbor export |
-| `tests/` | 40 tests |
-| `data/v2`, `data/v2x`, `data/pilot` | frozen datasets with SHA-256 manifests |
-| `runs/` | every model response (JSONL) and the gate report |
-| `docs/results/` | HTML report and charts |
+| `tests/` | 54 tests |
+| `data/v4`, `data/v4m`, `data/v2`, `data/v3` | frozen datasets with SHA-256 manifests (v4m: photocopy and phone-photo twins) |
+| `data/trial*` | the three hardening rounds (made with earlier dial settings; they rebuild at their own commits, not at HEAD) |
+| `runs/` | every model response (JSONL), gate reports, breaking-point search |
+| `docs/results/v4/`, `docs/results/` | HTML reports and charts |
+| `docs/TECHNICAL.md` | design decisions, assumptions, model choices, variation strategy, manual fixes |
+| `Dockerfile`, `scripts/demo.sh` | reproducible one-command run |
 | `webstudy/`, `supabase/` | hosted human study (Vercel + Supabase, one response per email) |
-| `submission/` | portal text, deck content, video script |
+| `submission/` | deck (`ThirdAngle_deck.pptx`, `.pdf`), portal text, video script; `scripts/build_deck.py` rebuilds the deck |
 
 MIT licence.

@@ -1,7 +1,6 @@
-# Deck content (paste into the mandatory Hack2Skill template)
+# Deck notes (source text)
 
-Twelve slides, one idea each. Numbers come from `docs/results/` and `runs/v4.jsonl`. `{V4}` marks a number
-filled in from the v4 run; `[HUMAN]` marks a number from the human study.
+The final deck is `submission/ThirdAngle_deck.pptx` (built from the mandatory template by `scripts/build_deck.py`). This file is the earlier outline.
 
 ## 1. Title
 **Third Angle**: proof-carrying engineering-drawing tasks that break frontier vision models.

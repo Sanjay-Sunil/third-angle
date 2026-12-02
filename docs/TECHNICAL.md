@@ -1,0 +1,134 @@
+# Third Angle: technical explanation
+
+This document covers the design decisions, assumptions, reused components, model choices, variation
+strategy and manual fixes behind Third Angle (Innodata AI Hackathon 2026, Track 2). The README gives the
+quick start; `docs/results/v4/index.html` has the full results.
+
+## 1. Problem and application
+
+Engineering drawings are the contract between design and manufacturing. Reading one means combining 2D
+views into a 3D part, telling a part from its mirror image, counting features, following lines and judging
+whether a drawing is even consistent. A misread drawing produces a wrong part, so errors are expensive and
+often silent. Frontier models are marketed as CAD-capable (GPT-6 Astra: 95.9% on BenchCAD, with tools), yet
+on real engineering drawings the best model reaches 73% (CAD Bench V3). Third Angle measures the specific
+visual skills behind that gap with tasks whose answers are proved, not labelled.
+
+## 2. Pipeline
+
+```
+seed -> part -> exact drawing -> question -> proof -> gates -> frozen set -> tool-free evaluation -> report
+```
+
+| Stage | Code | What happens |
+| --- | --- | --- |
+| Part | `thirdangle/voxel.py`, `families/*.py` | Seeded voxel solids (Shepard-Metzler arms, milled blocks), stepped shafts, pipe layouts, bolt circles |
+| Drawing | `thirdangle/render.py` | Exact SVG: visible lines from depth jumps, hidden lines from 3D feature edges, first/third-angle layout, isometric pictures; rasterised by cairosvg |
+| Question + proof | `families/*.py`, `certify.py` | Each family asks one question and proves its answer without any model |
+| Gates | `gates.py` | G1 image hash, G2 byte-for-byte rebuild from the seed, G3 certificate re-check, G4 answer balance, G5 diversity; plus fault injection |
+| Evaluation | `eval/backends.py`, `eval/run.py` | Logged-in CLIs (Claude Code, Codex, Antigravity) in empty temp dirs; tool use detected and excluded; every response cached |
+| Analysis | `eval/score.py`, `report.py`, `breakpoint.py` | Wilson intervals, calibration (ECE, confidently wrong), position bias (PIA), prior pull, breaking-point search |
+
+## 3. Families and their certificates
+
+Every certificate shows that the image alone decides the answer, which is the organisers' validity rule
+(the question and the answer must both be evident in the image).
+
+| Family | Question | Certificate |
+| --- | --- | --- |
+| Mirror (6 levels) | Same part rotated, or its mirror image? | Part is chiral; two independent solvers agree (canonical form over 24 rotations; signed-permutation search with determinant sign); every cube visible |
+| Match (4) | Which isometric shows the part in these three views? | Each distractor draws differently in some view (exact edge sets), is not a rotation of the part, and differs visually |
+| Count (4) | How many cubes? | CP-SAT: min = max cubes over every part that fits the silhouettes |
+| Section (4) | Which shape is section A-A? | CP-SAT: every part that fits the drawing has this section |
+| Assembly (4) | Which piece completes the block? | Exhaustive search over 24 rotations and all offsets; distractors cannot fit |
+| Bolt circle (4) | How many holes / teeth? (61-140) | Generator count = independent pixel recount along the pitch circle |
+| Pipe routing (4) | Inlet k reaches which outlet? (10-16 pipes) | Geometry check (no shared tracks, crossings only at right angles away from corners) + walk over unlabelled segments |
+| Spot the error (4) | Which view is drawn wrongly? | Exact line-set diff: only the answer view differs; every cube visible in the picture; picture side stated |
+| Scale (4) | Drawn to scale, one dimension given: which option is "?" | Re-measured from drawn coordinates; distractors at least the level's gap (8/5/3/2%) away |
+| Impossible (4) | Could these cubes exist in 3D? | Possible iff the "drawn in front of" relation has no cycle; certificate is the cycle or a full depth order |
+
+The impossible-figure proof: isometric drawing hides depth, so each cube can slide along the line of sight
+without changing the picture. With floating cubes allowed, any order without a cycle can be realised (place
+cubes at depths following a topological order, far enough apart that none intersect), and a cycle cannot.
+Penrose and Reutersvard figures are exactly such cycles.
+
+## 4. Design decisions
+
+- **Exact renderer instead of CAD.** CadQuery's SVG export scales each view separately and picks its own
+  up-vectors, which breaks view alignment. A voxel renderer is exact and deterministic.
+- **Proof before release.** A family that cannot prove an answer reseeds; nothing is hand-labelled.
+- **Research-driven families.** Five families target failures reported in 2026 papers: VLMBias (memorised
+  counts) → bolt circle; "VLMs trace without tracking" → routing; Hard Vision, Easy Vision (fine
+  discrimination, metric accuracy) → spot, scale; VIA-Bench and Penrose figures → impossible.
+- **Hardening by measurement.** Dials were raised in three logged rounds (trial, trial2, trial3) until
+  frontier accuracy fell; scale was rebuilt as a measured shaft when models counted cube edges instead.
+- **Tool-free evaluation.** Agentic CLIs can run code. Antigravity's default permission mode auto-approves
+  "routine" commands, and Gemini counted gear teeth with Python and Pillow. Prompts now forbid tools, each
+  agy call writes its own log, codex runs with `--json`, and any executed command marks the call
+  `tool_use` and removes it from scoring. The Claude backend sends the image inline with all tools disabled.
+- **Controls.** No image, wrong image, geometry as text, reworded question, circular option order,
+  photocopy and phone-photo twins.
+- **Reproducibility.** Every item rebuilds byte-for-byte from its seed; the Docker image reproduces all
+  340 frozen items byte-identically (fonts pinned to Liberation Sans).
+
+## 5. Assumptions
+
+- Parts are unit-cube solids, stepped shafts and orthogonal pipe layouts, not free-form CAD.
+- Voxel parts have no overhangs where the count and section certificates require it (silhouette proofs).
+- Mirror and spot pictures show every cube (Shepard-Metzler assumption).
+- Impossible figures allow floating cubes; the question says so.
+- Model versions are whatever each CLI served on 1-2 December 2026.
+
+## 6. Reused components
+
+OR-Tools CP-SAT (proofs), cairosvg (rasterising), NumPy, Pillow, OpenCV (photo and photocopy media),
+matplotlib (charts), pytest. Evaluation ideas reused from the literature: circular evaluation (MMBench),
+position-bias-adjusted accuracy (PIA), Wilson intervals, expected calibration error. Items export to the
+Harbor task format (`thirdangle harbor`).
+
+## 7. Model choices
+
+| Model | Access | Why |
+| --- | --- | --- |
+| Claude Opus 5.5 | Claude Code CLI, image inline, tools off | Frontier reference; kept to 4-8 items per family (quota shared with other work) |
+| Gemini 4 Hydrogen | Antigravity CLI (`agy`), sandboxed, tool use detected | Second vendor; full v4 set |
+| GPT-6 Luna | Codex CLI, read-only sandbox, `--json` tool check | Third vendor; full v4 set, medium twins, breaking-point search |
+
+Total model spend for every run in the project: $6.51 (1,132 uncached calls). No API keys.
+
+## 8. Variation strategy
+
+Variation is structural, not cosmetic: 10 families test different skills; each has 4-6 levels on its own
+dial (cubes, rotation type, viewpoint, hole count, pipes and bends, line spacing, option gap, loop length);
+cross-cutting dials apply to every family (first- or third-angle projection; clean, photocopy, phone
+photo). G5 checks that no two items share an image and reports how different the most similar pair in each
+family is. `thirdangle breakpoint` raises one dial on fresh certified items until a chosen model falls to
+a target accuracy.
+
+## 9. Validation evidence
+
+| Evidence | Where |
+| --- | --- |
+| Gate reports (per item and dataset) | `runs/gates_v2.json`, `runs/gates_v3.json`, `runs/gates_v4.json` |
+| Mutation testing: fault injection catches 15/15 broken items (wrong answer, swapped image, tampered certificate) | same files, `fault_injection` |
+| 54 unit tests | `tests/`, `pytest -q` |
+| Every model response | `runs/*.jsonl` (trial runs kept, including the contaminated `trial2_tooluse.jsonl`) |
+| No-image control on scale (GPT-6 Luna 7/24, chance 25%) | `runs/v4.jsonl`, mode `blind` |
+| Docker reproduction | `Dockerfile`, `scripts/demo.sh` |
+
+## 10. Manual fixes and lessons (documented, none applied to labels)
+
+- First-angle layout originally flipped the plan view; caught by visual inspection, fixed in `render.py`.
+- Equal-length arms make figures achiral; the chirality check rejects them.
+- Spot pictures from other sides needed the side stated in the question, or a rotated reading could make
+  another view the wrong one; fixed before evaluation.
+- Gates found a duplicate image in the v2 count set (two seeds, one small part); the generator now reseeds
+  on duplicates (G5).
+- Gears with 140 teeth were too fine for the pixel recount; the generator retries until the recount agrees.
+- Gemini via agy ran Python on images; see section 4. The affected run is kept as evidence and excluded.
+- In Docker, "DejaVu Sans" fell back to Liberation Mono and broke byte-identical rebuilds; the font list now
+  starts with Liberation Sans.
+
+## 11. Limitations
+
+Voxel and shaft parts only; small Opus samples; two vendors on the medium-twin and breaking-point runs;
+human study still collecting; older Gemini results (v2) predate the tool-use check.
