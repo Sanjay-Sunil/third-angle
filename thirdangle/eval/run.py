@@ -74,7 +74,8 @@ def parse(text: str, item: Item) -> tuple[str | None, int | None]:
         m = re.search(r"-?\d+", raw)
         return (m.group(0) if m else None), conf
     if item.answer_type == "choice":
-        m = re.search(r"\b([A-D])\b", raw.upper())
+        letters = "".join(item.options) if item.options else "ABCD"
+        m = re.search(rf"\b([{letters}])\b", raw.upper())
         return (m.group(1) if m else None), conf
     low = raw.lower()
     for opt in item.options:

@@ -19,7 +19,8 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .families import assembly, count, match, mirror, section
+from .families import count, match, mirror
+from .generate import SIMPLE
 from .items import Item, read_dataset, sha256_file
 
 
@@ -35,10 +36,8 @@ def rebuild(item: Item, tmp: Path) -> Item:
         return mirror.make(item.seed, item.level, item.answer if item.answer in ("same", "mirror") else "same", tmp, idx)
     if item.family == "match":
         return match.make(item.seed, item.level, tmp, idx, item.dials.get("shift", 0))
-    if item.family == "section":
-        return section.make(item.seed, item.level, tmp, idx)
-    if item.family == "assembly":
-        return assembly.make(item.seed, item.level, tmp, idx)
+    if item.family in SIMPLE:
+        return SIMPLE[item.family].make(item.seed, item.level, tmp, idx)
     return count.make(item.seed, item.level, tmp, idx, item.dials.get("convention", "third"))
 
 
@@ -70,6 +69,23 @@ def check_item(item: Item, base: Path, tmp: Path) -> list[str]:
     elif item.family == "count":
         if not (c.get("cpsat_min") == c.get("cpsat_max") == c.get("generator_count") == int(item.answer)):
             fails.append("G3: count not forced or mismatched")
+    elif item.family == "boltcircle":
+        if not (c.get("generator_count") == c.get("pixel_recount") == int(item.answer)):
+            fails.append("G3: pixel recount disagrees with count")
+    elif item.family == "routing":
+        if not (c.get("geometry_unambiguous") and c.get("walk_outlet") == item.answer):
+            fails.append("G3: routing walk disagrees or geometry ambiguous")
+    elif item.family == "spot":
+        if c.get("differing_views") != [item.answer]:
+            fails.append("G3: spot differing views do not match answer")
+    elif item.family == "scale":
+        if not (c.get("generator_mm") == c.get("remeasured_mm") == int(item.answer)):
+            fails.append("G3: scale remeasure disagrees")
+    elif item.family == "impossible":
+        imp = bool(c.get("occlusion_cycle")) and not c.get("depth_order_exists")
+        pos = not c.get("occlusion_cycle") and c.get("depth_order_exists")
+        if not ((item.answer == "impossible" and imp) or (item.answer == "possible" and pos)):
+            fails.append("G3: impossible-figure certificate disagrees with answer")
     elif item.family == "match":
         if item.answer not in "ABCD" or not c.get("distractors_draw_differently"):
             fails.append("G3: match certificate incomplete")
@@ -121,8 +137,8 @@ def fault_injection(dataset: Path, n_per_kind: int = 5) -> dict:
                 if kind == "wrong_answer":
                     if bad.answer_type == "int":
                         bad.answer = str(int(bad.answer) + 1)
-                    elif bad.answer_type == "binary":
-                        bad.answer = "mirror" if bad.answer == "same" else "same"
+                    elif bad.options and bad.answer in bad.options:
+                        bad.answer = bad.options[(bad.options.index(bad.answer) + 1) % len(bad.options)]
                     else:
                         bad.answer = "ABCD"[("ABCD".index(bad.answer) + 1) % 4]
                 elif kind == "swapped_image":

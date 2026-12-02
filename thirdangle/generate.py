@@ -8,10 +8,13 @@ import copy
 import shutil
 
 from . import degrade
-from .families import assembly, count, match, mirror, section
+from .families import assembly, boltcircle, count, impossible, match, mirror, routing, scale, section, spot
 from .items import Item, sha256_file, write_dataset
 
-FAMILIES = ("mirror", "match", "count", "section", "assembly")
+FAMILIES = ("mirror", "match", "count", "section", "assembly", "boltcircle", "routing", "spot", "scale",
+            "impossible")
+SIMPLE = {"section": section, "assembly": assembly, "boltcircle": boltcircle, "routing": routing, "spot": spot,
+          "scale": scale, "impossible": impossible}
 
 
 def item_seed(master: int, family: str, level: int, idx: int) -> int:
@@ -48,10 +51,8 @@ def build(out_dir: Path, master_seed: int = 7, per_level: dict | None = None, le
                     it = match.make(s, lvl, out_dir, i)
                     if circular:
                         items.extend(match.make(s, lvl, out_dir, i, k) for k in (1, 2, 3))
-                elif fam == "section":
-                    it = section.make(s, lvl, out_dir, i)
-                elif fam == "assembly":
-                    it = assembly.make(s, lvl, out_dir, i)
+                elif fam in SIMPLE:
+                    it = SIMPLE[fam].make(s, lvl, out_dir, i)
                 else:
                     conv = "first" if (first_angle_mix and i % 2 == 1) else "third"
                     it = count.make(s, lvl, out_dir, i, conv)
