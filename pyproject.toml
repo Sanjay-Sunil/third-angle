@@ -9,6 +9,7 @@ dependencies = [
   "cairosvg>=2.7",
   "ortools>=9.10",
   "opencv-python-headless>=4.9",
+  "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]

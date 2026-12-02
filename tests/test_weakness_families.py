@@ -50,3 +50,29 @@ def test_impossible_items_balanced_and_certified(tmp_path):
     assert b.certificate["occlusion_cycle"] and not b.certificate["depth_order_exists"]
     assert parse("ANSWER: impossible | CONFIDENCE: 60", b)[0] == "impossible"
     assert parse("ANSWER: possible | CONFIDENCE: 60", a)[0] == "possible"
+
+
+def test_routing_dial_override_rebuilds(tmp_path):
+    from thirdangle.gates import check_item
+    from thirdangle.items import write_dataset
+    it = routing.make(3, 1, tmp_path, 0, dial=(5, 3, 9))
+    write_dataset([it], tmp_path)
+    assert it.dials["override"] == [5, 3, 9]
+    assert check_item(it, tmp_path, tmp_path / "rb") == []
+
+
+def test_prior_pull_counts_round_answers():
+    from thirdangle.eval.score import prior_pull
+    recs = [{"model": "m", "family": "boltcircle", "mode": "image", "error": "", "pred": p, "gold": g,
+             "correct": p == g} for p, g in (("60", "61"), ("48", "47"), ("53", "53"), ("70", "73"))]
+    r = prior_pull(recs)["m"]
+    assert r["wrong"] == 3 and r["round_share_wrong"] == 1.0
+
+
+def test_diversity_flags_identical_images(tmp_path):
+    from thirdangle.gates import diversity
+    a = boltcircle.make(1, 1, tmp_path, 0)
+    b = boltcircle.make(2, 1, tmp_path, 1)
+    assert diversity([a, b], tmp_path)["identical_images"] == 0
+    b.image_sha256 = a.image_sha256
+    assert diversity([a, b], tmp_path)["identical_images"] == 1

@@ -46,7 +46,29 @@ def rebuild(item: Item, tmp: Path) -> Item:
     return count.make(item.seed, item.level, tmp, idx, item.dials.get("convention", "third"))
 
 
-def check_item(item: Item, base: Path, tmp: Path) -> list[str]:
+DRIFT = 0.03  # max share of ink pixels allowed to differ when only the renderer version differs
+
+
+def _grow(m: np.ndarray, r: int = 1) -> np.ndarray:
+    out = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def render_drift(a: Path, b: Path) -> float:
+    """Share of ink pixels in either image with no ink within 1 px in the other (tolerates anti-aliasing
+    and font-hinting shifts between renderer builds, not moved or missing lines)."""
+    ma, mb = _ink(a, 512), _ink(b, 512)
+    union = (ma | mb).sum()
+    stray = (ma & ~_grow(mb)).sum() + (mb & ~_grow(ma)).sum()
+    return float(stray / union) if union else 0.0
+
+
+def check_item(item: Item, base: Path, tmp: Path, notes: list | None = None) -> list[str]:
+    """Gate failures for one item. A rebuild whose bytes differ only by renderer drift (another cairo or
+    font build: answer and certificate identical, under DRIFT of ink pixels changed) is a note, not a failure."""
     fails = []
     img = base / item.image
     if not img.exists():
@@ -56,7 +78,12 @@ def check_item(item: Item, base: Path, tmp: Path) -> list[str]:
     try:
         r = rebuild(item, tmp)
         if r.image_sha256 != item.image_sha256:
-            fails.append("G2: rebuild image differs")
+            d = render_drift(img, tmp / r.image)
+            if d <= DRIFT and r.answer == item.answer and r.certificate == item.certificate:
+                if notes is not None:
+                    notes.append((item.id, round(d, 4)))
+            else:
+                fails.append(f"G2: rebuild image differs (ink drift {d:.3f})")
         if r.answer != item.answer:
             fails.append("G2: rebuild answer differs")
         if r.certificate != item.certificate:
@@ -150,16 +177,18 @@ def diversity(items: list[Item], base: Path, near: float = 0.10) -> dict:
 def run_gates(dataset: Path) -> dict:
     dataset = Path(dataset)
     items = read_dataset(dataset)
-    per_item = {}
+    per_item, drift = {}, []
     with tempfile.TemporaryDirectory() as t:
         for it in items:
-            per_item[it.id] = check_item(it, dataset, Path(t))
+            per_item[it.id] = check_item(it, dataset, Path(t), drift)
     ds = balance(items)
     div = diversity(items, dataset)
     if div["identical_images"]:
         ds.append(f"G5: {div['identical_images']} identical images")
     passed = sum(1 for f in per_item.values() if not f)
-    return {"items": len(items), "passed": passed, "failed": {k: v for k, v in per_item.items() if v},
+    return {"items": len(items), "passed": passed, "byte_identical": passed - len(drift),
+            "render_drift_only": len(drift), "max_drift": max((d for _, d in drift), default=0.0),
+            "failed": {k: v for k, v in per_item.items() if v},
             "dataset_failures": ds, "diversity": div}
 
 

@@ -1,0 +1,13 @@
+.venv
+.git
+local
+out
+runs/cache
+data/trial
+data/trial2
+data/trial3
+data/pilot
+**/__pycache__
+*.egg-info
+.env
+webstudy/node_modules

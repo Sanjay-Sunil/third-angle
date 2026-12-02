@@ -226,8 +226,32 @@ def _table(rows, cols, fmt=None) -> str:
     return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
 
 
+def chart_breakpoints(results: list[dict], path: Path) -> bool:
+    """Accuracy as one dial rises (breaking-point searches), one line per model."""
+    if not results:
+        return False
+    cmap, _ = _color_map(sorted({r["model"] for r in results}))
+    fig, ax = plt.subplots(figsize=(6, 3.4), facecolor=SURFACE)
+    _style(ax)
+    for r in results:
+        st = [s for s in r["steps"] if s["acc"] is not None]
+        ax.errorbar([s["value"] for s in st], [s["acc"] for s in st],
+                    yerr=[[s["acc"] - s["ci"][0] for s in st], [s["ci"][1] - s["acc"] for s in st]],
+                    color=cmap[r["model"]], linewidth=2, marker="o", capsize=0, elinewidth=1,
+                    label=f"{nice(r['model'])} ({r['family']})")
+    ax.set_xlabel(f"{results[0]['dial']} (dial)", color=INK2, fontsize=9)
+    ax.set_ylabel("Accuracy (95% CI)", color=INK2, fontsize=9)
+    ax.set_ylim(0, 1.05)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, dpi=160, facecolor=SURFACE)
+    plt.close(fig)
+    return True
+
+
 def build(dataset: Path, runs: list[Path], out_dir: Path, gates: dict | None = None,
-          human: list[dict] | None = None) -> Path:
+          human: list[dict] | None = None, breakpoints: list[dict] | None = None) -> Path:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     records = [r for p in runs for r in load(p)]
@@ -240,6 +264,10 @@ def build(dataset: Path, runs: list[Path], out_dir: Path, gates: dict | None = N
 
     overall = summarize([r for r in records if r["mode"] == "image"], ("model", "family"))
     chart_families(overall, out_dir / "accuracy_by_family.png")
+    has_bp = chart_breakpoints(breakpoints or [], out_dir / "breakpoints.png")
+    from .eval.score import prior_pull
+    pull = prior_pull(records)
+    pull_rows = [{"model": m, **v} for m, v in pull.items()]
     pct = {"acc": lambda v: f"{v:.0%}", "ci_lo": lambda v: f"{v:.0%}", "ci_hi": lambda v: f"{v:.0%}",
            "ece": lambda v: f"{v:.2f}", "cost_usd": lambda v: f"${v:.2f}"}
     # failure gallery: items most models got wrong in image mode
@@ -276,6 +304,8 @@ img{{max-width:100%;background:white;border-radius:6px}}figure{{margin:16px 0}}f
 <h2>Accuracy by difficulty</h2>{_img_tag(out_dir / 'accuracy_by_level.png', 'accuracy by level')}
 {_table(overall, ['model', 'family', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece', 'cost_usd'], pct)}
 {('<h2>Seeing vs reasoning</h2>' + _img_tag(out_dir / 'modes.png', 'modes')) if has_modes else ''}
+{('<h2>Breaking point: accuracy as the dial rises</h2>' + _img_tag(out_dir / 'breakpoints.png', 'breakpoints', '600px')) if has_bp else ''}
+{('<h2>Prior pull (bolt circle): are wrong counts round numbers?</h2>' + _table(pull_rows, ['model', 'wrong', 'round_share_wrong', 'round_share_truth', 'mean_signed_error', 'mean_abs_rel_error'], {'round_share_wrong': lambda v: f"{v:.0%}", 'round_share_truth': lambda v: f"{v:.0%}", 'mean_signed_error': lambda v: f"{v:+.1f}", 'mean_abs_rel_error': lambda v: f"{v:.1%}"})) if pull_rows else ''}
 <h2>Calibration</h2>{_img_tag(out_dir / 'calibration.png', 'calibration', '480px')}
 {('<p>Answer consistency across repeats: ' + ', '.join(f'{k}: {v:.0%}' for k, v in cons.items()) + '</p>') if cons else ''}
 {('<h2>Humans</h2>' + _table(human, ['family', 'level', 'n', 'acc', 'ci_lo', 'ci_hi', 'median_seconds'], pct)) if human else ''}

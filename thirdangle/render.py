@@ -99,7 +99,7 @@ class Canvas:
         self.parts.append(s)
 
     def text(self, x, y, s, size=14, anchor="middle", weight="normal", fill=INK):
-        self.add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="DejaVu Sans, Arial, sans-serif" '
+        self.add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" '
                  f'font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="{fill}">{s}</text>')
 
     def svg(self) -> str:
