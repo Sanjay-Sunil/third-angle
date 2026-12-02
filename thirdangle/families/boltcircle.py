@@ -2,8 +2,8 @@
 
 Targets counterfactual counting: models answer with the count they expect for a familiar
 part (flanges have 4, 6 or 8 holes; patterns are complete) instead of the count drawn.
-Levels: 23-37 holes (L1), two close rings of 30-45 holes (L2), spur gears with 41-79 teeth
-(L3), a 36-60 hole bolt circle with 2-5 holes left out (L4). Certificate: the generator's count, re-counted
+Levels: 61-89 holes (L1), the middle one of three close rings of 64-95 holes (L2), spur gears
+with 81-140 teeth (L3), a 72-120 hole bolt circle with 3-8 holes left out (L4). Certificate: the generator's count, re-counted
 independently from the rendered pixels along the pitch circle (or the tooth ring).
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from PIL import Image
 from .. import render
 from ..items import Item, sha256_file
 
-S = 760
+S = 960
 C = S / 2
 LIGHT = "#9a9a9a"
 
@@ -74,52 +74,59 @@ def _gear(cv, teeth, r_out, r_root, phase):
 
 def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     rng = np.random.default_rng(seed)
-    cv = render.Canvas(S, S)
-    phase = float(rng.uniform(0, 2 * math.pi))
-    R = 350
-    if level == 1:
-        n = int(rng.integers(23, 38))
-        _circle(cv, C, C, R)
-        _circle(cv, C, C, 90)
-        answer = _holes(cv, n, 260, 15, phase)
-        q_what, r_check, subject = "bolt holes on the bolt circle", [260], "flange"
-        dials = {"positions": n, "rings": 1}
-    elif level == 2:
-        n = int(rng.integers(31, 46))
-        m = n + int(rng.choice([-3, -2, -1, 1, 2]))
-        _circle(cv, C, C, R)
-        _circle(cv, C, C, 60)
-        answer = _holes(cv, n, 290, 12, phase)
-        _holes(cv, m, 255, 11, phase + 0.04)
-        q_what, r_check, subject = "holes on the OUTER bolt circle only (ignore the inner ring)", [290], "flange"
-        dials = {"positions": n, "inner_ring": m, "rings": 2}
-    elif level == 3:
-        n = int(rng.integers(41, 80))
-        _gear(cv, n, R, R - 18, phase)
-        _circle(cv, C, C, 80)
-        _centre_lines(cv, R + 8)
-        answer = n
-        q_what, r_check, subject = "teeth on this spur gear", [R - 9], "gear"
-        dials = {"teeth": n}
-    else:
-        n = int(rng.choice([36, 40, 48, 60]))
-        k = int(rng.integers(2, 6))
-        skip = tuple(int(x) for x in rng.choice(n, size=k, replace=False))
-        _circle(cv, C, C, R)
-        _circle(cv, C, C, 90)
-        answer = _holes(cv, n, 270, 10, phase, skip)
-        q_what, r_check, subject = "bolt holes actually drawn on the bolt circle", [270], "flange"
-        dials = {"positions": n, "omitted": k}
-    cv.text(18, S - 14, f"{subject.upper()} - FRONT VIEW", size=12, anchor="start", fill="#333333")
+    for _attempt in range(30):
+        cv = render.Canvas(S, S)
+        phase = float(rng.uniform(0, 2 * math.pi))
+        R = 450
+        if level == 1:
+            n = int(rng.integers(61, 90))
+            _circle(cv, C, C, R)
+            _circle(cv, C, C, 110)
+            answer = _holes(cv, n, 360, 9, phase)
+            q_what, r_check, subject = "bolt holes on the bolt circle", [360], "flange"
+            dials = {"positions": n, "rings": 1}
+        elif level == 2:
+            n = int(rng.integers(64, 96))
+            m = n + int(rng.choice([-3, -2, -1, 1, 2, 3]))
+            k = n + int(rng.choice([-2, -1, 1, 2]))
+            _circle(cv, C, C, R)
+            _circle(cv, C, C, 90)
+            _holes(cv, k, 395, 8, phase + 0.02)
+            answer = _holes(cv, n, 365, 8, phase)
+            _holes(cv, m, 335, 7, phase + 0.04)
+            q_what, r_check, subject = "holes on the MIDDLE ring of the three bolt circles", [365], "flange"
+            dials = {"positions": n, "outer_ring": k, "inner_ring": m, "rings": 3}
+        elif level == 3:
+            n = int(rng.integers(81, 141))
+            _gear(cv, n, R, R - 14, phase)
+            _circle(cv, C, C, 100)
+            _centre_lines(cv, R + 8)
+            answer = n
+            q_what, r_check, subject = "teeth on this spur gear", [R - 7], "gear"
+            dials = {"teeth": n}
+        else:
+            n = int(rng.choice([72, 90, 96, 120]))
+            k = int(rng.integers(3, 9))
+            skip = tuple(int(x) for x in rng.choice(n, size=k, replace=False))
+            _circle(cv, C, C, R)
+            _circle(cv, C, C, 110)
+            answer = _holes(cv, n, 380, 6, phase, skip)
+            q_what, r_check, subject = "bolt holes actually drawn on the bolt circle", [380], "flange"
+            dials = {"positions": n, "omitted": k}
+        cv.text(18, S - 14, f"{subject.upper()} - FRONT VIEW", size=12, anchor="start", fill="#333333")
 
-    item_id = f"boltcircle-L{level}-{idx:04d}"
-    img_dir = out_dir / "images"
-    img_dir.mkdir(parents=True, exist_ok=True)
-    path = img_dir / f"{item_id}.png"
-    cv.png(str(path))
-    img = Image.open(path)
-    runs = [ring_runs(img, r) for r in r_check]
-    recount = runs[0] // 2  # each hole outline / tooth is crossed twice
+        item_id = f"boltcircle-L{level}-{idx:04d}"
+        img_dir = out_dir / "images"
+        img_dir.mkdir(parents=True, exist_ok=True)
+        path = img_dir / f"{item_id}.png"
+        cv.png(str(path))
+        img = Image.open(path)
+        runs = [ring_runs(img, r) for r in r_check]
+        recount = runs[0] // 2  # each hole outline / tooth is crossed twice
+        if recount == answer:
+            break
+    else:
+        raise RuntimeError(f"no bolt circle item for seed {seed}")
     q = (f"The image is an engineering drawing (front view) of a {subject}. Thin chain lines are centre lines "
          f"and the pitch circle. Count the {q_what} exactly as drawn. Answer with a single integer.")
     return Item(

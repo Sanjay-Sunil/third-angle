@@ -1,10 +1,12 @@
-"""F9 Scale reading: the drawing is to scale and one dimension is given; how long is the other?
+"""F9 Scale reading: the drawing is to scale and one dimension is given; how long is "?"
 
-Targets metric geometric accuracy: the answer needs a length ratio read off a dense sheet
-(18-29 cubes on a 6x6 grid, odd millimetre pitches). The given dimension is a short partial
-width; the asked one is longer. L1: a width in the front view. L2: a height. L3: a depth in
-the top view. L4: a height ending on a hidden (dashed) line. Certificate: the generator's lengths in
-cube units, re-measured from the drawn extension lines.
+Targets metric geometric accuracy. A stepped shaft is drawn exactly to scale with arbitrary
+millimetre lengths (no unit grid to count). One step length is dimensioned; another length
+or diameter is marked "?". Four options sit a fixed relative gap apart (15%, 10%, 6%, 4% at
+L1-L4), so careful measurement decides the answer. L1: "?" is another step length. L2: a
+diameter. L3: the overall length. L4: a diameter, with the given dimension a short step at the
+far end. Certificate: the answer re-measured from the drawn coordinates, and every distractor
+at least the level's gap away from it.
 """
 from __future__ import annotations
 
@@ -12,11 +14,12 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import render, voxel
+from .. import render
 from ..items import Item, sha256_file
 
-PITCH = {1: (13, 17, 19, 23), 2: (13, 17, 19, 23), 3: (11, 13, 17, 19), 4: (7, 11, 13, 17)}
-U = 24  # px per cube
+GAP = {1: 0.15, 2: 0.10, 3: 0.06, 4: 0.04}
+LETTERS = "ABCD"
+PX = 3.0  # px per mm
 
 
 def _arrow(cv, x, y, dx, dy):
@@ -26,114 +29,107 @@ def _arrow(cv, x, y, dx, dy):
            f'{x - dx * s - px * s * 0.35:.1f},{y - dy * s - py * s * 0.35:.1f}" fill="{render.INK}"/>')
 
 
-def dim_h(cv, x1, x2, y_feat, y_dim, text):
+def dim_h(cv, x1, x2, y_from, y_dim, text):
     for x in (x1, x2):
-        cv.add(f'<line x1="{x:.1f}" y1="{y_feat + (4 if y_dim > y_feat else -4):.1f}" x2="{x:.1f}" '
-               f'y2="{y_dim + (6 if y_dim > y_feat else -6):.1f}" stroke="{render.INK}" stroke-width="0.9"/>')
+        y_a, y_b = (y_from + 4, y_dim + 6) if y_dim > y_from else (y_from - 4, y_dim - 6)
+        cv.add(f'<line x1="{x:.1f}" y1="{y_a:.1f}" x2="{x:.1f}" y2="{y_b:.1f}" stroke="{render.INK}" stroke-width="0.9"/>')
     cv.add(f'<line x1="{x1:.1f}" y1="{y_dim:.1f}" x2="{x2:.1f}" y2="{y_dim:.1f}" stroke="{render.INK}" stroke-width="0.9"/>')
     _arrow(cv, x1, y_dim, -1, 0)
     _arrow(cv, x2, y_dim, 1, 0)
     cv.text((x1 + x2) / 2, y_dim - 5, text, size=14, weight="bold")
 
 
-def dim_v(cv, y1, y2, x_feat, x_dim, text):
-    for y in (y1, y2):
-        cv.add(f'<line x1="{x_feat - 4:.1f}" y1="{y:.1f}" x2="{x_dim - 6:.1f}" y2="{y:.1f}" '
-               f'stroke="{render.INK}" stroke-width="0.9"/>')
-    cv.add(f'<line x1="{x_dim:.1f}" y1="{y1:.1f}" x2="{x_dim:.1f}" y2="{y2:.1f}" stroke="{render.INK}" stroke-width="0.9"/>')
-    _arrow(cv, x_dim, min(y1, y2), 0, -1)
-    _arrow(cv, x_dim, max(y1, y2), 0, 1)
-    cv.text(x_dim - 8, (y1 + y2) / 2 + 5, text, size=14, anchor="end", weight="bold")
-
-
-def _positions(keys, kind):
-    """Lattice coordinates where lines of the given kind sit ('v' -> u values, 'h' -> v values)."""
-    return sorted({k[1] if kind == "v" else k[2] for k in keys if k[0] == kind})
+def _options(true, gap, rng):
+    """True value plus three distractors on a geometric ladder of the given relative gap."""
+    k = int(rng.integers(4))  # position of the truth on the ladder
+    return [round(true * (1 + gap) ** (i - k)) for i in range(4)], k
 
 
 def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     rng = np.random.default_rng(seed)
-    pitch = int(rng.choice(PITCH[level]))
-    for _attempt in range(400):
-        part = voxel.normalize(voxel.gen_block_part(rng, int(rng.integers(18, 30)), 6))
-        X, Y, Z = voxel.dims(part)
-        fv, fh = render.view_lines(part, "front")
-        tv, th = render.view_lines(part, "top")
-        us = _positions(fv, "v")
-        sub = [(a, b) for a in us for b in us if 0 < b - a <= 2]
-        if not sub:
+    gap = GAP[level]
+    for _attempt in range(200):
+        n = int(rng.integers(4, 7))
+        lengths = [int(x) for x in rng.integers(12, 55, size=n)]
+        dias = [int(x) for x in rng.integers(20, 70, size=n)]
+        if len(set(dias)) < n or len(set(lengths)) < n:
             continue
-        given = sub[int(rng.integers(len(sub)))]  # a short partial width in the front view
-        gl = given[1] - given[0]
         if level == 1:
-            us = _positions(fv, "v")
-            pairs = [(a, b) for a in us for b in us if b - a > gl + 1]
-            asked_kind = "front_width"
+            gi, ai = (int(v) for v in rng.choice(n, size=2, replace=False))
+            given, asked, kind = lengths[gi], lengths[ai], "step_length"
         elif level == 2:
-            vs = _positions(fv, "h")
-            pairs = [(a, b) for a in vs for b in vs if b - a > gl and b - a != gl]
-            asked_kind = "front_height"
+            gi, ai = int(rng.integers(n)), int(rng.integers(n))
+            given, asked, kind = lengths[gi], dias[ai], "diameter"
         elif level == 3:
-            vs = _positions(tv, "h")
-            pairs = [(a, b) for a in vs for b in vs if b - a > gl and b - a != gl]
-            asked_kind = "top_depth"
+            gi, ai = int(rng.integers(n)), None
+            given, asked, kind = lengths[gi], sum(lengths), "overall_length"
         else:
-            vis_h = _positions(fv, "h")
-            hid_h = [v for v in _positions(fh, "h") if v not in vis_h]
-            pairs = [(a, b) for a in vis_h + hid_h for b in vis_h + hid_h
-                     if a < b and (a in hid_h or b in hid_h)]
-            pairs = [p for p in pairs if p[1] - p[0] > gl]
-            asked_kind = "front_height_hidden"
-        if pairs and min(X, Y, Z) >= 2:
-            asked = pairs[int(rng.integers(len(pairs)))]
+            gi, ai = n - 1, int(rng.integers(n - 2))
+            lengths[gi] = int(rng.integers(10, 16))
+            given, asked, kind = lengths[gi], dias[ai], "diameter_far"
+        ladder, k = _options(asked, gap, rng)
+        near = min(abs(v - asked) / asked for i, v in enumerate(ladder) if i != k)
+        if len(set(ladder)) == 4 and given != asked and near >= gap * 0.85:
             break
     else:
         raise RuntimeError(f"no scale item for seed {seed}")
 
-    margin, gap = 110, 90
-    W = max(520, margin * 2 + X * U)
-    H = margin + Y * U + gap + Z * U + margin
+    total = sum(lengths)
+    left = 90
+    axis_y = 70 + max(dias) * PX / 2 + 40
+    W = int(left * 2 + total * PX + 60)
+    H = int(axis_y + max(dias) * PX / 2 + 140)
     cv = render.Canvas(W, H)
-    fx = margin
-    tb = margin * 0.7 + Y * U
-    fb = tb + gap + Z * U
-    render.draw_view(cv, part, "top", fx, tb, U)
-    render.draw_view(cv, part, "front", fx, fb, U)
-    cv.text(fx + X * U / 2, tb - Y * U - 10, "TOP", size=12, fill="#333333")
-    cv.text(fx + X * U + 40, fb - Z * U / 2, "FRONT", size=12, fill="#333333")
-    cv.text(18, H - 14, "THIRD-ANGLE PROJECTION - DRAWN TO SCALE - DIMENSIONS IN mm", size=11, anchor="start",
-            fill="#333333")
-    gmm = (given[1] - given[0]) * pitch
-    gx1, gx2 = fx + given[0] * U, fx + given[1] * U
-    dim_h(cv, gx1, gx2, fb, fb + 45, str(gmm))
-    a, b = asked
-    if asked_kind == "front_width":
-        ax1, ax2 = fx + a * U, fx + b * U
-        dim_h(cv, ax1, ax2, fb - Z * U, fb - Z * U - 30, "?")
-        measured = ax2 - ax1
-    elif asked_kind in ("front_height", "front_height_hidden"):
-        ay1, ay2 = fb - a * U, fb - b * U
-        dim_v(cv, ay1, ay2, fx, fx - 40, "?")
-        measured = ay1 - ay2
+    xs = [left]
+    for L in lengths:
+        xs.append(xs[-1] + L * PX)
+    pts = []
+    for i in range(n):  # upper outline left to right, then the mirrored lower outline back
+        pts += [(xs[i], axis_y - dias[i] * PX / 2), (xs[i + 1], axis_y - dias[i] * PX / 2)]
+    low = [(x, 2 * axis_y - y) for x, y in reversed(pts)]
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts + low)
+    cv.add(f'<polygon points="{poly}" fill="none" stroke="{render.INK}" stroke-width="2.2"/>')
+    for i in range(1, n):  # shoulder lines
+        h = max(dias[i - 1], dias[i]) * PX / 2
+        cv.add(f'<line x1="{xs[i]:.1f}" y1="{axis_y - h:.1f}" x2="{xs[i]:.1f}" y2="{axis_y + h:.1f}" '
+               f'stroke="{render.INK}" stroke-width="2.2"/>')
+    cv.add(f'<line x1="{left - 20}" y1="{axis_y:.1f}" x2="{xs[-1] + 20:.1f}" y2="{axis_y:.1f}" stroke="#9a9a9a" '
+           f'stroke-width="1" stroke-dasharray="18,4,3,4"/>')
+    bottom = axis_y + max(dias) * PX / 2
+    top = axis_y - max(dias) * PX / 2
+    dim_h(cv, xs[gi], xs[gi + 1], bottom, bottom + 40, str(given))
+    if kind == "step_length":
+        dim_h(cv, xs[ai], xs[ai + 1], top, top - 30, "?")
+        drawn = (xs[ai + 1] - xs[ai]) / PX
+    elif kind == "overall_length":
+        dim_h(cv, xs[0], xs[-1], bottom, bottom + 85, "?")
+        drawn = (xs[-1] - xs[0]) / PX
     else:
-        ay1, ay2 = tb - a * U, tb - b * U
-        dim_v(cv, ay1, ay2, fx, fx - 40, "?")
-        measured = ay1 - ay2
-    answer = (b - a) * pitch
-    remeasured = round(measured / (gx2 - gx1) * gmm)
+        y1, y2 = axis_y - dias[ai] * PX / 2, axis_y + dias[ai] * PX / 2
+        xd = xs[ai] + lengths[ai] * PX / 2
+        cv.add(f'<line x1="{xd:.1f}" y1="{y1:.1f}" x2="{xd:.1f}" y2="{y2:.1f}" stroke="{render.INK}" stroke-width="0.9"/>')
+        _arrow(cv, xd, y1, 0, -1)
+        _arrow(cv, xd, y2, 0, 1)
+        cv.text(xd + 6, axis_y - 6, "Ø?", size=14, anchor="start", weight="bold")
+        drawn = (y2 - y1) / PX
+    remeasured = round(drawn / ((xs[gi + 1] - xs[gi]) / PX) * given)
+    cv.text(18, H - 14, "STEPPED SHAFT - DRAWN TO SCALE - DIMENSIONS IN mm", size=11, anchor="start", fill="#333333")
 
     item_id = f"scale-L{level}-{idx:04d}"
     img_dir = out_dir / "images"
     img_dir.mkdir(parents=True, exist_ok=True)
     path = img_dir / f"{item_id}.png"
     cv.png(str(path))
-    q = ("The image is a third-angle engineering drawing (top view above the front view; dashed lines are hidden "
-         f"edges) of a part made of identical cubes, drawn exactly to scale. One dimension is given in mm "
-         "({}). What length in mm is the dimension marked '?'? Answer with a single integer.".format(gmm))
+    what = "diameter marked Ø?" if kind.startswith("diameter") else "length marked ?"
+    opts = "  ".join(f"{L}) {v} mm" for L, v in zip(LETTERS, ladder))
+    q = (f"The image is an engineering drawing of a stepped shaft, drawn exactly to scale. One dimension is given in "
+         f"mm ({given}). What is the {what}? Options: {opts}. Answer with a single letter.")
+    nearest = min(abs(v - asked) / asked for i, v in enumerate(ladder) if i != k)
     return Item(
-        id=item_id, family="scale", level=level, seed=seed, question=q, answer=str(answer), answer_type="int",
-        image=f"images/{item_id}.png",
-        dials={"pitch_mm": pitch, "given_units": given[1] - given[0], "asked_units": b - a, "asked": asked_kind},
-        certificate={"generator_mm": answer, "remeasured_mm": remeasured},
+        id=item_id, family="scale", level=level, seed=seed, question=q, answer=LETTERS[k], answer_type="choice",
+        options=list(LETTERS), image=f"images/{item_id}.png",
+        dials={"gap": gap, "asked": kind, "steps": n, "given_mm": given, "asked_mm": asked},
+        certificate={"generator_mm": asked, "remeasured_mm": remeasured, "option_mm": ladder[k],
+                     "min_distractor_gap": round(nearest, 4)},
         image_sha256=sha256_file(path),
     )

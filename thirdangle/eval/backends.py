@@ -30,8 +30,13 @@ class Response:
     raw: dict = field(default_factory=dict)
 
 
+NO_TOOLS = ("Answer by looking at the image yourself. Do not run any commands, scripts or code, and do not use "
+            "any tool other than opening the image.\n\n")
+
+
 class Backend:
     name = "base"
+    key_salt = ""   # bump when the call changes in a way that invalidates cached answers
 
     def __init__(self, model: str, timeout: int = 240):
         self.model = model
@@ -44,6 +49,7 @@ class Backend:
     def _key(self, prompt: str, image: Path | None) -> str:
         h = hashlib.sha256()
         h.update(self.label.encode())
+        h.update(self.key_salt.encode())
         h.update(prompt.encode())
         if image is not None:
             h.update(Path(image).read_bytes())
@@ -107,22 +113,37 @@ class ClaudeCLI(Backend):
 
 
 class CodexCLI(Backend):
-    """`codex exec` in a read-only sandbox inside a temp dir holding only the image."""
+    """`codex exec` in a read-only sandbox inside a temp dir holding only the image.
+
+    The read-only sandbox still lets the model run commands (e.g. Python on the image), so the
+    prompt forbids it and the JSON event stream is checked: any command execution marks the call
+    as an error (tool_use), which excludes it from scoring.
+    """
     name = "codex"
+    key_salt = "notools-v1"
 
     def _call(self, prompt, image):
         with tempfile.TemporaryDirectory(prefix="ta-codex-") as box:
-            out = Path(box) / "last.txt"
-            cmd = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "-C", box,
-                   "-o", str(out)]
+            cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "-C", box]
             cmd += ["-m", self.model if self.model and self.model != "default" else "gpt-6-luna"]
-            cmd.append(prompt)
+            cmd.append(NO_TOOLS + prompt)
             if image is not None:
                 img = Path(box) / "image.png"
                 shutil.copy(image, img)
                 cmd += ["-i", str(img)]
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, stdin=subprocess.DEVNULL)
-            text = out.read_text() if out.exists() else ""
+        text, commands = "", 0
+        for line in p.stdout.splitlines():
+            try:
+                item = json.loads(line).get("item") or {}
+            except json.JSONDecodeError:
+                continue
+            if item.get("type") == "agent_message":
+                text = item.get("text", "")
+            elif item.get("type") == "command_execution":
+                commands += 1
+        if commands:
+            return Response(text=text, error=f"tool_use: {commands} command(s) run", raw={"commands": commands})
         if not text:
             return Response(text="", error=f"no output (exit {p.returncode}): {p.stderr[-300:]}")
         return Response(text=text)
@@ -151,25 +172,38 @@ class GeminiCLI(Backend):
 
 
 class AgyCLI(Backend):
-    """Antigravity CLI (`agy -p`), sandboxed, in a temp dir holding only the image."""
+    """Antigravity CLI (`agy -p`), sandboxed, in a temp dir holding only the image.
+
+    agy's default permission mode lets a reviewer model auto-approve "routine" commands, so the
+    model can measure the image with Python. The prompt forbids it, and each call writes its own
+    log: any command the safety monitor saw marks the call as an error (tool_use).
+    """
     name = "agy"
+    key_salt = "notools-v1"
 
     def _call(self, prompt, image):
         with tempfile.TemporaryDirectory(prefix="ta-agy-") as box:
             full = prompt
             if image is not None:
                 shutil.copy(image, Path(box) / "image.png")
-                full = "Open and look at the image file image.png in the current directory.\n\n" + prompt
-            cmd = ["agy", "--disable-slash-commands", "--sandbox", "--output-format", "json", f"-p={full}"]
+                full = "Open and look at the image file image.png in the current directory.\n\n" + NO_TOOLS + prompt
+            log = Path(box) / "agy.log"
+            cmd = ["agy", "--disable-slash-commands", "--sandbox", "--output-format", "json", "--log-file", str(log),
+                   f"-p={full}"]
             if self.model and self.model != "default":
                 cmd[1:1] = ["--model", self.model]
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, cwd=box,
                                stdin=subprocess.DEVNULL)
+            logtext = log.read_text(errors="ignore") if log.exists() else ""
+        commands = logtext.count('reason="unknown_command"') + logtext.count("Monitor sir_flash_lite FINISHED")
         try:
             d = json.loads(p.stdout)
             r = d.get("result", d)
             if r.get("status") != "SUCCESS":
                 return Response(text=r.get("response", ""), error=f"status {r.get('status')}: {r.get('error', '')}"[:200])
+            if commands:
+                return Response(text=r.get("response", ""), error=f"tool_use: {commands} command check(s) in log",
+                                raw={"usage": r.get("usage"), "commands": commands})
             return Response(text=r.get("response", ""), raw={"usage": r.get("usage")})
         except json.JSONDecodeError:
             return Response(text="", error=f"bad output (exit {p.returncode}): {p.stderr[-300:]}")

@@ -79,8 +79,10 @@ def check_item(item: Item, base: Path, tmp: Path) -> list[str]:
         if c.get("differing_views") != [item.answer]:
             fails.append("G3: spot differing views do not match answer")
     elif item.family == "scale":
-        if not (c.get("generator_mm") == c.get("remeasured_mm") == int(item.answer)):
-            fails.append("G3: scale remeasure disagrees")
+        gap = item.dials.get("gap", 0)
+        if not (c.get("generator_mm") == c.get("remeasured_mm") == c.get("option_mm")
+                and c.get("min_distractor_gap", 0) >= gap * 0.85 and item.answer in item.options):
+            fails.append("G3: scale remeasure or distractor gap fails")
     elif item.family == "impossible":
         imp = bool(c.get("occlusion_cycle")) and not c.get("depth_order_exists")
         pos = not c.get("occlusion_cycle") and c.get("depth_order_exists")

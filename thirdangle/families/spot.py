@@ -1,10 +1,11 @@
 """F8 Spot the drawing error: which view is wrong?
 
 Targets fine-grained discrimination. L1: Drawing 2 is a copy of a large part's Drawing 1
-with one short hidden-line dash left out. L2-L4: one view of a three-view drawing shows a
-part with one cube added or removed; the reader must find it against an isometric picture
-(shaded at L2; line-only at L3-L4 with the change only in hidden lines when possible; at
-L4 the picture is taken from the front-left, so it must be mentally rotated). Certificate: exact
+(22-27 cubes) with one short hidden-line dash left out. L2-L4: one view of a three-view
+drawing shows a part with one cube added or removed, preferring changes that show only in
+hidden lines; the reader must find it against a picture taken from another side of the part
+(front-left shaded at L2, rear-left line-only at L3, rear-right line-only at L4), so the
+picture must be mentally rotated. Certificate: exact
 line-set comparison per view (the wrong view differs, the other two are identical), and
 at L3-L4 every cube is visible in the picture, so the picture fixes the part.
 """
@@ -20,8 +21,10 @@ from ..items import Item, sha256_file
 from .common import iso_png, stack_images
 
 VIEWS = ("front", "top", "right")
+PIC_SIDE = {(1.0, -1.0, 1.0): "front-right", (-1.0, -1.0, 1.0): "front-left", (-1.0, 1.0, 1.0): "back-left",
+            (1.0, 1.0, 1.0): "back-right"}
 NAMES = {"front": "FRONT", "top": "TOP", "right": "RIGHT SIDE"}
-LEVELS = {1: (16, 22, 5), 2: (10, 13, 4), 3: (10, 14, 4), 4: (11, 15, 4)}  # cubes, grid
+LEVELS = {1: (22, 28, 6), 2: (11, 14, 4), 3: (12, 15, 4), 4: (13, 16, 5)}  # cubes, grid
 
 
 def _lines(cells):
@@ -89,12 +92,12 @@ def _neighbours(part):
 def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     rng = np.random.default_rng(seed)
     lo, hi, grid = LEVELS[level]
-    pic_dir = (-1.0, -1.0, 1.0) if level == 4 else render.ISO_DIR  # L4: picture from the front-left
+    pic_dir = {2: (-1.0, -1.0, 1.0), 3: (-1.0, 1.0, 1.0), 4: (1.0, 1.0, 1.0)}.get(level, render.ISO_DIR)
     item_id = f"spot-L{level}-{idx:04d}"
     img_dir = out_dir / "images"
     img_dir.mkdir(parents=True, exist_ok=True)
     wrong = VIEWS[int(rng.integers(3))]
-    for _attempt in range(400):
+    for _attempt in range(3000):
         part = voxel.normalize(voxel.gen_block_part(rng, int(rng.integers(lo, hi + 1)), grid))
         true = _lines(part)
         dims = voxel.dims(part)
@@ -124,11 +127,11 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
             v, h = render.view_lines(alt, wrong) if voxel.dims(alt) == dims else (None, None)
             if v is None or (v, h) == true[wrong]:
                 continue
-            if level >= 3 and v != true[wrong][0]:
+            if v != true[wrong][0]:
                 if pick is None:
                     pick = (op, c, (v, h), False)
                 continue
-            pick = (op, c, (v, h), level >= 3)
+            pick = (op, c, (v, h), True)
             break
         if pick is None:
             continue
@@ -161,8 +164,9 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
         img = stack_images([[pic, Image.open(s).convert("RGB")]], gap=40)
         s.unlink()
         p.unlink()
+        side = PIC_SIDE[tuple(pic_dir)]
         q = ("On the left is a picture of a part built from identical cubes (every cube is visible; nothing is hidden "
-             "behind). On the right is a third-angle three-view drawing of it (front, top, right side; dashed lines "
+             f"behind), seen from above at its {side} corner (the FRONT view looks at the part's front face). On the right is a third-angle three-view drawing of it (front, top, right side; dashed lines "
              "are hidden edges). Exactly one of the three views is drawn wrongly and does not match the part in the "
              "picture. Which view is wrong? Answer with one of: front, top, right.")
     img.save(path)

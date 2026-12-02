@@ -30,7 +30,9 @@ def test_spot_only_the_answer_view_differs(tmp_path):
 def test_scale_remeasure(tmp_path):
     for lvl in (1, 2, 3, 4):
         it = scale.make(70 + lvl, lvl, tmp_path, 0)
-        assert it.certificate["generator_mm"] == it.certificate["remeasured_mm"] == int(it.answer)
+        c = it.certificate
+        assert c["generator_mm"] == c["remeasured_mm"] == c["option_mm"]
+        assert c["min_distractor_gap"] >= it.dials["gap"] * 0.85
 
 
 def test_impossible_cycle_logic():

@@ -15,8 +15,8 @@ import numpy as np
 from .. import render
 from ..items import Item, sha256_file
 
-LEVELS = {1: (6, 4, 12), 2: (8, 5, 9), 3: (10, 6, 7), 4: (12, 7, 6)}  # pipes, jogs per pipe, track spacing px
-LETTERS = "ABCDEFGHJKLM"
+LEVELS = {1: (10, 6, 7), 2: (12, 8, 6), 3: (14, 9, 5), 4: (16, 10, 5)}  # pipes, jogs per pipe, track spacing px
+LETTERS = "ABCDEFGHJKLMNPQR"
 
 
 def _segments(path):
@@ -69,7 +69,7 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     n_rows = n * (jogs + 1)
     n_cols = n * jogs
     left, top = 70, 50
-    col_sp = sp + 2
+    col_sp = sp + 1
     W = int(left * 2 + (n_cols + 2) * col_sp)
     H = top * 2 + (n_rows - 1) * sp
     g = jogs + 1

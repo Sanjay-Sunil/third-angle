@@ -70,6 +70,25 @@ dataset or its answers. Every response is cached by a hash of model, prompt and 
 | Mirror (6 levels) | Is B the same object rotated, or its mirror image? L6: which of four is the mirror? | Mental rotation, chirality | Part is chiral; two independent solvers agree (canonical form over 24 rotations; signed-permutation search with determinant sign); every cube visible |
 | Match (4 levels) | Which isometric (A-D) shows the part in this three-view drawing? | Views to 3D | Every distractor provably draws differently in some view (exact edge comparison), is not the same part rotated, and looks different (raster check) |
 | Count (4 levels) | How many cubes make the part? | Combining views | CP-SAT proves min = max cubes over every part that fits the silhouettes |
+| Section (4 levels) | Which hatched shape is cross-section A-A? | Reading a cutting plane | CP-SAT proves every part that fits the drawing has the same section |
+| Assembly (4 levels) | Which piece completes the block? | Mating parts | Exhaustive search over 24 rotations and all offsets |
+| Bolt circle (4 levels) | How many holes / teeth? (23-79, odd counts, holes left out) | Counting against expectation | Generator count = independent pixel recount along the pitch circle |
+| Pipe routing (4 levels) | Inlet k reaches which outlet? (6-12 pipes, 8-14 bends) | Path tracing | Geometry check (no shared tracks, crossings only at right angles) + walk over unlabelled segments |
+| Spot the error (4 levels) | Which view is drawn wrongly? | Checking views against a part | Exact line-set diff: only the answer view differs; every cube visible in the picture |
+| Scale (4 levels) | Drawn to scale, one dimension given: how long is "?" | Metric reading | Generator length = re-measured from the drawn extension lines |
+| Impossible (4 levels) | Could these cubes exist in 3D? | Global consistency (Penrose-style) | Possible iff the "drawn in front of" relation has no cycle: the cycle, or a full depth order |
+
+### Why these families
+
+The last five families each target a failure reported in 2026 research, moved into the drawing domain:
+
+| Failure mode | Source | Family |
+| --- | --- | --- |
+| Models give the memorised count of a familiar object, not the one drawn | [VLMBias](https://vlmsarebiased.github.io/) (GPT-6 Astra: 92% of wrong answers are the memorised value) | Bolt circle |
+| Models follow a line, then jump to a nearby one; accuracy collapses with density | [VLMs Trace Without Tracking](https://arxiv.org/abs/2605.15672) | Pipe routing |
+| Fine-grained discrimination far below humans (Fable 5: 70 vs 96.5) | [Hard Vision, Easy Vision](https://arxiv.org/abs/2609.35718) | Spot the error |
+| Largest gaps where tasks need metric geometric accuracy | same | Scale |
+| Logic collapses on illusions and anomalies, chain-of-thought does not help | [VIA-Bench](https://arxiv.org/abs/2602.01816); Penrose and Reutersvard impossible figures | Impossible |
 
 ### Difficulty dials
 
