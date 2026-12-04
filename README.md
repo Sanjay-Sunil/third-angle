@@ -21,11 +21,11 @@ certifies each one without any model, and measures where models break.
 
 | Family | Claude Opus 5.5 | Gemini 4 Hydrogen | GPT-6 Luna | Chance |
 | --- | --- | --- | --- | --- |
-| Bolt circle (61-140 holes or teeth) | 3/4 | **1/24** | **2/24** | ~0% |
-| Pipe routing (10-16 pipes) | 3/4 | **5/21** | **3/24** | 6-10% |
-| Spot the error | 3/4 | 22/24 | 12/24 | 33% |
-| Scale reading (options 2-8% apart) | 4/4 | **5/24** | 23/24 | 25% |
-| Impossible figure | 5/8 | 12/23 | 12/24 | 50% |
+| Bolt circle (61-140 holes or teeth) | 9/12 | **1/24** | **2/24** | ~0% |
+| Pipe routing (10-16 pipes) | 7/12 | **5/21** | **3/24** | 6-10% |
+| Spot the error | 9/12 | 22/24 | 12/24 | 33% |
+| Scale reading (options 2-8% apart) | 11/12 | **5/24** | 23/24 | 25% |
+| Impossible figure | 10/16 | 12/23 | 12/24 | 50% |
 
 What the numbers show:
 - **Counting against expectation fails.** On bolt circles, Gemini and GPT-6 Luna are right 1 and 2 times in
@@ -34,7 +34,7 @@ What the numbers show:
 - **Overconfidence.** 76 of 145 wrong answers came with 80%+ stated confidence; Gemini was that sure on 23 of
   its 23 wrong bolt-circle answers.
 - **Vendors fail differently.** Gemini is strong on spot the error (92%) and weak on scale (21%); GPT-6 Luna
-  is the reverse (50%, 96%). Opus 5.5 leads overall (18/24) and is near chance only on impossible figures.
+  is the reverse (50%, 96%). Opus 5.5 leads overall (46/64) and is weakest on impossible figures (10/16).
 - **Dials work.** GPT-6 Luna: 45% on clean drawings, 25% photocopied, 15% as phone photos (`runs/v4m.jsonl`).
   Breaking-point search: Luna is at chance tracing 2 pipes and at 0% by 8 (`runs/breakpoint_routing_codex/`).
 - **We caught the evaluator.** With tools allowed, Gemini (via its agent CLI) wrote Python to count gear
@@ -81,7 +81,7 @@ Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.
    line-only isometrics.
 3. **Ask and certify.** Each family writes a question and proves its answer without any model.
 4. **Validate.** Gates rebuild every item byte-for-byte from its seed and check every certificate.
-5. **Measure.** Models and humans answer the same frozen items; the report shows accuracy by
+5. **Measure.** Models answer the frozen items (people can take the same items in the hosted study); the report shows accuracy by
    difficulty with 95% Wilson intervals.
 
 ### Task families
@@ -137,8 +137,8 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 - Parts are unit-cube solids, stepped shafts and orthogonal pipe layouts, not general CAD.
 - The count certificate uses silhouettes only, so it is conservative: undecidable counts are dropped.
 - The mirror visibility check rules out hidden cubes, not hidden interiors (the Shepard-Metzler assumption).
-- v4 cells hold 6 items per level for Gemini and GPT-6 Luna; Opus 5.5 ran 4-8 items per family (quota shared
-  with other work). Gemini missed 1 impossible and 3 routing items (quota, timeouts).
+- v4 cells hold 6 items per level for Gemini and GPT-6 Luna; Opus 5.5 ran 12-16 items per family (quota
+  shared with other work). Gemini missed 1 impossible and 3 routing items (quota, timeouts).
 - Model versions are whatever each CLI served on 1-2 Dec 2026.
 
 ## Repository

@@ -31,4 +31,4 @@ Harbor task export.
 
 **Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 16 slides; PDF alongside)
 
-**Live human study:** https://thirdangle-study.vercel.app
+**Hosted study (optional, for anyone to take the same items):** https://thirdangle-study.vercel.app

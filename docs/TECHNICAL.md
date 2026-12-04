@@ -89,7 +89,7 @@ Harbor task format (`thirdangle harbor`).
 
 | Model | Access | Why |
 | --- | --- | --- |
-| Claude Opus 5.5 | Claude Code CLI, image inline, tools off | Frontier reference; kept to 4-8 items per family (quota shared with other work) |
+| Claude Opus 5.5 | Claude Code CLI, image inline, tools off | Frontier reference; kept to 12-16 items per family (quota shared with other work) |
 | Gemini 4 Hydrogen | Antigravity CLI (`agy`), sandboxed, tool use detected | Second vendor; full v4 set |
 | GPT-6 Luna | Codex CLI, read-only sandbox, `--json` tool check | Third vendor; full v4 set, medium twins, breaking-point search |
 
@@ -131,4 +131,5 @@ a target accuracy.
 ## 11. Limitations
 
 Voxel and shaft parts only; small Opus samples; two vendors on the medium-twin and breaking-point runs;
-human study still collecting; older Gemini results (v2) predate the tool-use check.
+no human baseline (solvability is proved by the certificates, not measured on people; the hosted study is
+available but its 3 pilot responses are not used); older Gemini results (v2) predate the tool-use check.

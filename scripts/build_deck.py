@@ -118,7 +118,7 @@ def results():
     return rows, prior_pull(recs), recs
 
 
-MODELS = [("claude:opus", "Claude Opus 5.5 (n=4-8)"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (n=21-24)"),
+MODELS = [("claude:opus", "Claude Opus 5.5 (n=12-16)"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (n=21-24)"),
           ("codex:gpt-6-luna", "GPT-6 Luna (n=24)")]
 FAMS = [("boltcircle", "Bolt circle"), ("routing", "Pipe routing"), ("spot", "Spot the error"),
         ("scale", "Scale reading"), ("impossible", "Impossible figure")]
@@ -298,9 +298,10 @@ def s5_flow(slide):
     arrow(slide, 1.4, 2.7, 1.4, 2.98)
     text(slide, 1.6, 2.44, 6.4, 0.24, "a certificate that fails means a new seed, never a hand-fixed label", size=10,
          color=GREY)
-    text(slide, 0.45, 4.3, 9.1, 0.7, [[("Humans in the loop: ", {"bold": True}),
-                                       ("the same frozen items go to a hosted human study (Vercel + Supabase), so model "
-                                        "and human accuracy are measured on identical, certified tasks.", {})]], size=12)
+    text(slide, 0.45, 4.3, 9.1, 0.7, [[("Solvable by construction: ", {"bold": True}),
+                                       ("every certificate shows the image alone decides the answer, so a careful reader "
+                                        "can always get it right. A hosted study (Vercel + Supabase) lets people take the "
+                                        "same items; its results are not part of this submission.", {})]], size=12)
 
 
 def s6_wireframes(slide, a):
@@ -435,9 +436,9 @@ def s11_results(slide, rows):
         [("Scale is our control: ", {"bold": True, "color": BLUE}), ("solvable on clean drawings, so the tasks are not "
                                                                      "rigged; it collapses on phone photos.", {})],
         [("Opus 5.5 leads ", {"bold": True}), (f"({sum(v['correct'] for v in o.values())}/{sum(v['n'] for v in o.values())}), "
-                                               "near chance only on impossible figures.", {})],
+                                               "weakest on impossible figures.", {})],
     ], size=10.5)
-    footer_note(slide, "Opus ran 4-8 items per family (quota), so its bars are indicative. Chance: spot 33%, scale 25%, "
+    footer_note(slide, "Opus ran 12-16 items per family (quota), so its bars are indicative. Chance: spot 33%, scale 25%, "
                        "impossible 50%. Mirror, match, count, section, assembly: v2-v3 results in docs/results.")
 
 
@@ -508,8 +509,8 @@ def s13_findings(slide, a, pull, recs):
         [("Overconfidence: ", {"bold": True, "color": ORANGE}),
          (f"{cw} of {len(wrong)} wrong answers came with 80%+ confidence.", {})],
         [("Limits: ", {"bold": True, "color": GREY}),
-         ("voxel and shaft parts, not free-form CAD; small Opus samples; the human study has a 3-person pilot so far, "
-          "not yet a baseline.", {})],
+         ("voxel and shaft parts, not free-form CAD; Opus sampled at 12-16 items per family; no human "
+          "baseline yet (solvability is proved, not measured on people).", {})],
     ]
     text(slide, 0.45, 1.25, 3.0, 3.8, pts, size=12.5)
     _line_or_bar(slide, XL_CHART_TYPE.COLUMN_CLUSTERED, 3.55, 1.2, 3.0, 3.75, ["Clean", "Photocopy", "Phone photo"],
