@@ -118,7 +118,7 @@ def results():
     return rows, prior_pull(recs), recs
 
 
-MODELS = [("claude:opus", "Claude Opus 5.5 (n=12-16)"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (n=21-24)"),
+MODELS = [("claude:opus", "Claude Opus 5.5 (n=12-16)"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (n=24)"),
           ("codex:gpt-6-luna", "GPT-6 Luna (n=24)")]
 FAMS = [("boltcircle", "Bolt circle"), ("routing", "Pipe routing"), ("spot", "Spot the error"),
         ("scale", "Scale reading"), ("impossible", "Impossible figure")]
@@ -369,7 +369,7 @@ def s8_tech(slide):
 def s9_cost(slide):
     clear_body(slide)
     heading(slide, "Estimated implementation cost")
-    stats = [("$7.85", "total model spend for every run in the project (1,189 uncached calls)", ORANGE),
+    stats = [("$7.85", "total model spend for every run in the project (1,238 uncached calls)", ORANGE),
              ("0", "API keys: models run through logged-in subscription CLIs", BLUE),
              ("~40 s", "to generate and certify 80 fresh items across all 10 families on a laptop", BLUE),
              ("340/340", "frozen items rebuild byte-identically inside the Docker image", INK)]
@@ -431,7 +431,7 @@ def s11_results(slide, rows):
     text(slide, 6.6, 1.3, 2.95, 3.7, [
         [("Bolt circle: ", {"bold": True, "color": ORANGE}), ("Gemini 1/24, GPT-6 Luna 2/24. The VLMBias failure, "
                                                               "reproduced with certified answers.", {})],
-        [("Routing: ", {"bold": True, "color": ORANGE}), ("weaker models fall apart (12-24%); Opus traces 16 pipes.", {})],
+        [("Routing: ", {"bold": True, "color": ORANGE}), ("weaker models fall apart (12-21%); Opus traces 16 pipes.", {})],
         [("Vendors fail differently: ", {"bold": True}), ("Gemini wins spot (92%) but not scale (21%); "
                                                           "Luna the reverse (50%, 96%).", {})],
         [("Scale is our control: ", {"bold": True, "color": BLUE}), ("solvable on clean drawings, so the tasks are not "

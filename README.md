@@ -27,21 +27,23 @@ reported call since is tool-use-checked (details below).
 | Family | Claude Opus 5.5 | Gemini 4 Hydrogen | GPT-6 Luna | Chance |
 | --- | --- | --- | --- | --- |
 | Bolt circle (61-140 holes or teeth) | 9/12 | **1/24** | **2/24** | ~0% |
-| Pipe routing (10-16 pipes) | 7/12 | **5/21** | **3/24** | 6-10% |
+| Pipe routing (10-16 pipes) | 7/12 | **5/24** | **3/24** | 6-10% |
 | Spot the error | 9/12 | 22/24 | 12/24 | 33% |
 | Scale reading (options 2-8% apart) | 11/12 | **5/24** | 23/24 | 25% |
-| Impossible figure | 10/16 | 12/23 | 12/24 | 50% |
+| Impossible figure | 10/16 | 12/24 | 12/24 | 50% |
 
 What the numbers show:
 - **Counting against expectation fails.** On bolt circles, Gemini and GPT-6 Luna are right 1 and 2 times in
   24, and 95% of Luna's wrong counts are round numbers (truth: 38%): the VLMBias failure, reproduced with
   certified answers.
-- **Overconfidence.** 76 of 145 wrong answers came with 80%+ stated confidence; Gemini was that sure on 23 of
+- **Overconfidence.** 79 of 161 wrong answers came with 80%+ stated confidence; Gemini was that sure on 23 of
   its 23 wrong bolt-circle answers.
 - **Vendors fail differently.** Gemini is strong on spot the error (92%) and weak on scale (21%); GPT-6 Luna
   is the reverse (50%, 96%). Opus 5.5 leads overall (46/64) and is weakest on impossible figures (10/16).
-- **Dials work.** GPT-6 Luna: 45% on clean drawings, 25% photocopied, 15% as phone photos (`runs/v4m.jsonl`).
-  Breaking-point search: Luna is at chance tracing 2 pipes and at 0% by 8 (`runs/breakpoint_routing_codex/`).
+- **Dials work, and expose another vendor difference.** GPT-6 Luna collapses as the medium degrades: 45% clean,
+  25% photocopied, 15% as phone photos. Gemini barely moves on the same items: 45%, 45%, 40%
+  (`runs/v4m.jsonl`, [`docs/results/v4/index.html`](docs/results/v4/index.html)). Breaking-point search: Luna
+  is at chance tracing 2 pipes and at 0% by 8 (`runs/breakpoint_routing_codex/`).
 - **We caught the evaluator.** With tools allowed, Gemini (via its agent CLI) wrote Python to count gear
   teeth and scored 100%. Tools off, it answered 88 for a 75-tooth gear at 98% confidence. Every reported call
   is tool-free; any call that ran a command is excluded (`trial2_tooluse.jsonl` is kept as evidence).
@@ -174,7 +176,7 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 - The count certificate uses silhouettes only, so it is conservative: undecidable counts are dropped.
 - The mirror visibility check rules out hidden cubes, not hidden interiors (the Shepard-Metzler assumption).
 - v4 cells hold 6 items per level for Gemini and GPT-6 Luna; Opus 5.5 ran 12-16 items per family (quota
-  shared with other work). Gemini missed 1 impossible and 3 routing items (quota, timeouts).
+  shared with other work).
 - Model versions are whatever each CLI served on 1-2 Dec 2026.
 
 ## Repository

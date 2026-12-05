@@ -207,6 +207,44 @@ def chart_calibration(records, path: Path):
     plt.close(fig)
 
 
+def chart_medium(records, item_medium: dict, path: Path) -> bool:
+    """Accuracy by medium (clean / photocopy / phone photo), one bar group per model.
+
+    item_medium maps a v4m item id to its medium ("clean", "photocopy" or "photo"), since the
+    run records themselves only carry the item id.
+    """
+    rs = [r for r in records if not r.get("error") and r["item"] in item_medium]
+    if not rs:
+        return False
+    media = ["clean", "photocopy", "photo"]
+    models = sorted({r["model"] for r in rs})
+    cmap, ordered = _color_map(models)
+    fig, ax = plt.subplots(figsize=(2.4 * len(ordered) + 2, 3.9), facecolor=SURFACE)
+    _style(ax)
+    for i, m in enumerate(ordered):
+        for j, medium in enumerate(media):
+            group = [r for r in rs if r["model"] == m and item_medium[r["item"]] == medium]
+            if not group:
+                continue
+            acc = sum(r["correct"] for r in group) / len(group)
+            lo, hi = wilson(sum(r["correct"] for r in group), len(group))
+            x = i * 4.2 + j
+            ax.bar(x, acc, 0.85, color=cmap[m], alpha=1.0 - j * 0.3)
+            ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], color=MUTED, linewidth=1, capsize=4)
+            ax.text(x, hi + 0.02, f"{acc:.0%}\n(n={len(group)})", ha="center", fontsize=7.5, color=INK2)
+            ax.text(x, -0.07, medium, ha="center", fontsize=8, color=INK2)
+        ax.text(i * 4.2 + 1, -0.22, nice(m), ha="center", fontsize=9, color=INK, fontweight="bold")
+    ax.set_xticks([])
+    ax.set_ylim(0, 1.15)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.set_ylabel("Accuracy", color=INK2, fontsize=9)
+    ax.set_title("Medium dial: clean vs. photocopy vs. phone photo", fontsize=11, color=INK, loc="left")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(path, dpi=160, facecolor=SURFACE)
+    plt.close(fig)
+    return True
+
+
 def _img_tag(path: Path, alt: str, width: str = "100%") -> str:
     data = base64.b64encode(Path(path).read_bytes()).decode()
     return f'<img alt="{html.escape(alt)}" style="max-width:{width}" src="data:image/png;base64,{data}">'
@@ -254,12 +292,18 @@ def chart_breakpoints(results: list[dict], path: Path) -> bool:
 
 
 def build(dataset: Path, runs: list[Path], out_dir: Path, gates: dict | None = None,
-          human: list[dict] | None = None, breakpoints: list[dict] | None = None) -> Path:
+          human: list[dict] | None = None, breakpoints: list[dict] | None = None,
+          medium_dataset: Path | None = None, medium_runs: list[Path] | None = None) -> Path:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     records = [r for p in runs for r in load(p)]
     items = {i.id: i for i in read_dataset(dataset)}
     human = human or []
+    has_medium = False
+    if medium_dataset and medium_runs:
+        medium_records = [r for p in medium_runs for r in load(p)]
+        item_medium = {i.id: (i.dials.get("medium") or "clean") for i in read_dataset(medium_dataset)}
+        has_medium = chart_medium(medium_records, item_medium, out_dir / "medium.png")
     rows = summarize(records, ("model", "mode", "family", "level"))
     chart_levels(rows, human, out_dir / "accuracy_by_level.png")
     has_modes = chart_modes(records, out_dir / "modes.png")
@@ -310,6 +354,7 @@ the number of items run. It is wide for Claude Opus (4-8 items per family) and n
 {_table(overall, ['model', 'family', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece', 'cost_usd'], pct)}
 {('<h2>Seeing vs reasoning</h2>' + _img_tag(out_dir / 'modes.png', 'modes')) if has_modes else ''}
 {('<h2>Breaking point: accuracy as the dial rises</h2>' + _img_tag(out_dir / 'breakpoints.png', 'breakpoints', '600px')) if has_bp else ''}
+{('<h2>Medium dial: clean vs. photocopy vs. phone photo</h2>' + _img_tag(out_dir / 'medium.png', 'medium dial', '640px')) if has_medium else ''}
 {('<h2>Prior pull (bolt circle): are wrong counts round numbers?</h2>' + _table(pull_rows, ['model', 'wrong', 'round_share_wrong', 'round_share_truth', 'mean_signed_error', 'mean_abs_rel_error'], {'round_share_wrong': lambda v: f"{v:.0%}", 'round_share_truth': lambda v: f"{v:.0%}", 'mean_signed_error': lambda v: f"{v:+.1f}", 'mean_abs_rel_error': lambda v: f"{v:.1%}"})) if pull_rows else ''}
 <h2>Calibration</h2>{_img_tag(out_dir / 'calibration.png', 'calibration', '480px')}
 {('<p>Answer consistency across repeats: ' + ', '.join(f'{k}: {v:.0%}' for k, v in cons.items()) + '</p>') if cons else ''}
