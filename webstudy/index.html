@@ -50,6 +50,8 @@ button.primary:hover:not(:disabled){background:var(--accent);border-color:var(--
 button.stop{border-color:var(--accent);color:var(--accent);width:100%;margin-top:14px;background:var(--card)}
 button.stop:hover{background:var(--accent-soft)}
 .note{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--accent);padding:9px 13px;font-size:.85em;color:var(--ink-soft);margin:10px 0}
+.checkrow{display:flex;align-items:center;gap:8px;text-transform:none;font-weight:600;font-size:.95em;color:var(--ink);margin-top:14px;font-family:inherit}
+.checkrow input{width:auto;margin:0}
 .banner{border-radius:2px;padding:11px 14px;font-weight:600;margin:12px 0;border:1px solid}
 .banner.bad{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .banner.good{background:var(--paper);color:var(--good);border-color:var(--good)}
@@ -162,6 +164,12 @@ svg.chart{width:100%;display:block;overflow:visible}
     <option value="25">25</option>
     <option value="120">120 (the full v4 set — this will take a while and use real API quota)</option>
   </select>
+
+  <label class="checkrow"><input type="checkbox" id="coach"> Coach it first</label>
+  <div class="note">Bolt circle is the model's worst family (Gemini 1/24, GPT-6 Luna 2/24 in our v4 run). With
+    this on, before each bolt-circle question we show the model four worked examples of a counting method —
+    never the answer to a real item, four different drawings — then ask it to apply the same method. Other
+    families run exactly as before. We report whether this actually closes the gap, honestly, either way.</div>
 
   <button class="primary" id="run">Run the evaluation</button>
   <button class="stop" id="stop" style="display:none">Stop</button>
@@ -311,6 +319,7 @@ runBtn.onclick = async () => {
   const model = document.getElementById("model").value.trim();
   const apiKey = document.getElementById("apikey").value.trim();
   const count = parseInt(document.getElementById("count").value, 10);
+  const coach = document.getElementById("coach").checked;
   setupmsg.textContent = "";
   if(!model){ setupmsg.textContent = "Enter a model name."; return; }
   if(!apiKey || apiKey.length < 8){ setupmsg.textContent = "Enter an API key."; return; }
@@ -334,7 +343,7 @@ runBtn.onclick = async () => {
     try {
       const r = await fetch("api/evaluate", {
         method: "POST", headers: {"content-type": "application/json"},
-        body: JSON.stringify({provider: providerV, apiKey, model, itemId: it.id}),
+        body: JSON.stringify({provider: providerV, apiKey, model, itemId: it.id, coach}),
       });
       data = await r.json();
     } catch(e){
@@ -352,7 +361,7 @@ runBtn.onclick = async () => {
 
     done++; if(data.correct) correct++;
     tr.className = "";
-    tr.innerHTML = `<td>${it.id}</td><td>${it.family}</td><td>${esc(data.gold)}</td>
+    tr.innerHTML = `<td>${it.id}</td><td>${it.family}${data.coached ? " 🎓" : ""}</td><td>${esc(data.gold)}</td>
       <td class="${data.correct ? "ok" : "bad"}">${esc(data.pred === null ? "(unparsed)" : data.pred)}</td>
       <td>${data.confidence === null || data.confidence === undefined ? "–" : data.confidence + "%"}</td>
       <td>${data.seconds}s</td>`;

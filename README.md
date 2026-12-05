@@ -46,6 +46,15 @@ What the numbers show:
 - **We caught the evaluator.** With tools allowed, Gemini (via its agent CLI) wrote Python to count gear
   teeth and scored 100%. Tools off, it answered 88 for a 75-tooth gear at 98% confidence. Every reported call
   is tool-free; any call that ran a command is excluded (`trial2_tooluse.jsonl` is kept as evidence).
+- **Closing the loop, honestly.** Every eval above stops at the gap. We also tested whether the factory that
+  proves a model is broken can generate the data that fixes it: four worked examples of a counting method
+  (fresh seeds, never a real test item) shown before the same 24 certified bolt-circle questions. It didn't
+  work: GPT-6 Luna stayed at 2/24 (8%) before and after; Gemini moved from 1/24 (4%) to 3/24 (12.5%), inside
+  the noise (95% CIs overlap). The reason is informative: 36% of Luna's and 19% of Gemini's wrong *coached*
+  answers exactly equal one of the four examples' own numbers (75, 83, 84, 123) rather than the item's true
+  count — both models partly borrowed an example instead of applying the method, the same prior-pull bias
+  as above, strong enough to survive being handed the method in writing (`thirdangle teach`,
+  `runs/teach_boltcircle.jsonl`, [`docs/results/v4/teach_boltcircle.json`](docs/results/v4/teach_boltcircle.json)).
 
 Earlier sets (v2: mirror, match, count; v3: section, assembly) are in [`docs/results/index.html`](docs/results/index.html).
 On v2, Gemini 4 Hydrogen scored 22/22 mirror L1-4 and 81% match L3-4 while GPT-6 Luna was at or below chance;
@@ -54,9 +63,10 @@ those Gemini runs predate the tool-use check.
 **Try a model yourself:** [thirdangle-study.vercel.app](https://thirdangle-study.vercel.app) runs a model of
 your choice (paste a Claude, GPT or Gemini API key) against a sample of the certified v4 items, live in the
 browser, scored by the same parser as this report. Invalid keys and models that don't accept images are
-caught and explained inline; your key is forwarded to the provider for one request and never stored. The
-same page has a leaderboard tab comparing every model we've tested, with charts by family, by level and by
-calibration.
+caught and explained inline; your key is forwarded to the provider for one request and never stored. A
+"Coach it first" toggle shows the model the same four worked bolt-circle examples before a bolt-circle
+question, so you can watch the closing-the-loop result for yourself. The same page has a leaderboard tab
+comparing every model we've tested, with charts by family, by level and by calibration.
 
 ## Quick start
 

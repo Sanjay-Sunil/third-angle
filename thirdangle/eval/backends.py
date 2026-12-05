@@ -46,18 +46,23 @@ class Backend:
     def label(self) -> str:
         return f"{self.name}:{self.model}"
 
-    def _key(self, prompt: str, image: Path | None) -> str:
+    def _key(self, prompt: str, image: Path | None, extra_images: tuple) -> str:
         h = hashlib.sha256()
         h.update(self.label.encode())
         h.update(self.key_salt.encode())
         h.update(prompt.encode())
+        for eimg, cap in extra_images:
+            h.update(Path(eimg).read_bytes())
+            h.update(cap.encode())
         if image is not None:
             h.update(Path(image).read_bytes())
         return h.hexdigest()
 
-    def ask(self, prompt: str, image: Path | None = None, use_cache: bool = True) -> Response:
+    def ask(self, prompt: str, image: Path | None = None, use_cache: bool = True,
+            extra_images: tuple = ()) -> Response:
+        """extra_images: ((path, caption), ...) worked examples shown before (image, prompt)."""
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        key = self._key(prompt, image)
+        key = self._key(prompt, image, extra_images)
         cpath = CACHE_DIR / f"{key}.json"
         if use_cache and cpath.exists():
             d = json.loads(cpath.read_text())
@@ -65,7 +70,7 @@ class Backend:
                 return Response(**{**d, "cached": True})
         t0 = time.time()
         try:
-            resp = self._call(prompt, image)
+            resp = self._call(prompt, image, extra_images)
         except subprocess.TimeoutExpired:
             resp = Response(text="", error="timeout")
         except Exception as e:  # noqa: BLE001 - record any backend failure as data
@@ -75,7 +80,7 @@ class Backend:
                                      "error": resp.error, "raw": resp.raw}))
         return resp
 
-    def _call(self, prompt: str, image: Path | None) -> Response:  # pragma: no cover
+    def _call(self, prompt: str, image: Path | None, extra_images: tuple = ()) -> Response:  # pragma: no cover
         raise NotImplementedError
 
 
@@ -83,8 +88,12 @@ class ClaudeCLI(Backend):
     """`claude -p` with the image as an inline content block and every tool disabled."""
     name = "claude"
 
-    def _call(self, prompt, image):
+    def _call(self, prompt, image, extra_images=()):
         content = []
+        for eimg, cap in extra_images:
+            data = base64.b64encode(Path(eimg).read_bytes()).decode()
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
+            content.append({"type": "text", "text": cap})
         if image is not None:
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
@@ -122,15 +131,28 @@ class CodexCLI(Backend):
     name = "codex"
     key_salt = "notools-v1"
 
-    def _call(self, prompt, image):
+    def _call(self, prompt, image, extra_images=()):
         with tempfile.TemporaryDirectory(prefix="ta-codex-") as box:
             cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "-C", box]
             cmd += ["-m", self.model if self.model and self.model != "default" else "gpt-6-luna"]
-            cmd.append(NO_TOOLS + prompt)
+            full = NO_TOOLS
+            imgs = []
+            for n, (eimg, cap) in enumerate(extra_images, 1):
+                img = Path(box) / f"ex{n}.png"
+                shutil.copy(eimg, img)
+                imgs.append(str(img))
+                full += f"Image {n} (worked example):\n{cap}\n\n"
             if image is not None:
                 img = Path(box) / "image.png"
                 shutil.copy(image, img)
-                cmd += ["-i", str(img)]
+                imgs.append(str(img))
+                label = f"Image {len(extra_images) + 1} (the one to answer):\n" if extra_images else ""
+                full += label + prompt
+            else:
+                full += prompt
+            cmd.append(full)
+            for img in imgs:
+                cmd += ["-i", img]
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, stdin=subprocess.DEVNULL)
         text, commands = "", 0
         for line in p.stdout.splitlines():
@@ -153,12 +175,17 @@ class GeminiCLI(Backend):
     """`gemini -p` with the image referenced via @file from a temp dir."""
     name = "gemini"
 
-    def _call(self, prompt, image):
+    def _call(self, prompt, image, extra_images=()):
         with tempfile.TemporaryDirectory(prefix="ta-gemini-") as box:
-            full = prompt
+            full = ""
+            for n, (eimg, cap) in enumerate(extra_images, 1):
+                shutil.copy(eimg, Path(box) / f"ex{n}.png")
+                full += f"@ex{n}.png Worked example {n}:\n{cap}\n\n"
             if image is not None:
                 shutil.copy(image, Path(box) / "image.png")
-                full = "@image.png " + prompt
+                full += "@image.png " + prompt
+            else:
+                full += prompt
             cmd = ["gemini", "-p", full, "-o", "json"]
             if self.model and self.model != "default":
                 cmd += ["-m", self.model]
@@ -184,12 +211,23 @@ class AgyCLI(Backend):
     def __init__(self, model: str, timeout: int = 420):  # dense sheets take Gemini several minutes
         super().__init__(model, timeout)
 
-    def _call(self, prompt, image):
+    def _call(self, prompt, image, extra_images=()):
         with tempfile.TemporaryDirectory(prefix="ta-agy-") as box:
-            full = prompt
+            names = []
+            for n, (eimg, _cap) in enumerate(extra_images, 1):
+                shutil.copy(eimg, Path(box) / f"ex{n}.png")
+                names.append(f"ex{n}.png")
             if image is not None:
                 shutil.copy(image, Path(box) / "image.png")
-                full = "Open and look at the image file image.png in the current directory.\n\n" + NO_TOOLS + prompt
+                names.append("image.png")
+            full = (f"Open and look at the image file(s) {', '.join(names)} in the current directory.\n\n" +
+                    NO_TOOLS) if names else NO_TOOLS
+            for n, (_eimg, cap) in enumerate(extra_images, 1):
+                full += f"Image ex{n}.png is a worked example:\n{cap}\n\n"
+            if image is not None and extra_images:
+                full += "Image image.png is the one to answer:\n" + prompt
+            else:
+                full += prompt
             log = Path(box) / "agy.log"
             cmd = ["agy", "--disable-slash-commands", "--sandbox", "--output-format", "json", "--log-file", str(log),
                    f"-p={full}"]
@@ -229,9 +267,13 @@ class GeminiAPI(Backend):
     """Google AI Studio REST API (free tier), image sent inline. Key from GEMINI_API_KEY / .env."""
     name = "gemini-api"
 
-    def _call(self, prompt, image):
+    def _call(self, prompt, image, extra_images=()):
         import urllib.request
         parts = []
+        for eimg, cap in extra_images:
+            parts.append({"inline_data": {"mime_type": "image/png",
+                                          "data": base64.b64encode(Path(eimg).read_bytes()).decode()}})
+            parts.append({"text": cap})
         if image is not None:
             parts.append({"inline_data": {"mime_type": "image/png",
                                           "data": base64.b64encode(Path(image).read_bytes()).decode()}})

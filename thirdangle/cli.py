@@ -48,6 +48,14 @@ def main(argv=None):
     h.add_argument("--data", default="data/pilot")
     h.add_argument("--out", default="out/harbor")
 
+    t = sub.add_parser("teach", help="run a coached eval (worked examples before each item)")
+    t.add_argument("--data", default="data/v4")
+    t.add_argument("--family", default="boltcircle")
+    t.add_argument("--models", default="agy:gemini-4-hydrogen-medium,codex:gpt-6-luna")
+    t.add_argument("--out", default="runs/teach_boltcircle.jsonl")
+    t.add_argument("--workers", type=int, default=3)
+    t.add_argument("--levels", default="")
+
     b = sub.add_parser("breakpoint", help="raise a dial until a model's accuracy falls to a target")
     b.add_argument("--family", default="routing")
     b.add_argument("--model", default="codex:gpt-6-luna")
@@ -75,6 +83,11 @@ def main(argv=None):
         from .study import score_study
         print(table(score_study(Path(a.data), [Path(x) for x in a.exports]),
                     ["family", "level", "n", "acc", "ci_lo", "ci_hi", "median_seconds"]))
+    elif a.cmd == "teach":
+        from .eval.teach_run import run_teach
+        lvls = {int(x) for x in a.levels.split(",")} if a.levels else None
+        keep = lambda i: i.family == a.family and (not lvls or i.level in lvls)  # noqa: E731
+        run_teach(Path(a.data), a.models.split(","), Path(a.out), workers=a.workers, filter_fn=keep)
     elif a.cmd == "breakpoint":
         from .breakpoint import search
         print(json.dumps(search(a.family, a.model, Path(a.out), a.n, a.target), indent=1))

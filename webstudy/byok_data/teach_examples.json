@@ -1,0 +1,30 @@
+[
+ {
+  "id": "teach-boltcircle-L1-00",
+  "level": 1,
+  "image": "teach/teach-boltcircle-L1-00.png",
+  "solution": "Method: count in quarters, using the centre lines as the split, then recount once more starting from a different point going the same way around. If the two passes agree, that is the count. Never round to a number you would expect for a familiar part (4, 6, 8, or a multiple of those) -- count only what is actually drawn.\nQuarter counts here, going around from the top: 19 + 19 + 19 + 18 = 75.\nANSWER: 75 | CONFIDENCE: 100",
+  "answer": 75
+ },
+ {
+  "id": "teach-boltcircle-L2-00",
+  "level": 2,
+  "image": "teach/teach-boltcircle-L2-00.png",
+  "solution": "Method: count in quarters, using the centre lines as the split, then recount once more starting from a different point going the same way around. If the two passes agree, that is the count. Never round to a number you would expect for a familiar part (4, 6, 8, or a multiple of those) -- count only what is actually drawn. This example has three concentric rings. Apply the method to the one ring you are asked about -- find it by which pitch circle it sits on -- and ignore the other two rings.\nQuarter counts here, going around from the top: 21 + 21 + 21 + 21 = 84.\nANSWER: 84 | CONFIDENCE: 100",
+  "answer": 84
+ },
+ {
+  "id": "teach-boltcircle-L3-00",
+  "level": 3,
+  "image": "teach/teach-boltcircle-L3-00.png",
+  "solution": "Method: count in quarters, using the centre lines as the split, then recount once more starting from a different point going the same way around. If the two passes agree, that is the count. Never round to a number you would expect for a familiar part (4, 6, 8, or a multiple of those) -- count only what is actually drawn. Count teeth the same way as holes: one notch tip per tooth, split into quarters by the centre lines.\nQuarter counts here, going around from the top: 31 + 31 + 31 + 30 = 123.\nANSWER: 123 | CONFIDENCE: 100",
+  "answer": 123
+ },
+ {
+  "id": "teach-boltcircle-L4-00",
+  "level": 4,
+  "image": "teach/teach-boltcircle-L4-00.png",
+  "solution": "Method: count in quarters, using the centre lines as the split, then recount once more starting from a different point going the same way around. If the two passes agree, that is the count. Never round to a number you would expect for a familiar part (4, 6, 8, or a multiple of those) -- count only what is actually drawn. Some positions on the pattern are left empty. Count only the holes actually drawn in each quarter; a gap is not a hole.\nQuarter counts here, going around from the top: 22 + 20 + 21 + 20 = 83.\nANSWER: 83 | CONFIDENCE: 100",
+  "answer": 83
+ }
+]

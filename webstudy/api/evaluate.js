@@ -7,6 +7,11 @@ const path = require("path");
 const DATA_DIR = path.join(__dirname, "..", "byok_data");
 const ITEMS = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "items.json"), "utf8"));
 const BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
+// Bolt circle is our worst family (v4: Gemini 1/24, GPT-6 Luna 2/24). These four worked
+// examples (thirdangle.teach, disjoint seeds from every certified item) demonstrate a counting
+// *method*, not an answer -- "coach it first" sends them before the real question, to let a
+// visitor see live whether that closes the gap.
+const TEACH_EXAMPLES = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "teach_examples.json"), "utf8"));
 
 const FORMAT =
   "\n\nThink it through, then end your reply with exactly one final line in this format:\n" +
@@ -14,6 +19,22 @@ const FORMAT =
 
 function buildPrompt(item) {
   return item.question + FORMAT;
+}
+
+// Builds the ordered (text, imgB64|null) parts for one call: worked examples (if coached) then
+// the real item. Each caller below turns this into its provider's multi-part message shape.
+function buildParts(item, coach) {
+  const parts = [];
+  if (coach && item.family === "boltcircle") {
+    for (const ex of TEACH_EXAMPLES) {
+      const imgB64 = fs.readFileSync(path.join(DATA_DIR, ex.image)).toString("base64");
+      parts.push({ text: `Worked example (level ${ex.level}):\n${ex.solution}`, imgB64 });
+    }
+  }
+  const imgB64 = fs.readFileSync(path.join(DATA_DIR, item.image)).toString("base64");
+  const label = coach ? "Now the one to answer, using the same method:\n" : "";
+  parts.push({ text: label + buildPrompt(item), imgB64 });
+  return parts;
 }
 
 // Mirrors thirdangle/eval/run.py's parse(), so BYOK scoring matches the frozen report exactly.
@@ -60,23 +81,19 @@ function classifyError(provider, status, bodyText) {
   return "provider_error";
 }
 
-async function callAnthropic(apiKey, model, prompt, imgB64) {
+// Each caller takes `parts`: [{text, imgB64}, ...] in the order they should appear, built by
+// buildParts() above (worked examples first when coached, the real question last).
+
+async function callAnthropic(apiKey, model, parts) {
+  const content = [];
+  for (const p of parts) {
+    content.push({ type: "image", source: { type: "base64", media_type: "image/png", data: p.imgB64 } });
+    content.push({ type: "text", text: p.text });
+  }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({
-      model,
-      max_tokens: 700,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: "image/png", data: imgB64 } },
-            { type: "text", text: prompt },
-          ],
-        },
-      ],
-    }),
+    body: JSON.stringify({ model, max_tokens: 700, messages: [{ role: "user", content }] }),
   });
   const bodyText = await r.text();
   if (!r.ok) return { ok: false, status: r.status, bodyText };
@@ -85,23 +102,16 @@ async function callAnthropic(apiKey, model, prompt, imgB64) {
   return { ok: true, text };
 }
 
-async function callOpenAI(apiKey, model, prompt, imgB64) {
+async function callOpenAI(apiKey, model, parts) {
+  const content = [];
+  for (const p of parts) {
+    content.push({ type: "text", text: p.text });
+    content.push({ type: "image_url", image_url: { url: `data:image/png;base64,${p.imgB64}` } });
+  }
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      model,
-      max_tokens: 700,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: `data:image/png;base64,${imgB64}` } },
-          ],
-        },
-      ],
-    }),
+    body: JSON.stringify({ model, max_tokens: 700, messages: [{ role: "user", content }] }),
   });
   const bodyText = await r.text();
   if (!r.ok) return { ok: false, status: r.status, bodyText };
@@ -110,18 +120,17 @@ async function callOpenAI(apiKey, model, prompt, imgB64) {
   return { ok: true, text };
 }
 
-async function callGemini(apiKey, model, prompt, imgB64) {
+async function callGemini(apiKey, model, parts) {
+  const geminiParts = [];
+  for (const p of parts) {
+    geminiParts.push({ text: p.text });
+    geminiParts.push({ inline_data: { mime_type: "image/png", data: p.imgB64 } });
+  }
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const r = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [{ text: prompt }, { inline_data: { mime_type: "image/png", data: imgB64 } }],
-        },
-      ],
-    }),
+    body: JSON.stringify({ contents: [{ parts: geminiParts }] }),
   });
   const bodyText = await r.text();
   if (!r.ok) return { ok: false, status: r.status, bodyText };
@@ -141,7 +150,7 @@ module.exports = async (req, res) => {
   if (typeof body === "string") {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
-  const { provider, apiKey, model, itemId } = body || {};
+  const { provider, apiKey, model, itemId, coach } = body || {};
 
   if (!provider || !CALLERS[provider]) {
     res.status(400).json({ error: "bad_request", message: "provider must be one of: anthropic, openai, gemini" });
@@ -161,20 +170,18 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const imgPath = path.join(DATA_DIR, item.image);
-  let imgB64;
+  let parts;
   try {
-    imgB64 = fs.readFileSync(imgPath).toString("base64");
+    parts = buildParts(item, !!coach);
   } catch {
     res.status(500).json({ error: "server_error", message: "could not load certified image" });
     return;
   }
 
-  const prompt = buildPrompt(item);
   const t0 = Date.now();
   let result;
   try {
-    result = await CALLERS[provider](apiKey, model, prompt, imgB64);
+    result = await CALLERS[provider](apiKey, model, parts);
   } catch (e) {
     res.status(502).json({ error: "provider_unreachable", message: String(e && e.message || e) });
     return;
@@ -201,7 +208,7 @@ module.exports = async (req, res) => {
   const correct = pred !== null && String(pred) === String(item.answer);
   res.status(200).json({
     itemId: item.id, family: item.family, level: item.level, question: item.question,
-    gold: item.answer, certificate: item.certificate,
+    gold: item.answer, certificate: item.certificate, coached: !!coach && item.family === "boltcircle",
     pred, confidence, correct, seconds: Math.round(seconds * 10) / 10,
     raw: (result.text || "").slice(0, 4000),
   });

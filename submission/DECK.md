@@ -63,6 +63,20 @@ Put `docs/results/accuracy_by_level.png` here.
 ## 10. Humans vs models
 `[HUMAN]` accuracy and median seconds per family, next to the best model.
 
+## 10.5. Closing the loop: can the factory fix what it finds?
+Every other Track 2 team (and our own v1-v4) stops at "here's the gap." We tested whether the same factory
+that proves a model is broken can also generate the data that closes the gap, on our worst family (bolt
+circle: Gemini 1/24, GPT-6 Luna 2/24).
+- Method: 4 worked examples (fresh seeds, never a real test item) that demonstrate counting in quarters +
+  a recount from a different start, shown before the same 24 certified questions -- not the answer to any
+  certified item.
+- **It did not close the gap.** GPT-6 Luna: 2/24 before, 2/24 after. Gemini: 1/24 before, 3/24 after (inside
+  the 95% CI, not a real move). 36% of Luna's and 19% of Gemini's wrong *coached* answers exactly equal one
+  of the 4 examples' own numbers (75, 83, 84, 123) -- both models partly borrowed an example instead of
+  using the method, the same round/prior-pull bias as slide 9, strong enough to survive explicit coaching.
+- Live on the BYOK site: a "Coach it first" toggle anyone can flip with their own key and see the same thing.
+Put `docs/results/v4/teach_boltcircle.png` here.
+
 ## 11. Impact and reuse
 - Drawing QA, quoting and drawing-to-CAD depend on exactly these skills.
 - Fresh items on demand, so the set cannot be memorised; dials let the benchmark keep up with new models.
