@@ -226,6 +226,7 @@ def s3_opportunity(slide):
             "Others render charts and gauges, which frontier models already read at 90-100%.",
             "We use engineering drawings: views, hidden lines, mirror parts, counts, routing.",
             "Answers are proved by a solver or an independent recount, never labelled or model-graded.",
+            "Checked 30+ public Track 2 repos: none test engineering drawings, mental rotation or chirality.",
         ]),
         ("How it solves the problem", INK, LIGHT, [
             "Unlimited fresh items from a seed, so nothing can be memorised.",
@@ -384,7 +385,7 @@ def s10_requirements(slide):
     heading(slide, "Hackathon deliverables: where each one lives")
     rows = [("Runnable source code", "README quick start · Dockerfile · scripts/demo.sh (one command, no model calls)"),
             ("Sample outputs", "data/v4 (120 items) + data/v2, data/v3 · runs/*.jsonl (every model answer) · "
-                               "docs/results/v4/index.html"),
+                               "docs/results/v4/index.html · live BYOK site + leaderboard + human quiz"),
             ("Validation evidence", "runs/gates_v*.json · fault injection 15/15 (mutation testing) · 54 tests · "
                                     "tool-use exclusions · no-image controls"),
             ("Technical explanation", "docs/TECHNICAL.md: design decisions, assumptions, reused components, model "

@@ -34,7 +34,7 @@ Harbor task export.
 
 **Demo video:** <video URL> (script: `submission/VIDEO_SCRIPT.md`)
 
-**Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 16 slides; PDF alongside)
+**Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 17 slides; PDF alongside)
 
 **Live site (optional, for judges):** https://thirdangle-study.vercel.app — bring-your-own-key tab lets
 anyone paste an API key for Claude, GPT or Gemini and run it against a sample of the certified v4 items in
