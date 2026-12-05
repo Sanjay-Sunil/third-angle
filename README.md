@@ -1,3 +1,5 @@
+<img src="docs/assets/logo.svg" width="28" height="28" align="left"/>
+
 # Third Angle
 
 **A visual task factory for engineering drawings. It draws parts the way a drafting textbook does,
@@ -86,13 +88,24 @@ thirdangle eval --data data/v4 --models agy:gemini-4-hydrogen-medium,codex:gpt-6
 thirdangle report --runs runs/v4.jsonl
 thirdangle breakpoint --family routing --model codex:gpt-6-luna
 thirdangle harbor --data data/v4 --out out/harbor   # export as Harbor tasks
-pytest -q                                   # 54 tests
+pytest -q                                   # 62 tests
 ```
 
 Models run through their logged-in command-line tools (`claude`, `codex`, `agy`) in empty temporary
 directories, told not to use tools, and checked: agy writes a per-call log and codex streams JSON events, so
 any executed command marks the call `tool_use` and excludes it. The claude backend sends the image inline with
 every tool disabled. Every response is cached by a hash of model, prompt and image.
+
+**Don't want to set up those CLIs?** Every backend above has a CLI-free twin that needs only an API key:
+
+```bash
+echo 'ANTHROPIC_API_KEY=sk-ant-...' >> .env   # or OPENAI_API_KEY / GEMINI_API_KEY
+thirdangle eval --data data/v4 --models claude-api:claude-opus-4-5,openai-api:gpt-5,gemini-api:gemini-2.5-pro
+```
+
+`openai-api` also reads `OPENAI_BASE_URL`, so it works against OpenRouter, a local vLLM/Ollama server, or any
+other OpenAI-compatible endpoint, not just OpenAI itself. Same cache, same scoring, same report either way --
+pick whichever is less friction for you, or mix both kinds of backend in one `--models` list.
 
 Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 
@@ -169,7 +182,7 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 | Path | Contents |
 | --- | --- |
 | `thirdangle/` | generator, renderer, certificates, families, gates, eval backends, report, Harbor export |
-| `tests/` | 54 tests |
+| `tests/` | 62 tests |
 | `data/v4`, `data/v4m`, `data/v2`, `data/v3` | frozen datasets with SHA-256 manifests (v4m: photocopy and phone-photo twins) |
 | `data/trial*` | the three hardening rounds (made with earlier dial settings; they rebuild at their own commits, not at HEAD) |
 | `runs/` | every model response (JSONL), gate reports, breaking-point search |

@@ -1,9 +1,17 @@
-"""Model backends: logged-in CLIs, plus the free Gemini API (AI Studio key).
+"""Model backends: logged-in CLIs, or a plain API key -- no CLI login needed.
 
 Each call runs in a fresh empty temp directory. The image is sent inline (base64)
 for claude, so the model has no tools and no file access at all; codex and gemini
 get a temp dir holding only the image. Every response is cached by a hash of
 (backend, model, prompt, image bytes), so re-runs cost nothing.
+
+If you don't want to set up the `claude`/`codex`/`gemini`/`agy` CLIs, the `claude-api`,
+`openai-api` and `gemini-api` backends need only an API key in `.env` or the environment
+(`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `OPENAI_BASE_URL` for an OpenAI-compatible endpoint
+like OpenRouter or a local server, `GEMINI_API_KEY`). For example:
+
+    echo 'ANTHROPIC_API_KEY=sk-ant-...' >> .env
+    thirdangle eval --data data/v4 --models claude-api:claude-opus-4-5 --families boltcircle
 """
 from __future__ import annotations
 
@@ -263,6 +271,86 @@ def _env_key(name: str) -> str:
     raise RuntimeError(f"{name} not set (add it to .env)")
 
 
+def _env_key_optional(name: str, default: str = "") -> str:
+    try:
+        return _env_key(name)
+    except RuntimeError:
+        return default
+
+
+class ClaudeAPI(Backend):
+    """Anthropic Messages API, image sent inline. Key from ANTHROPIC_API_KEY / .env.
+
+    No CLI login needed -- the same request shape the hosted BYOK site sends (webstudy/api/evaluate.js).
+    """
+    name = "claude-api"
+
+    def _call(self, prompt, image, extra_images=()):
+        import urllib.request
+        content = []
+        for eimg, cap in extra_images:
+            data = base64.b64encode(Path(eimg).read_bytes()).decode()
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
+            content.append({"type": "text", "text": cap})
+        if image is not None:
+            data = base64.b64encode(Path(image).read_bytes()).decode()
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
+        content.append({"type": "text", "text": prompt})
+        body = json.dumps({"model": self.model, "max_tokens": 1024,
+                           "messages": [{"role": "user", "content": content}]}).encode()
+        req = urllib.request.Request(
+            "https://api.anthropic.com/v1/messages", data=body,
+            headers={"x-api-key": _env_key("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01",
+                     "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                d = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return Response(text="", error=f"HTTP {e.code}: {e.read()[:200]!r}")
+        text = "\n".join(c.get("text", "") for c in d.get("content", []) if c.get("type") == "text")
+        if not text:
+            return Response(text="", error=f"empty response: {str(d)[:200]}")
+        # cost_usd stays 0: pricing varies by model and changes over time, so it isn't guessed here --
+        # raw.usage has the token counts if you want to price it against your plan.
+        return Response(text=text, raw={"usage": d.get("usage")})
+
+
+class OpenAIAPI(Backend):
+    """OpenAI-compatible chat completions API, image as a data URI.
+
+    No CLI login needed. Key from OPENAI_API_KEY / .env; OPENAI_BASE_URL (optional) points this at
+    another OpenAI-compatible endpoint (OpenRouter, a local vLLM/Ollama server, ...).
+    """
+    name = "openai-api"
+
+    def _call(self, prompt, image, extra_images=()):
+        import urllib.request
+        content = []
+        for eimg, cap in extra_images:
+            content.append({"type": "text", "text": cap})
+            data = base64.b64encode(Path(eimg).read_bytes()).decode()
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
+        content.append({"type": "text", "text": prompt})
+        if image is not None:
+            data = base64.b64encode(Path(image).read_bytes()).decode()
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
+        base_url = _env_key_optional("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        body = json.dumps({"model": self.model, "max_tokens": 1024,
+                           "messages": [{"role": "user", "content": content}]}).encode()
+        req = urllib.request.Request(
+            f"{base_url}/chat/completions", data=body,
+            headers={"Authorization": f"Bearer {_env_key('OPENAI_API_KEY')}", "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                d = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return Response(text="", error=f"HTTP {e.code}: {e.read()[:200]!r}")
+        text = (d.get("choices") or [{}])[0].get("message", {}).get("content", "")
+        if not text:
+            return Response(text="", error=f"empty response: {str(d)[:200]}")
+        return Response(text=text, raw={"usage": d.get("usage")})
+
+
 class GeminiAPI(Backend):
     """Google AI Studio REST API (free tier), image sent inline. Key from GEMINI_API_KEY / .env."""
     name = "gemini-api"
@@ -300,7 +388,9 @@ class GeminiAPI(Backend):
 
 
 def make_backend(spec: str) -> Backend:
-    """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro' ..."""
+    """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro', or a CLI-free
+    'claude-api:claude-opus-4-5' / 'openai-api:gpt-5' / 'gemini-api:gemini-2.5-pro' ..."""
     name, _, model = spec.partition(":")
-    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "gemini-api": GeminiAPI, "agy": AgyCLI}[name]
+    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "agy": AgyCLI,
+           "claude-api": ClaudeAPI, "openai-api": OpenAIAPI, "gemini-api": GeminiAPI}[name]
     return cls(model or "default")

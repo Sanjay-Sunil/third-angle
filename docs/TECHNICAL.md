@@ -94,7 +94,9 @@ Harbor task format (`thirdangle harbor`).
 | GPT-6 Luna | Codex CLI, read-only sandbox, `--json` tool check | Third vendor; full v4 set, medium twins, breaking-point search |
 
 Total model spend for every run in the project: $7.85 (1,189 uncached calls, including the bolt-circle
-coaching experiment). No API keys.
+coaching experiment). No API keys -- every reported number came from logged-in CLIs. `thirdangle/eval/backends.py`
+also has `claude-api`/`openai-api`/`gemini-api` twins of each backend for anyone who would rather test with a
+plain API key than set up a CLI; they are not what the numbers above are based on.
 
 ## 8. Variation strategy
 

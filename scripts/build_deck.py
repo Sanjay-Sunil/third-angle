@@ -311,7 +311,7 @@ def s6_wireframes(slide, a):
     box(slide, 0.45, 1.3, 4.3, 3.7, fill=INK)
     term = [("$ docker run --rm thirdangle", BLUE), ("== 1. generate: 2 items per level, all 10 families", WHITE),
             ("[generate] impossible L4: 2 items (38.9s)", WHITE), ("== 2. gates + fault injection on the fresh set", WHITE),
-            ("passed 80 / 80 | faults caught 5/5 5/5 5/5", ORANGE), ("== 3. unit tests", WHITE), ("54 passed in 14.87s", ORANGE),
+            ("passed 80 / 80 | faults caught 5/5 5/5 5/5", ORANGE), ("== 3. unit tests", WHITE), ("62 passed in 10.99s", ORANGE),
             ("== 4. frozen v4 set: rebuild + re-check", WHITE), ("v4 passed 120 / 120 | byte-identical 120", ORANGE),
             ("== 5. report from recorded model answers", WHITE), ("out/demo/report/index.html", WHITE)]
     text(slide, 0.6, 1.45, 4.0, 3.4, [[(t, {"color": c, "font": "Courier New"})] for t, c in term], size=9.5)
@@ -386,7 +386,7 @@ def s10_requirements(slide):
     rows = [("Runnable source code", "README quick start · Dockerfile · scripts/demo.sh (one command, no model calls)"),
             ("Sample outputs", "data/v4 (120 items) + data/v2, data/v3 · runs/*.jsonl (every model answer) · "
                                "docs/results/v4/index.html · live BYOK site + leaderboard + human quiz"),
-            ("Validation evidence", "runs/gates_v*.json · fault injection 15/15 (mutation testing) · 54 tests · "
+            ("Validation evidence", "runs/gates_v*.json · fault injection 15/15 (mutation testing) · 62 tests · "
                                     "tool-use exclusions · no-image controls"),
             ("Technical explanation", "docs/TECHNICAL.md: design decisions, assumptions, reused components, model "
                                       "choices, variation strategy, manual fixes"),
