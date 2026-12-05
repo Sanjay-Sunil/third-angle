@@ -59,6 +59,20 @@
    "cost_usd": 0
   },
   {
+   "model": "claude:opus",
+   "n": 24,
+   "top_answer_share": 0.08333333333333333,
+   "correct": 19,
+   "acc": 0.7916666666666666,
+   "ci_lo": 0.5952915551476452,
+   "ci_hi": 0.9075531089521192,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 0,
+   "ece": 0.2625,
+   "cost_usd": 2.3642999999999996
+  },
+  {
    "model": "codex:gpt-6-luna",
    "n": 24,
    "top_answer_share": 0.16666666666666666,
@@ -83,6 +97,11 @@
    "wrong": 21,
    "equals_an_example_answer": 4,
    "share": 0.19047619047619047
+  },
+  "claude:opus": {
+   "wrong": 5,
+   "equals_an_example_answer": 0,
+   "share": 0.0
   }
  },
  "n_items": 24,

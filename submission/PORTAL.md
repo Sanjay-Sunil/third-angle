@@ -21,9 +21,10 @@ every reported call is tool-free. Gemini and GPT-6 Luna count bolt-circle holes 
 usually at 80%+ confidence; the vendors fail on different skills, and difficulty dials (pipes, photo medium,
 option gap) move accuracy from near perfect to chance. We also tested whether the factory can close a gap it
 finds, not just report it: four worked examples of a counting method shown before the same 24 certified
-bolt-circle questions. It did not work (Luna 2/24 before and after; Gemini 1/24 to 3/24, inside the noise),
-and over a third of the wrong coached answers simply copied one of the four examples' own numbers instead
-of the item's true count -- reported honestly either way (see docs/results/v4/teach_boltcircle.json).
+bolt-circle questions. It did not move the weak models (Luna 2/24 before and after; Gemini 1/24 to 3/24,
+inside the noise), and over a third of their wrong coached answers simply copied one of the four examples'
+own numbers instead of the item's true count; Opus, already strong here, barely moved and never copied an
+example -- reported honestly either way (see docs/results/v4/teach_boltcircle.json).
 
 **Technologies:** Python 3.11, NumPy, OR-Tools CP-SAT, cairosvg (exact SVG renderer), Pillow, OpenCV,
 matplotlib, pytest, Docker; model CLIs (Claude Code, Codex, Antigravity); Vercel + Supabase (human study);

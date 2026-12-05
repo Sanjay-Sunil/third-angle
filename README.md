@@ -49,12 +49,15 @@ What the numbers show:
 - **Closing the loop, honestly.** Every eval above stops at the gap. We also tested whether the factory that
   proves a model is broken can generate the data that fixes it: four worked examples of a counting method
   (fresh seeds, never a real test item) shown before the same 24 certified bolt-circle questions. It didn't
-  work: GPT-6 Luna stayed at 2/24 (8%) before and after; Gemini moved from 1/24 (4%) to 3/24 (12.5%), inside
-  the noise (95% CIs overlap). The reason is informative: 36% of Luna's and 19% of Gemini's wrong *coached*
-  answers exactly equal one of the four examples' own numbers (75, 83, 84, 123) rather than the item's true
-  count — both models partly borrowed an example instead of applying the method, the same prior-pull bias
-  as above, strong enough to survive being handed the method in writing (`thirdangle teach`,
-  `runs/teach_boltcircle.jsonl`, [`docs/results/v4/teach_boltcircle.json`](docs/results/v4/teach_boltcircle.json)).
+  move the weak models: GPT-6 Luna stayed at 2/24 (8%) before and after; Gemini moved from 1/24 (4%) to 3/24
+  (12.5%), inside the noise (95% CIs overlap). 36% of Luna's and 19% of Gemini's wrong *coached* answers
+  exactly equal one of the four examples' own numbers (75, 83, 84, 123) rather than the item's true count —
+  both partly borrowed an example instead of applying the method, the same prior-pull bias as above,
+  strong enough to survive being handed the method in writing. Opus, already strong on this family, barely
+  moved either (9/12 baseline on this subset to 19/24 coached, overlapping CIs) and never showed the
+  borrowing pattern (0/5 wrong answers matched an example) — coaching neither helps nor hurts a model that's
+  already applying its own correct method (`thirdangle teach`, `runs/teach_boltcircle.jsonl`,
+  [`docs/results/v4/teach_boltcircle.json`](docs/results/v4/teach_boltcircle.json)).
 
 Earlier sets (v2: mirror, match, count; v3: section, assembly) are in [`docs/results/index.html`](docs/results/index.html).
 On v2, Gemini 4 Hydrogen scored 22/22 mirror L1-4 and 81% match L3-4 while GPT-6 Luna was at or below chance;

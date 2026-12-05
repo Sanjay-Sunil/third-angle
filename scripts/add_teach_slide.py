@@ -78,7 +78,7 @@ def main():
 
     if CHART_PNG.exists():
         picture(slide, CHART_PNG, 5.2, 1.2, 4.35, 3.6)
-    footer_note(slide, f"n={result['n_items']} items, both models, same items before and after. "
+    footer_note(slide, f"n={result['n_items']} items, each model, same items before and after. "
                        "runs/teach_boltcircle.jsonl, docs/results/v4/teach_boltcircle.json.")
 
     # Move the new slide to right after the findings slide.

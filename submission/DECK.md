@@ -70,10 +70,12 @@ circle: Gemini 1/24, GPT-6 Luna 2/24).
 - Method: 4 worked examples (fresh seeds, never a real test item) that demonstrate counting in quarters +
   a recount from a different start, shown before the same 24 certified questions -- not the answer to any
   certified item.
-- **It did not close the gap.** GPT-6 Luna: 2/24 before, 2/24 after. Gemini: 1/24 before, 3/24 after (inside
-  the 95% CI, not a real move). 36% of Luna's and 19% of Gemini's wrong *coached* answers exactly equal one
-  of the 4 examples' own numbers (75, 83, 84, 123) -- both models partly borrowed an example instead of
-  using the method, the same round/prior-pull bias as slide 9, strong enough to survive explicit coaching.
+- **It did not close the gap for the weak models, and didn't need to for the strong one.** GPT-6 Luna: 2/24
+  before, 2/24 after. Gemini: 1/24 before, 3/24 after (inside the 95% CI, not a real move). 36% of Luna's and
+  19% of Gemini's wrong *coached* answers exactly equal one of the 4 examples' own numbers (75, 83, 84, 123)
+  -- both models partly borrowed an example instead of using the method, the same round/prior-pull bias as
+  slide 9, strong enough to survive explicit coaching. Opus (already 75% on this subset) barely moved (79%
+  after) and never borrowed an example's number (0/5 wrong answers).
 - Live on the BYOK site: a "Coach it first" toggle anyone can flip with their own key and see the same thing.
 Put `docs/results/v4/teach_boltcircle.png` here.
 
