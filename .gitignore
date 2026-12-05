@@ -10,3 +10,8 @@ local/
 *.log
 supabase/.temp/
 submission/Innodata _ IDEA SUBMISSION.pptx
+data/pilot/
+data/v2x/
+runs/pilot.jsonl
+runs/v2x.jsonl
+human/
