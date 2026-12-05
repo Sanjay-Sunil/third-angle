@@ -3,98 +3,124 @@
 <title>Third Angle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f7f7f2;--card:#ffffff;--fg:#3c3c3c;--muted:#8a8f99;--line:#e5e5e5;
-  --primary:#58cc02;--primary-dk:#46a302;--blue:#1cb0f6;--blue-dk:#1899d6;
-  --gold:#ffc800;--gold-dk:#e6a800;--bad:#ff4b4b;--bad-dk:#ea2b2b;--purple:#a259e6;
-  --m-opus:#1899d6;--m-gemini:#46a302;--m-codex:#a259e6;
+  --paper:#EEF0EA; --card:#FBFCF8; --ink:#1E231D; --ink-soft:#4B5247; --muted:#7A8172;
+  --line:#D9DED0; --line-strong:#B9C0AC; --accent:#C8502A; --accent-soft:#F3DCCF;
+  --good:#3F7D1C; --bad:#C8502A;
+  --m-opus:#1899D6; --m-gemini:#46A302; --m-codex:#A259E6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#15170F; --card:#1C1F16; --ink:#EDEFE6; --ink-soft:#C3C9B6; --muted:#8C9480;
+    --line:#333B29; --line-strong:#49543A; --accent:#E07248; --accent-soft:#3A2A20;
+    --good:#7FD24A; --bad:#E07248;
+    --m-opus:#5BC2F5; --m-gemini:#7FD24A; --m-codex:#C79BF0;
+    color-scheme: dark;
+  }
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Nunito,system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
-.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 2px 0 var(--line)}
-h1{font-size:1.5rem;font-weight:900;margin:0 0 4px;letter-spacing:-.02em}
-h2{font-size:1.1rem;font-weight:800;margin:0 0 10px}
-h3{font-size:.95rem;font-weight:800;margin:0 0 8px;color:var(--fg)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:18px 16px 56px}
+h1,h2,h3{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
+h1{font-size:1.5rem;text-transform:uppercase;letter-spacing:.04em}
+h2{font-size:1.05rem;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px;color:var(--ink)}
+h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:8px}
 p{margin:0 0 12px}
+.mono,code,.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted);font-size:.9em}
-.err{color:var(--bad-dk);font-weight:700}
-label{display:block;font-weight:800;font-size:.8em;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-top:12px}
-input,select{font:inherit;font-weight:700;width:100%;padding:11px 13px;margin:5px 0;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--fg)}
-input:focus,select:focus{outline:none;border-color:var(--blue)}
+.err{color:var(--bad);font-weight:600}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+a:hover{border-bottom-color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line-strong);border-radius:3px;padding:20px;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:.72em;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:12px;font-family:"IBM Plex Mono",monospace}
+input,select{font:400 .95rem "IBM Plex Sans",sans-serif;width:100%;padding:9px 11px;margin:5px 0;border-radius:2px;
+  border:1px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>div{flex:1;min-width:140px}
-button{font:inherit;font-weight:800;cursor:pointer;border:none;border-radius:14px;padding:13px 18px;transition:transform .05s}
-button:disabled{opacity:.5;cursor:default}
-button.primary{background:var(--primary);color:#fff;box-shadow:0 4px 0 var(--primary-dk);width:100%;margin-top:14px}
-button.primary:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--primary-dk)}
-button.stop{background:var(--bad);color:#fff;box-shadow:0 4px 0 var(--bad-dk);width:100%;margin-top:14px}
-.note{background:#eef6ff;border:2px solid #cfe6fb;border-radius:12px;padding:10px 14px;font-size:.88em;color:#30587a;margin:10px 0}
-.banner{border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0}
-.banner.bad{background:#ffeaea;color:var(--bad-dk);border:2px solid #ffc9c9}
-.banner.good{background:#eef9e4;color:var(--primary-dk);border:2px solid #cdeea8}
+button{font:600 .85rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;
+  border:1px solid var(--ink);border-radius:2px;padding:11px 16px;background:var(--card);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--ink);color:var(--card);width:100%;margin-top:14px}
+button.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
+button.stop{border-color:var(--accent);color:var(--accent);width:100%;margin-top:14px;background:var(--card)}
+button.stop:hover{background:var(--accent-soft)}
+.note{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--accent);padding:9px 13px;font-size:.85em;color:var(--ink-soft);margin:10px 0}
+.banner{border-radius:2px;padding:11px 14px;font-weight:600;margin:12px 0;border:1px solid}
+.banner.bad{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.banner.good{background:var(--paper);color:var(--good);border-color:var(--good)}
 .scorebar{display:flex;align-items:center;gap:14px;margin:10px 0}
-.pct{font-size:2rem;font-weight:900}
-.bar{flex:1;height:14px;background:var(--line);border-radius:8px;overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--primary);border-radius:8px;transition:width .3s ease}
-table{width:100%;border-collapse:collapse;font-size:.9em;margin-top:8px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
-td.ok{color:var(--primary-dk);font-weight:800}
-td.bad{color:var(--bad-dk);font-weight:800}
+.pct{font-family:"IBM Plex Mono",monospace;font-size:1.8rem;font-weight:600}
+.bar{flex:1;height:8px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin-top:4px}
+th{text-align:left;padding:7px 9px;border-bottom:1.5px solid var(--ink);font:600 .68em "IBM Plex Mono",monospace;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+td.name{font-family:"IBM Plex Sans",sans-serif;font-weight:500}
+td.ok{color:var(--good);font-weight:600}
+td.bad{color:var(--accent);font-weight:600}
 tr.running td{color:var(--muted)}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78em;font-weight:800;background:#f1f1ec;color:var(--muted)}
-.spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);
+.rank{display:inline-block;width:1.6em;color:var(--muted)}
+.spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);
   animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
-a{color:var(--blue-dk);font-weight:800;text-decoration:none}
-.foot{text-align:center;margin-top:18px}
+.foot{text-align:center;margin-top:20px}
+
+.mark{display:inline-flex;align-items:center;gap:8px}
+.mark svg{width:22px;height:22px;flex:0 0 auto}
 
 /* tabs */
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tab{flex:1;min-width:150px;text-align:center;padding:12px 10px;border-radius:14px;border:2px solid var(--line);
-  background:#fff;font-weight:800;cursor:pointer;color:var(--muted)}
-.tab.sel{border-color:var(--blue);color:var(--blue-dk);background:#eef9ff}
+.tabs{display:flex;border:1px solid var(--line-strong);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.tab{flex:1;text-align:center;padding:11px 10px;cursor:pointer;color:var(--muted);
+  font:600 .78rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;background:var(--card)}
+.tab+.tab{border-left:1px solid var(--line-strong)}
+.tab.sel{color:var(--card);background:var(--ink)}
 .view{display:none}
 .view.sel{display:block}
 
 /* leaderboard */
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 14px;font-size:.85em;font-weight:800}
-.legend .sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 16px;font-size:.82em;font-family:"IBM Plex Mono",monospace}
+.legend .sw{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px}
 .chartwrap{overflow-x:auto}
 svg.chart{width:100%;display:block;overflow:visible}
-.svglabel{font:700 12px Nunito,system-ui,sans-serif;fill:var(--fg)}
-.svgmuted{font:700 11px Nunito,system-ui,sans-serif;fill:var(--muted)}
+.svglabel{font:500 11px "IBM Plex Mono",monospace;fill:var(--ink)}
+.svgmuted{font:500 10px "IBM Plex Mono",monospace;fill:var(--muted)}
 .svgaxis{stroke:var(--line);stroke-width:1}
 .hoverbar{cursor:pointer}
-.tooltip{position:fixed;pointer-events:none;background:#3c3c3c;color:#fff;font-size:.78em;font-weight:700;
-  padding:6px 10px;border-radius:8px;z-index:30;display:none;max-width:220px;line-height:1.4}
-.familygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:6px}
+.tooltip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:.78em;font-weight:500;
+  font-family:"IBM Plex Mono",monospace;padding:7px 10px;border-radius:2px;z-index:30;display:none;max-width:230px;line-height:1.4}
+.layout2{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.layout2{grid-template-columns:1fr}}
+.familygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line-strong);border:1px solid var(--line-strong);margin-top:6px}
 @media (max-width:620px){.familygrid{grid-template-columns:1fr}}
-.famcard{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
-.famcard h3{margin-bottom:10px;text-transform:capitalize}
-.statrow{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.stattile{flex:1;min-width:130px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:center}
-.stattile .big{font-size:1.5rem;font-weight:900}
-.stattile .lbl{font-size:.72em;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-.toggletable{font-size:.8em;font-weight:800;color:var(--blue-dk);cursor:pointer;background:none;border:none;
-  padding:0;margin:6px 0 0;text-decoration:underline}
-.datatable{display:none;margin-top:10px}
-.datatable.sel{display:block}
+.famcard{background:var(--card);padding:12px 14px}
+.famcard h3{margin-bottom:8px}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-strong);border:1px solid var(--line-strong);margin-bottom:14px}
+@media (max-width:560px){.statrow{grid-template-columns:repeat(2,1fr)}}
+.stattile{background:var(--card);padding:13px 14px;text-align:left}
+.stattile .big{font-family:"IBM Plex Mono",monospace;font-size:1.4rem;font-weight:600}
+.stattile .lbl{font-size:.68em;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-family:"IBM Plex Mono",monospace}
 </style></head><body><main>
 
 <div class="card">
-  <h1>📏 Third Angle</h1>
-  <p class="muted">Third Angle certifies engineering-drawing spatial-reasoning tasks — mental rotation, counting
+  <h1 class="mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4h16M4 20l16-16M12 20V8M20 20H8"/></svg>
+    Third Angle
+  </h1>
+  <p class="muted" style="margin-top:8px">Certifies engineering-drawing spatial-reasoning tasks — mental rotation, counting
     hidden cubes, matching an orthographic drawing to its isometric part, catching a drafting error — without any
     model, and measures where vision-language models break. Run a model with your own key below, or see how every
-    model we've tested compares.</p>
+    model tested so far compares.</p>
 </div>
 
 <div class="tabs">
-  <div class="tab sel" data-view="byok">🔑 Try it yourself</div>
-  <div class="tab" data-view="board">📊 Model leaderboard</div>
+  <div class="tab sel" data-view="byok">Try it yourself</div>
+  <div class="tab" data-view="board">Model leaderboard</div>
 </div>
 
 <div class="view sel" id="view-byok">
@@ -110,7 +136,7 @@ svg.chart{width:100%;display:block;overflow:visible}
 </div>
 
 <div class="card">
-  <h2>1. Choose a model</h2>
+  <h2>01 — Choose a model</h2>
   <div class="row">
     <div>
       <label for="provider">Provider</label>
@@ -143,12 +169,12 @@ svg.chart{width:100%;display:block;overflow:visible}
 </div>
 
 <div class="card" id="results" style="display:none">
-  <h2>2. Results</h2>
+  <h2>02 — Results</h2>
   <div id="banner"></div>
   <div class="scorebar">
     <div class="pct" id="pct">—</div>
     <div class="bar"><i id="bari" style="width:0%"></i></div>
-    <div class="muted" id="frac">0 / 0</div>
+    <div class="muted mono" id="frac">0 / 0</div>
   </div>
   <table>
     <thead><tr><th>Item</th><th>Family</th><th>Gold</th><th>Model said</th><th>Conf.</th><th>Time</th></tr></thead>
@@ -167,7 +193,7 @@ svg.chart{width:100%;display:block;overflow:visible}
 <div class="view" id="view-board">
 
 <div class="card">
-  <h2>How every model we've tested compares</h2>
+  <h2>How every model tested so far compares</h2>
   <p class="muted">Frozen v4 numbers — 120 certified items across five research-driven weakness families
     (bolt-circle counting, pipe routing, spot-the-error, scale reading, impossible figures). Every call is checked
     for tool use before it counts. Same data behind
@@ -178,17 +204,18 @@ svg.chart{width:100%;display:block;overflow:visible}
 
 <div class="card">
   <h2>Overall accuracy</h2>
-  <p class="muted">Share of items each model answered correctly, with a 95% confidence interval (the error bars —
-    thinner is a more reliable estimate, built from more items).</p>
-  <div class="chartwrap"><svg class="chart" id="chart-overall"></svg></div>
-  <button class="toggletable" data-for="table-overall">Show as a table</button>
-  <div class="datatable" id="table-overall"></div>
+  <p class="muted">Ranked by share of items each model answered correctly, with a 95% confidence interval (the
+    error bars — thinner means a more reliable estimate, built from more items).</p>
+  <div class="layout2">
+    <div id="table-overall"></div>
+    <div class="chartwrap"><svg class="chart" id="chart-overall"></svg></div>
+  </div>
 </div>
 
 <div class="card">
   <h2>Accuracy by weakness family</h2>
   <p class="muted">Where each model is strong and where it breaks down. A model scoring near chance on one family
-    while doing well on another means it has a specific blind spot, not a general one.</p>
+    while doing well on another has a specific blind spot, not a general one.</p>
   <div class="familygrid" id="familygrid"></div>
 </div>
 
@@ -196,9 +223,10 @@ svg.chart{width:100%;display:block;overflow:visible}
   <h2>Accuracy by difficulty level</h2>
   <p class="muted">Levels 1–4 get harder (more cubes, more pipes, finer errors). This shows where each model's
     accuracy starts to fall apart.</p>
-  <div class="chartwrap"><svg class="chart" id="chart-level"></svg></div>
-  <button class="toggletable" data-for="table-level">Show as a table</button>
-  <div class="datatable" id="table-level"></div>
+  <div class="layout2">
+    <div class="chartwrap"><svg class="chart" id="chart-level"></svg></div>
+    <div id="table-level"></div>
+  </div>
 </div>
 
 <div class="card">
@@ -348,13 +376,14 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 
 /* ---------- Model leaderboard ---------- */
 const MCOLOR = { "claude:opus": "var(--m-opus)", "agy:gemini-4-hydrogen-medium": "var(--m-gemini)", "codex:gpt-6-luna": "var(--m-codex)" };
-const MCOLOR_HEX = { "claude:opus": "#1899d6", "agy:gemini-4-hydrogen-medium": "#46a302", "codex:gpt-6-luna": "#a259e6" };
+const MCOLOR_HEX = { "claude:opus": "#1899D6", "agy:gemini-4-hydrogen-medium": "#46A302", "codex:gpt-6-luna": "#A259E6" };
 const tooltip = document.getElementById("tooltip");
 function showTip(evt, html){ tooltip.innerHTML = html; tooltip.style.display = "block";
-  tooltip.style.left = Math.min(evt.clientX + 12, window.innerWidth - 230) + "px";
+  tooltip.style.left = Math.min(evt.clientX + 12, window.innerWidth - 240) + "px";
   tooltip.style.top = Math.max(evt.clientY - 10, 6) + "px"; }
 function hideTip(){ tooltip.style.display = "none"; }
 function pct1(x){ return (x*100).toFixed(1) + "%"; }
+function rankOf(i){ return String(i+1).padStart(2,"0"); }
 
 async function loadBoard(){
   let data;
@@ -384,8 +413,8 @@ function renderStatRow(overall, models){
   const best = overall.reduce((a,b) => b.acc > a.acc ? b : a, overall[0]);
   const byId = Object.fromEntries(models.map(m => [m.id, m]));
   document.getElementById("statrow").innerHTML = `
-    <div class="stattile"><div class="big">${pct1(best.acc)}</div><div class="lbl">Top accuracy — ${esc(byId[best.model].label)}</div></div>
-    <div class="stattile"><div class="big">${overall.reduce((s,m)=>s+m.n,0)}</div><div class="lbl">Model × item runs scored</div></div>
+    <div class="stattile"><div class="big">${pct1(best.acc)}</div><div class="lbl">Top — ${esc(byId[best.model].label)}</div></div>
+    <div class="stattile"><div class="big">${overall.reduce((s,m)=>s+m.n,0)}</div><div class="lbl">Runs scored</div></div>
     <div class="stattile"><div class="big">${models.length}</div><div class="lbl">Models tested</div></div>
     <div class="stattile"><div class="big">5</div><div class="lbl">Weakness families</div></div>`;
 }
@@ -393,7 +422,7 @@ function renderStatRow(overall, models){
 /* horizontal bar chart with CI whiskers; rows = [{id,label,value,lo,hi,sub}] */
 function hBarChart(svgEl, rows, opts){
   opts = opts || {};
-  const W = 640, rowH = 46, padL = 150, padR = 56, padTop = 10, padBot = 10;
+  const W = 560, rowH = 44, padL = 20, padR = 58, padTop = 8, padBot = 8;
   const H = padTop + padBot + rows.length * rowH;
   svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svgEl.innerHTML = "";
@@ -401,27 +430,28 @@ function hBarChart(svgEl, rows, opts){
   const plotW = W - padL - padR;
   rows.forEach((r, i) => {
     const y = padTop + i * rowH;
-    const cy = y + rowH/2 - 8;
+    const cy = y + rowH/2 - 7;
     const bw = plotW * (r.value / max);
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.classList.add("hoverbar");
 
-    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", padL - 10); label.setAttribute("y", cy + 5);
-    label.setAttribute("text-anchor", "end"); label.setAttribute("class", "svglabel");
-    label.textContent = r.label;
-    g.appendChild(label);
+    if (opts.showLabel !== false) {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", padL); label.setAttribute("y", cy - 10);
+      label.setAttribute("class", "svglabel"); label.textContent = r.label;
+      g.appendChild(label);
+    }
 
     const track = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    track.setAttribute("x", padL); track.setAttribute("y", cy - 9);
-    track.setAttribute("width", plotW); track.setAttribute("height", 18);
-    track.setAttribute("rx", 9); track.setAttribute("fill", "#f1f1ec");
+    track.setAttribute("x", padL); track.setAttribute("y", cy - 6);
+    track.setAttribute("width", plotW); track.setAttribute("height", 12);
+    track.setAttribute("fill", "none"); track.setAttribute("stroke", "var(--line)");
     g.appendChild(track);
 
     const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    bar.setAttribute("x", padL); bar.setAttribute("y", cy - 9);
-    bar.setAttribute("width", Math.max(2, bw)); bar.setAttribute("height", 18);
-    bar.setAttribute("rx", 9); bar.setAttribute("fill", r.color);
+    bar.setAttribute("x", padL); bar.setAttribute("y", cy - 6);
+    bar.setAttribute("width", Math.max(2, bw)); bar.setAttribute("height", 12);
+    bar.setAttribute("fill", r.color);
     g.appendChild(bar);
 
     if (r.lo !== undefined && r.hi !== undefined) {
@@ -429,26 +459,26 @@ function hBarChart(svgEl, rows, opts){
       const whisk = document.createElementNS("http://www.w3.org/2000/svg", "line");
       whisk.setAttribute("x1", x1); whisk.setAttribute("x2", x2);
       whisk.setAttribute("y1", cy); whisk.setAttribute("y2", cy);
-      whisk.setAttribute("stroke", "#3c3c3c"); whisk.setAttribute("stroke-width", "2");
+      whisk.setAttribute("stroke", "var(--ink)"); whisk.setAttribute("stroke-width", "1.5");
       g.appendChild(whisk);
       [x1, x2].forEach(x => {
         const cap = document.createElementNS("http://www.w3.org/2000/svg", "line");
         cap.setAttribute("x1", x); cap.setAttribute("x2", x);
-        cap.setAttribute("y1", cy-4); cap.setAttribute("y2", cy+4);
-        cap.setAttribute("stroke", "#3c3c3c"); cap.setAttribute("stroke-width", "2");
+        cap.setAttribute("y1", cy-3); cap.setAttribute("y2", cy+3);
+        cap.setAttribute("stroke", "var(--ink)"); cap.setAttribute("stroke-width", "1.5");
         g.appendChild(cap);
       });
     }
 
     const val = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    val.setAttribute("x", padL + Math.max(2, bw) + 8); val.setAttribute("y", cy + 5);
+    val.setAttribute("x", padL + plotW + 8); val.setAttribute("y", cy + 4);
     val.setAttribute("class", "svglabel"); val.textContent = r.valueLabel;
     g.appendChild(val);
 
     if (r.sub) {
       const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      sub.setAttribute("x", padL - 10); sub.setAttribute("y", cy + 18);
-      sub.setAttribute("text-anchor", "end"); sub.setAttribute("class", "svgmuted");
+      sub.setAttribute("x", padL); sub.setAttribute("y", cy + 20);
+      sub.setAttribute("class", "svgmuted");
       sub.textContent = r.sub;
       g.appendChild(sub);
     }
@@ -462,15 +492,16 @@ function hBarChart(svgEl, rows, opts){
 function renderOverall(overall, models){
   const byId = Object.fromEntries(models.map(m => [m.id, m]));
   const sorted = [...overall].sort((a,b) => b.acc - a.acc);
-  const rows = sorted.map(o => ({
-    id: o.model, label: byId[o.model].label, value: o.acc, lo: o.ci_lo, hi: o.ci_hi,
+  const rows = sorted.map((o,i) => ({
+    id: o.model, label: `${rankOf(i)}  ${byId[o.model].label}`, value: o.acc, lo: o.ci_lo, hi: o.ci_hi,
     color: MCOLOR_HEX[o.model], valueLabel: pct1(o.acc), sub: `n=${o.n}`,
     tip: `<b>${esc(byId[o.model].label)}</b><br>${pct1(o.acc)} correct (${o.correct}/${o.n})<br>95% CI ${pct1(o.ci_lo)}–${pct1(o.ci_hi)}<br>Cost so far: $${o.cost_usd.toFixed(2)}`,
   }));
   hBarChart(document.getElementById("chart-overall"), rows, { max: 1 });
   document.getElementById("table-overall").innerHTML = tableHTML(
-    ["Model","Correct","n","Accuracy","95% CI","Cost (USD)"],
-    sorted.map(o => [byId[o.model].label, o.correct, o.n, pct1(o.acc), `${pct1(o.ci_lo)}–${pct1(o.ci_hi)}`, "$"+o.cost_usd.toFixed(2)])
+    ["#","Model","Correct","n","Accuracy","95% CI"],
+    sorted.map((o,i) => [rankOf(i), byId[o.model].label, o.correct, o.n, pct1(o.acc), `${pct1(o.ci_lo)}–${pct1(o.ci_hi)}`]),
+    1
   );
 }
 
@@ -495,7 +526,7 @@ function renderFamily(byFamily, models, families){
 }
 
 function renderLevel(byLevel, models, levels){
-  const W = 640, H = 300, padL = 46, padR = 20, padT = 20, padB = 34;
+  const W = 560, H = 280, padL = 42, padR = 16, padT = 16, padB = 30;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const svg = document.getElementById("chart-level");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -517,7 +548,7 @@ function renderLevel(byLevel, models, levels){
   });
   levels.forEach(l => {
     const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    lbl.setAttribute("x", x(l)); lbl.setAttribute("y", H - 10);
+    lbl.setAttribute("x", x(l)); lbl.setAttribute("y", H - 8);
     lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("class", "svgmuted");
     lbl.textContent = "L" + l;
     svg.appendChild(lbl);
@@ -530,25 +561,30 @@ function renderLevel(byLevel, models, levels){
     const d = pts.map((p,i) => `${i===0?"M":"L"}${x(p.level)},${y(p.acc)}`).join(" ");
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", d); path.setAttribute("fill", "none");
-    path.setAttribute("stroke", MCOLOR_HEX[m.id]); path.setAttribute("stroke-width", "3");
-    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke", MCOLOR_HEX[m.id]); path.setAttribute("stroke-width", "2");
     svg.appendChild(path);
     pts.forEach(p => {
       const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("cx", x(p.level)); c.setAttribute("cy", y(p.acc)); c.setAttribute("r", 6);
-      c.setAttribute("fill", MCOLOR_HEX[m.id]); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", "2");
+      c.setAttribute("cx", x(p.level)); c.setAttribute("cy", y(p.acc)); c.setAttribute("r", 4);
+      c.setAttribute("fill", MCOLOR_HEX[m.id]);
       c.classList.add("hoverbar");
       c.addEventListener("mousemove", e => showTip(e, `<b>${esc(m.label)}</b> · level ${p.level}<br>${pct1(p.acc)} correct (${p.correct}/${p.n})`));
       c.addEventListener("mouseleave", hideTip);
       svg.appendChild(c);
     });
+    const last = pts[pts.length-1];
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", x(last.level)+7); lbl.setAttribute("y", y(last.acc)+3);
+    lbl.setAttribute("class", "svglabel"); lbl.setAttribute("fill", MCOLOR_HEX[m.id]);
+    lbl.textContent = byId[m.id].label;
+    svg.appendChild(lbl);
   });
 
   document.getElementById("table-level").innerHTML = tableHTML(
-    ["Model", ...levels.map(l => "Level " + l)],
+    ["Model", ...levels.map(l => "L" + l)],
     models.map(m => [byId[m.id].label, ...levels.map(l => {
       const r = byLevel.find(x => x.model === m.id && x.level === l);
-      return r ? pct1(r.acc) + ` (n=${r.n})` : "—";
+      return r ? pct1(r.acc) : "—";
     })])
   );
 }
@@ -579,7 +615,7 @@ function renderBlind(byMode, models){
       if (!r) return;
       rows.push({
         id: mid + ":" + mode, label: `${byId[mid].label} — ${mode === "image" ? "with image" : "image withheld"}`,
-        value: r.acc, lo: r.ci_lo, hi: r.ci_hi, color: mode === "image" ? MCOLOR_HEX[mid] : "#c9c9c0",
+        value: r.acc, lo: r.ci_lo, hi: r.ci_hi, color: mode === "image" ? MCOLOR_HEX[mid] : "var(--line-strong)",
         valueLabel: pct1(r.acc), sub: `n=${r.n}`,
         tip: `<b>${esc(byId[mid].label)}</b> — ${mode === "image" ? "with image" : "image withheld"}<br>${pct1(r.acc)} correct (${r.correct}/${r.n})`,
       });
@@ -588,18 +624,10 @@ function renderBlind(byMode, models){
   hBarChart(document.getElementById("chart-blind"), rows, { max: 1 });
 }
 
-function tableHTML(headers, rows){
+function tableHTML(headers, rows, nameCol){
+  nameCol = nameCol === undefined ? 0 : nameCol;
   return `<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r => `<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    <tbody>${rows.map(r => `<tr>${r.map((c,i)=>`<td${i===nameCol?' class="name"':''}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
-
-document.querySelectorAll(".toggletable").forEach(btn => {
-  btn.onclick = () => {
-    const el = document.getElementById(btn.dataset.for);
-    const show = !el.classList.contains("sel");
-    el.classList.toggle("sel", show);
-    btn.textContent = show ? "Hide table" : "Show as a table";
-  };
-});
 </script>
 </body></html>
