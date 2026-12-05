@@ -93,7 +93,8 @@ Harbor task format (`thirdangle harbor`).
 | Gemini 4 Hydrogen | Antigravity CLI (`agy`), sandboxed, tool use detected | Second vendor; full v4 set |
 | GPT-6 Luna | Codex CLI, read-only sandbox, `--json` tool check | Third vendor; full v4 set, medium twins, breaking-point search |
 
-Total model spend for every run in the project: $6.51 (1,132 uncached calls). No API keys.
+Total model spend for every run in the project: $7.85 (1,189 uncached calls, including the bolt-circle
+coaching experiment). No API keys.
 
 ## 8. Variation strategy
 

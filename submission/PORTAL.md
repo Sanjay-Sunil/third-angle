@@ -30,7 +30,7 @@ example -- reported honestly either way (see docs/results/v4/teach_boltcircle.js
 matplotlib, pytest, Docker; model CLIs (Claude Code, Codex, Antigravity); Vercel + Supabase (human study);
 Harbor task export.
 
-**GitHub repository:** <public repo URL>
+**GitHub repository:** https://github.com/Sanjay-Sunil/third-angle
 
 **Demo video:** <video URL> (script: `submission/VIDEO_SCRIPT.md`)
 

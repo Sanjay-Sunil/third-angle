@@ -368,7 +368,7 @@ def s8_tech(slide):
 def s9_cost(slide):
     clear_body(slide)
     heading(slide, "Estimated implementation cost")
-    stats = [("$6.51", "total model spend for every run in the project (1,132 model calls)", ORANGE),
+    stats = [("$7.85", "total model spend for every run in the project (1,189 uncached calls)", ORANGE),
              ("0", "API keys: models run through logged-in subscription CLIs", BLUE),
              ("~40 s", "to generate and certify 80 fresh items across all 10 families on a laptop", BLUE),
              ("340/340", "frozen items rebuild byte-identically inside the Docker image", INK)]
