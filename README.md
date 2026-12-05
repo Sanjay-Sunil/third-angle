@@ -4,9 +4,6 @@
 asks the questions a machinist must get right, and proves with a solver that every drawing decides
 its answer.**
 
-Innodata AI Hackathon 2026 · Track 2 (Visual Task Factory) · Team KKCA:
-Sanjay S, Johnston Purathoor Saji, Abhijith Ambadi, Nevil Mathew Sanish.
-
 Frontier models read clean charts and gauges at 90-100%. Engineering drawings ask for something else:
 combining three 2D views into one 3D part, mental rotation, and telling a part from its mirror image.
 Errors there mean a wrong part gets made. Third Angle generates these tasks without limit from a seed,
@@ -181,5 +178,12 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 | `Dockerfile`, `scripts/demo.sh` | reproducible one-command run |
 | `webstudy/`, `supabase/` | hosted human study (Vercel + Supabase, one response per email) |
 | `submission/` | deck (`ThirdAngle_deck.pptx`, `.pdf`), portal text, video script; `scripts/build_deck.py` rebuilds the deck |
+
+## About
+
+Built by Team KKCA (Sanjay S, Johnston Purathoor Saji, Abhijith Ambadi, Nevil Mathew Sanish) for the
+Innodata AI Hackathon 2026, Track 2 (Visual Task Factory) — `submission/` holds the hackathon-specific
+deliverables (deck, portal text, video script). Everything else here stands on its own: a task factory and
+evaluation harness for engineering-drawing understanding, usable independently of that context.
 
 MIT licence.
