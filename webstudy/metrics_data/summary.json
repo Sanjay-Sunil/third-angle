@@ -1,0 +1,449 @@
+{
+ "generated_from": "docs/results/v4/summary.json",
+ "models": [
+  {
+   "id": "agy:gemini-4-hydrogen-medium",
+   "label": "Gemini 4 Hydrogen",
+   "provider": "Google"
+  },
+  {
+   "id": "claude:opus",
+   "label": "Claude Opus",
+   "provider": "Anthropic"
+  },
+  {
+   "id": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "provider": "OpenAI"
+  }
+ ],
+ "families": [
+  "boltcircle",
+  "impossible",
+  "routing",
+  "scale",
+  "spot"
+ ],
+ "levels": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "overall": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "n": 116,
+   "correct": 45,
+   "acc": 0.3879310344827586,
+   "ci_lo": 0.3042081490942208,
+   "ci_hi": 0.4788385506384569,
+   "cost_usd": 0.0,
+   "ece": 0.5382758620689656,
+   "errors": 4,
+   "confident_wrong": 58,
+   "unparsed": 0
+  },
+  {
+   "model": "claude:opus",
+   "n": 64,
+   "correct": 46,
+   "acc": 0.71875,
+   "ci_lo": 0.5986606971779259,
+   "ci_hi": 0.8140662766627217,
+   "cost_usd": 3.58,
+   "ece": 0.26890625,
+   "errors": 0,
+   "confident_wrong": 0,
+   "unparsed": 0
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "n": 120,
+   "correct": 52,
+   "acc": 0.43333333333333335,
+   "ci_lo": 0.34810176437788437,
+   "ci_hi": 0.5227007911446095,
+   "cost_usd": 0.0,
+   "ece": 0.35974999999999996,
+   "errors": 0,
+   "confident_wrong": 18,
+   "unparsed": 0
+  }
+ ],
+ "by_family": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "family": "boltcircle",
+   "n": 24,
+   "top_answer_share": 0.16666666666666666,
+   "correct": 1,
+   "acc": 0.041666666666666664,
+   "ci_lo": 0.007393265354805126,
+   "ci_hi": 0.20242226248842232,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 23,
+   "ece": 0.9195833333333333,
+   "cost_usd": 0
+  },
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "family": "impossible",
+   "n": 23,
+   "top_answer_share": 0.8260869565217391,
+   "correct": 12,
+   "acc": 0.5217391304347826,
+   "ci_lo": 0.3296242986421849,
+   "ci_hi": 0.7076313046005427,
+   "unparsed": 0,
+   "errors": 1,
+   "confident_wrong": 11,
+   "ece": 0.44652173913043486,
+   "cost_usd": 0
+  },
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "family": "routing",
+   "n": 21,
+   "top_answer_share": 0.19047619047619047,
+   "correct": 5,
+   "acc": 0.23809523809523808,
+   "ci_lo": 0.10627856389112261,
+   "ci_hi": 0.45091581972345923,
+   "unparsed": 0,
+   "errors": 3,
+   "confident_wrong": 16,
+   "ece": 0.7338095238095239,
+   "cost_usd": 0
+  },
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "family": "scale",
+   "n": 24,
+   "top_answer_share": 0.4583333333333333,
+   "correct": 5,
+   "acc": 0.20833333333333334,
+   "ci_lo": 0.0924468910478809,
+   "ci_hi": 0.40470844485235474,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 6,
+   "ece": 0.43041666666666667,
+   "cost_usd": 0
+  },
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "family": "spot",
+   "n": 24,
+   "top_answer_share": 0.4583333333333333,
+   "correct": 22,
+   "acc": 0.9166666666666666,
+   "ci_lo": 0.741507847985494,
+   "ci_hi": 0.9768416721570266,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 2,
+   "ece": 0.10500000000000002,
+   "cost_usd": 0
+  },
+  {
+   "model": "claude:opus",
+   "family": "boltcircle",
+   "n": 12,
+   "top_answer_share": 0.08333333333333333,
+   "correct": 9,
+   "acc": 0.75,
+   "ci_lo": 0.46768966087934005,
+   "ci_hi": 0.9110599603710386,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 0,
+   "ece": 0.27666666666666667,
+   "cost_usd": 0.6386559999999999
+  },
+  {
+   "model": "claude:opus",
+   "family": "impossible",
+   "n": 16,
+   "top_answer_share": 0.5,
+   "correct": 10,
+   "acc": 0.625,
+   "ci_lo": 0.3864064709793481,
+   "ci_hi": 0.815190174452472,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 0,
+   "ece": 0.115,
+   "cost_usd": 0.7091000000000002
+  },
+  {
+   "model": "claude:opus",
+   "family": "routing",
+   "n": 12,
+   "top_answer_share": 0.25,
+   "correct": 7,
+   "acc": 0.5833333333333334,
+   "ci_lo": 0.3195073356553728,
+   "ci_hi": 0.8067425380947535,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 0,
+   "ece": 0.2483333333333333,
+   "cost_usd": 0.557852
+  },
+  {
+   "model": "claude:opus",
+   "family": "scale",
+   "n": 12,
+   "top_answer_share": 0.3333333333333333,
+   "correct": 11,
+   "acc": 0.9166666666666666,
+   "ci_lo": 0.6461140782014047,
+   "ci_hi": 0.9851352905492264,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 0,
+   "ece": 0.18166666666666664,
+   "cost_usd": 0.321204
+  },
+  {
+   "model": "claude:opus",
+   "family": "spot",
+   "n": 12,
+   "top_answer_share": 0.5,
+   "correct": 9,
+   "acc": 0.75,
+   "ci_lo": 0.46768966087934005,
+   "ci_hi": 0.9110599603710386,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 0,
+   "ece": 0.1791666666666667,
+   "cost_usd": 1.35566
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "family": "boltcircle",
+   "n": 24,
+   "top_answer_share": 0.125,
+   "correct": 2,
+   "acc": 0.08333333333333333,
+   "ci_lo": 0.023158327842973503,
+   "ci_hi": 0.258492152014506,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 11,
+   "ece": 0.7054166666666667,
+   "cost_usd": 0
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "family": "impossible",
+   "n": 24,
+   "top_answer_share": 0.8333333333333334,
+   "correct": 12,
+   "acc": 0.5,
+   "ci_lo": 0.31427131627763083,
+   "ci_hi": 0.6857286837223692,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 2,
+   "ece": 0.2716666666666667,
+   "cost_usd": 0
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "family": "routing",
+   "n": 24,
+   "top_answer_share": 0.20833333333333334,
+   "correct": 3,
+   "acc": 0.125,
+   "ci_lo": 0.04344255039315584,
+   "ci_hi": 0.3100428814785757,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 0,
+   "ece": 0.1725,
+   "cost_usd": 0
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "family": "scale",
+   "n": 24,
+   "top_answer_share": 0.3333333333333333,
+   "correct": 23,
+   "acc": 0.9583333333333334,
+   "ci_lo": 0.7975777375115778,
+   "ci_hi": 0.992606734645195,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 1,
+   "ece": 0.019583333333333397,
+   "cost_usd": 0
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "family": "spot",
+   "n": 24,
+   "top_answer_share": 0.5833333333333334,
+   "correct": 12,
+   "acc": 0.5,
+   "ci_lo": 0.31427131627763083,
+   "ci_hi": 0.6857286837223692,
+   "unparsed": 0,
+   "errors": 0,
+   "confident_wrong": 4,
+   "ece": 0.28374999999999995,
+   "cost_usd": 0
+  }
+ ],
+ "by_level": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "level": 1,
+   "n": 30,
+   "correct": 16,
+   "acc": 0.5333333333333333,
+   "ci_lo": 0.3614229961987329,
+   "ci_hi": 0.6976761109230025
+  },
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "level": 2,
+   "n": 30,
+   "correct": 9,
+   "acc": 0.3,
+   "ci_lo": 0.16664748268243795,
+   "ci_hi": 0.4787578745871494
+  },
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "level": 3,
+   "n": 28,
+   "correct": 12,
+   "acc": 0.42857142857142855,
+   "ci_lo": 0.265085471241237,
+   "ci_hi": 0.6092921437253123
+  },
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "level": 4,
+   "n": 28,
+   "correct": 8,
+   "acc": 0.2857142857142857,
+   "ci_lo": 0.1525399605666909,
+   "ci_hi": 0.4705928843329572
+  },
+  {
+   "model": "claude:opus",
+   "level": 1,
+   "n": 16,
+   "correct": 15,
+   "acc": 0.9375,
+   "ci_lo": 0.7167126242970107,
+   "ci_hi": 0.9888806552353575
+  },
+  {
+   "model": "claude:opus",
+   "level": 2,
+   "n": 16,
+   "correct": 12,
+   "acc": 0.75,
+   "ci_lo": 0.5050168346449122,
+   "ci_hi": 0.8981793250878696
+  },
+  {
+   "model": "claude:opus",
+   "level": 3,
+   "n": 16,
+   "correct": 9,
+   "acc": 0.5625,
+   "ci_lo": 0.331785563988119,
+   "ci_hi": 0.7690134759450764
+  },
+  {
+   "model": "claude:opus",
+   "level": 4,
+   "n": 16,
+   "correct": 10,
+   "acc": 0.625,
+   "ci_lo": 0.38641040545502725,
+   "ci_hi": 0.8151876744113636
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "level": 1,
+   "n": 30,
+   "correct": 16,
+   "acc": 0.5333333333333333,
+   "ci_lo": 0.3614229961987329,
+   "ci_hi": 0.6976761109230025
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "level": 2,
+   "n": 30,
+   "correct": 13,
+   "acc": 0.43333333333333335,
+   "ci_lo": 0.2737748557646652,
+   "ci_hi": 0.6080269299918639
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "level": 3,
+   "n": 30,
+   "correct": 12,
+   "acc": 0.4,
+   "ci_lo": 0.2459062811680185,
+   "ci_hi": 0.5767963974667752
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "level": 4,
+   "n": 30,
+   "correct": 11,
+   "acc": 0.36666666666666664,
+   "ci_lo": 0.21873920806100705,
+   "ci_hi": 0.5448643634520511
+  }
+ ],
+ "by_mode": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "mode": "image",
+   "n": 116,
+   "correct": 45,
+   "acc": 0.3879310344827586,
+   "ci_lo": 0.3042081490942208,
+   "ci_hi": 0.4788385506384569
+  },
+  {
+   "model": "claude:opus",
+   "mode": "image",
+   "n": 64,
+   "correct": 46,
+   "acc": 0.71875,
+   "ci_lo": 0.5986606971779259,
+   "ci_hi": 0.8140662766627217
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "mode": "blind",
+   "n": 24,
+   "correct": 7,
+   "acc": 0.2916666666666667,
+   "ci_lo": 0.14914648196960872,
+   "ci_hi": 0.49167693664496637
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "mode": "image",
+   "n": 120,
+   "correct": 52,
+   "acc": 0.43333333333333335,
+   "ci_lo": 0.34810176437788437,
+   "ci_hi": 0.5227007911446095
+  }
+ ]
+}

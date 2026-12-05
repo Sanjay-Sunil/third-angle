@@ -31,4 +31,9 @@ Harbor task export.
 
 **Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 16 slides; PDF alongside)
 
-**Hosted study (optional, for anyone to take the same items):** https://thirdangle-study.vercel.app
+**Live site (optional, for judges):** https://thirdangle-study.vercel.app — bring-your-own-key tab lets
+anyone paste an API key for Claude, GPT or Gemini and run it against a sample of the certified v4 items in
+the browser, scored the same way as the report (invalid keys and text-only/incompatible models are caught
+and explained inline; the key is forwarded to the provider for one request and never stored). A leaderboard
+tab compares every model we've tested, with charts by family, by level and by calibration. The original
+human quiz (same items, no key needed) is still at https://thirdangle-study.vercel.app/quiz.

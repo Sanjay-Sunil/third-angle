@@ -12,6 +12,12 @@ combining three 2D views into one 3D part, mental rotation, and telling a part f
 Errors there mean a wrong part gets made. Third Angle generates these tasks without limit from a seed,
 certifies each one without any model, and measures where models break.
 
+**Why trust the numbers below:** every certified item passes every gate byte-identically, on this machine
+and in the Docker image; fault injection catches every corrupted item we throw at it (wrong answer, swapped
+image, tampered certificate — see [`runs/gates_v4.json`](runs/gates_v4.json)); and the evaluator itself is
+checked — we caught Gemini's agent CLI writing Python to solve a task with tools nominally off, and every
+reported call since is tool-use-checked (details below).
+
 ## Results
 
 **v4 (120 certified items, five research-driven families, every call checked for tool use).** Full report:
@@ -44,6 +50,13 @@ What the numbers show:
 Earlier sets (v2: mirror, match, count; v3: section, assembly) are in [`docs/results/index.html`](docs/results/index.html).
 On v2, Gemini 4 Hydrogen scored 22/22 mirror L1-4 and 81% match L3-4 while GPT-6 Luna was at or below chance;
 those Gemini runs predate the tool-use check.
+
+**Try a model yourself:** [thirdangle-study.vercel.app](https://thirdangle-study.vercel.app) runs a model of
+your choice (paste a Claude, GPT or Gemini API key) against a sample of the certified v4 items, live in the
+browser, scored by the same parser as this report. Invalid keys and models that don't accept images are
+caught and explained inline; your key is forwarded to the provider for one request and never stored. The
+same page has a leaderboard tab comparing every model we've tested, with charts by family, by level and by
+calibration.
 
 ## Quick start
 

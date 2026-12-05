@@ -5,6 +5,15 @@
   "installCommand": null,
   "outputDirectory": ".",
   "cleanUrls": true,
+  "functions": {
+    "api/evaluate.js": {
+      "includeFiles": "byok_data/**",
+      "maxDuration": 60
+    }
+  },
+  "redirects": [
+    { "source": "/byok", "destination": "/", "permanent": false }
+  ],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }
   ]
