@@ -113,7 +113,7 @@ a target accuracy.
 | --- | --- |
 | Gate reports (per item and dataset) | `runs/gates_v2.json`, `runs/gates_v3.json`, `runs/gates_v4.json` |
 | Mutation testing: fault injection catches 15/15 broken items (wrong answer, swapped image, tampered certificate) | same files, `fault_injection` |
-| 54 unit tests | `tests/`, `pytest -q` |
+| 62 unit tests | `tests/`, `pytest -q` |
 | Every model response | `runs/*.jsonl` (trial runs kept, including the contaminated `trial2_tooluse.jsonl`) |
 | No-image control on scale (GPT-6 Luna 7/24, chance 25%) | `runs/v4.jsonl`, mode `blind` |
 | Docker reproduction | `Dockerfile`, `scripts/demo.sh` |
@@ -134,5 +134,6 @@ a target accuracy.
 ## 11. Limitations
 
 Voxel and shaft parts only; small Opus samples; two vendors on the medium-twin and breaking-point runs;
-no human baseline (solvability is proved by the certificates, not measured on people; the hosted study is
-available but its 3 pilot responses are not used); older Gemini results (v2) predate the tool-use check.
+no formal human baseline in the reported numbers (solvability is proved by the certificates, not measured on
+people; a gamified hosted study collects real responses but isn't part of the scored results); older Gemini
+results (v2) predate the tool-use check.

@@ -139,7 +139,8 @@ Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.
 
 ### Why these families
 
-The last five families each target a failure reported in 2026 research, moved into the drawing domain:
+The last five families each target a failure reported in 2026 research, moved into the drawing domain. Every
+family exists because a paper found the gap first, not because it looked good in a demo:
 
 | Failure mode | Source | Family |
 | --- | --- | --- |
@@ -148,6 +149,18 @@ The last five families each target a failure reported in 2026 research, moved in
 | Fine-grained discrimination far below humans (Fable 5: 70 vs 96.5) | [Hard Vision, Easy Vision](https://arxiv.org/abs/2609.35718) | Spot the error |
 | Largest gaps where tasks need metric geometric accuracy | same | Scale |
 | Logic collapses on illusions and anomalies, chain-of-thought does not help | [VIA-Bench](https://arxiv.org/abs/2602.01816); Penrose and Reutersvard impossible figures | Impossible |
+
+### Research and the competitive landscape
+
+Before committing to this niche, we read ~31 public repos built for the same hackathon track ("Visual Task
+Factory"). Every one we found generates bar charts, pie charts, line graphs, data tables, flowcharts, gauges
+or floor plans — the same genre of image frontier models already read at 90-100%. None test engineering
+drawings, orthographic-to-isometric reconstruction, mental rotation, or telling a part from its mirror image.
+The strongest of them match our rigor in places (one runs 421 tests and a real human pilot; another
+pre-registers a model's likely wrong answer before scoring it, the same idea behind our "closing the loop"
+experiment below) — but none combine solver-backed ground truth (CP-SAT, twin independent solvers), frontier
+models evaluated through their own CLIs rather than small open models, and a caught-and-fixed instance of the
+evaluator itself cheating. That combination, not any single piece of it, is what this project bets on.
 
 ### Difficulty dials
 
@@ -160,10 +173,36 @@ first angle as in the Indian standard SP 46) · medium (clean, photocopy, phone 
 - 340/340 frozen items (v2, v3, v4) pass every gate, byte-identically, on this machine and in the Docker
   image ([`runs/gates_v4.json`](runs/gates_v4.json)); fault injection (mutation testing) catches 15/15
   corrupted items (wrong answer, swapped image, tampered certificate); G5 found and now prevents duplicates.
-- Controls: no image, wrong image, geometry as text, reworded question, circular option order.
-- Scores: accuracy with Wilson intervals, PIA (position-bias adjusted), answer bias, calibration (ECE,
-  confidently-wrong rate), repeat consistency.
+- **Controls, with real numbers, not just a list of what we ran:**
+  - *No image at all* (scale, blind): GPT-6 Luna scores 7/24 (29%) — barely above the 25% chance rate,
+    confirming the task needs the drawing and isn't solvable from the question text alone.
+  - *Circular evaluation* (MMBench-style: a match item counts only if every one of its 4 option rotations
+    is answered correctly): Gemini 4 Hydrogen 75% of 24, GPT-6 Luna 0% of 12 — a much harder bar than plain
+    accuracy, and it separates the two vendors further than the headline number does.
+  - *Position-bias-adjusted accuracy* (PIA, Tan et al. 2024, down-weights an answer in proportion to how
+    often a model picks that option generally): Gemini 0.21, GPT-6 Luna 0.02 on the same match items where
+    Luna's plain per-question accuracy was 31% — PIA and circular evaluation agree that Luna's correct
+    answers aren't landing consistently on the same underlying part, just on a letter that happens to match
+    sometimes.
+  - Wrong image, geometry as text, reworded question and circular option order are the remaining controls;
+    calibration (ECE, confidently-wrong rate) and repeat consistency are also scored per model.
 - Harbor export: oracle scores 1.0 and no-op 0.0 on every task (tested).
+- **Hardening by measurement, not guesswork:** every dial (cube count, hole count, pipe count, option gap,
+  line density) was raised across three logged rounds (`data/trial`, `data/trial2`, `data/trial3`) until
+  frontier accuracy actually fell toward chance, with every round's model answers kept as evidence
+  (`runs/trial*.jsonl`) — including the contaminated `trial2_tooluse.jsonl` that caught the evaluator
+  cheating (above). Scale itself was rebuilt mid-project from a flat dimension line to a measured shaft
+  after models turned out to be counting cube edges in the drawing instead of reading the given length.
+
+### Mistakes we caught ourselves
+
+None of these became a hand-fixed label — each triggered a reseed, a code fix, or a redesign instead. The
+full list with context is in [`docs/TECHNICAL.md`](docs/TECHNICAL.md#10-manual-fixes-and-lessons-documented-none-applied-to-labels):
+a first-angle view that was silently flipped, equal-length mirror arms that turned out not to be chiral at
+all, gears too fine for the pixel recount to agree with the generator, a duplicate image the gates caught in
+the v2 count set (now prevented by G5), a font substitution in Docker that broke byte-identical rebuilds, and
+the agentic-CLI tool-use incident covered above. We think a list of self-caught mistakes is more convincing
+than a list of claims with none.
 
 ## Reuse
 
