@@ -136,8 +136,8 @@ def s1_title(slide):
                                        ("Track 2, Visual Task Factory. ", {"size": 13, "bold": True}),
                                        ("Third Angle: proof-carrying engineering-drawing tasks that find where frontier "
                                         "vision models break.", {"size": 13})],
-                                      [("Repo: github.com/Sanjay-Sunil/third-angle  ·  demo video: link in the "
-                                        "submission form", {"size": 10, "color": GREY})]])
+                                      [("Repo: github.com/Sanjay-Sunil/third-angle  ·  demo video: "
+                                        "youtu.be/nFy-Lkc4dxw", {"size": 10, "color": GREY})]])
 
 
 def s2_brief(slide, rows, a):
