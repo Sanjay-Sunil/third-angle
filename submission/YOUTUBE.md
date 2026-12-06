@@ -86,5 +86,6 @@ single most surprising number in the video.
 
 ## Published
 
-First cut (7:51, no live run) is live: https://youtu.be/nFy-Lkc4dxw — wired into `submission/PORTAL.md`,
-`README.md`, and the deck's close slide.
+Current video (9:31, with the live pipeline run): https://youtu.be/0AGB5gMMv7U — wired into
+`submission/PORTAL.md`, `README.md`, `submission/COMPLIANCE.md` and both decks. The first cut (7:51, no live
+run) is still at https://youtu.be/nFy-Lkc4dxw but is no longer linked anywhere.

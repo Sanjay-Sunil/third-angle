@@ -11,7 +11,7 @@ combining three 2D views into one 3D part, mental rotation, and telling a part f
 Errors there mean a wrong part gets made. Third Angle generates these tasks without limit from a seed,
 certifies each one without any model, and measures where models break.
 
-**Demo video:** https://youtu.be/nFy-Lkc4dxw
+**Demo video:** https://youtu.be/0AGB5gMMv7U
 
 **Why trust the numbers below:** every certified item passes every gate byte-identically, on this machine
 and in the Docker image; fault injection catches every corrupted item we throw at it (wrong answer, swapped

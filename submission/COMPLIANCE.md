@@ -16,7 +16,7 @@ no Docker daemon). Track 1 items (Harbor task packages, `task.toml`, starter rep
 | Mutation testing (recommended) | Met | Fault injection: wrong answer, swapped image, tampered certificate; 15/15 caught per gate reports |
 | Technical explanation: design, assumptions, reused components, model choices, variation | Met | `docs/TECHNICAL.md` sections 4, 5, 6, 7, 8 |
 | All tools and models declared | Met: evaluated models (section 7) and Claude Opus / Sonnet coding assistants (section 7, added) |
-| Walkthrough demo video | Met | https://youtu.be/nFy-Lkc4dxw, linked in `submission/PORTAL.md` |
+| Walkthrough demo video | Met | https://youtu.be/0AGB5gMMv7U, linked in `submission/PORTAL.md` |
 | Team of 1 to 4 | Met | 4 members listed in README and `LICENSE` |
 | Security scope: no vulnerabilities, malware, external network or real credentials in tasks | Met | Tasks are image questions with locally proved answers; a pattern scan for API keys found none; `.env` is git-ignored |
 | Finalist presentation, 20 December | Pending | Deck in `submission/` |

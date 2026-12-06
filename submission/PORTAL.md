@@ -47,8 +47,9 @@ Harbor task export.
 
 **GitHub repository:** https://github.com/Sanjay-Sunil/third-angle
 
-**Demo video:** https://youtu.be/nFy-Lkc4dxw (webcam + slide-deck recording, script:
-`submission/VIDEO_SCRIPT_WEBCAM.md`)
+**Demo video:** https://youtu.be/0AGB5gMMv7U (webcam + slide-deck recording, script:
+`submission/VIDEO_SCRIPT_WEBCAM.md`, with a captioned live run of the full pipeline from 1:46: fresh clone,
+`docker build`, `docker run`)
 
 **Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 17 slides; PDF alongside)
 

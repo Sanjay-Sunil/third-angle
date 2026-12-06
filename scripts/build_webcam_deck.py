@@ -397,7 +397,7 @@ def slide_close(slide):
          size=14.5, bold=True, color=GREY)
     text(slide, 0.5, 5.55, 10.3, 0.5, [[("github.com/Sanjay-Sunil/third-angle", {"size": 15, "bold": True,
                                                                                   "color": ACCENT})]])
-    text(slide, 0.5, 5.95, 10.3, 0.5, [[("youtu.be/nFy-Lkc4dxw", {"size": 15, "bold": True, "color": ACCENT})]])
+    text(slide, 0.5, 5.95, 10.3, 0.5, [[("youtu.be/0AGB5gMMv7U", {"size": 15, "bold": True, "color": ACCENT})]])
     add_webcam_zone(slide)
 
 
