@@ -1,21 +1,21 @@
 {
  "gates": {
-  "items": 120,
-  "passed": 120,
-  "byte_identical": 120,
+  "items": 200,
+  "passed": 200,
+  "byte_identical": 200,
   "render_drift_only": 0,
   "max_drift": 0.0,
   "failed": {},
   "dataset_failures": [],
   "diversity": {
-   "items": 120,
+   "items": 200,
    "identical_images": 0,
    "min_ink_difference_by_family": {
     "boltcircle": 0.189,
-    "impossible": 0.487,
-    "routing": 0.679,
-    "scale": 0.808,
-    "spot": 0.249
+    "impossible": 0.482,
+    "routing": 0.673,
+    "scale": 0.747,
+    "spot": 0.241
    },
    "near_duplicate_pairs": 0,
    "examples": []

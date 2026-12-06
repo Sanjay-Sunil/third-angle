@@ -21,27 +21,27 @@ reported call since is tool-use-checked (details below).
 
 ## Results
 
-**v4 (120 certified items, five research-driven families, every call checked for tool use).** Full report:
+**v4 (200 certified items, five research-driven families, every call checked for tool use).** Full report:
 [`docs/results/v4/index.html`](docs/results/v4/index.html).
 
 ![Accuracy by family](docs/results/v4/accuracy_by_family.png)
 
 | Family | Claude Opus 5.5 | Gemini 4 Hydrogen | GPT-6 Luna | Chance |
 | --- | --- | --- | --- | --- |
-| Bolt circle (61-140 holes or teeth) | 9/12 | **1/24** | **2/24** | ~0% |
-| Pipe routing (10-16 pipes) | 7/12 | **5/24** | **3/24** | 6-10% |
-| Spot the error | 9/12 | 22/24 | 12/24 | 33% |
-| Scale reading (options 2-8% apart) | 11/12 | **5/24** | 23/24 | 25% |
-| Impossible figure | 10/16 | 12/24 | 12/24 | 50% |
+| Bolt circle (61-140 holes or teeth) | 30/40 | **1/40** | **3/40** | ~0% |
+| Pipe routing (10-16 pipes) | 27/40 | **8/40** | **3/40** | 6-10% |
+| Spot the error | 29/40 | 36/40 | 20/40 | 33% |
+| Scale reading (options 2-8% apart) | 37/40 | **9/40** | 39/40 | 25% |
+| Impossible figure | 23/40 | 19/40 | 19/40 | 50% |
 
 What the numbers show:
-- **Counting against expectation fails.** On bolt circles, Gemini and GPT-6 Luna are right 1 and 2 times in
-  24, and 95% of Luna's wrong counts are round numbers (truth: 38%): the VLMBias failure, reproduced with
+- **Counting against expectation fails.** On bolt circles, Gemini and GPT-6 Luna are right 1 and 3 times in
+  40, and 95% of Luna's wrong counts are round numbers (truth: 30%): the VLMBias failure, reproduced with
   certified answers.
-- **Overconfidence.** 79 of 161 wrong answers came with 80%+ stated confidence; Gemini was that sure on 23 of
-  its 23 wrong bolt-circle answers.
-- **Vendors fail differently.** Gemini is strong on spot the error (92%) and weak on scale (21%); GPT-6 Luna
-  is the reverse (50%, 96%). Opus 5.5 leads overall (46/64) and is weakest on impossible figures (10/16).
+- **Overconfidence.** 130 of 297 wrong answers came with 80%+ stated confidence; Gemini was that sure on 39 of
+  its 39 wrong bolt-circle answers.
+- **Vendors fail differently.** Gemini is strong on spot the error (90%) and weak on scale (22%); GPT-6 Luna
+  is the reverse (50%, 98%). Opus 5.5 leads overall (146/200) and is weakest on impossible figures (23/40).
 - **Dials work, and expose another vendor difference.** GPT-6 Luna collapses as the medium degrades: 45% clean,
   25% photocopied, 15% as phone photos. Gemini barely moves on the same items: 45%, 45%, 40%
   (`runs/v4m.jsonl`, [`docs/results/v4/index.html`](docs/results/v4/index.html)). Breaking-point search: Luna
@@ -172,7 +172,7 @@ first angle as in the Indian standard SP 46) · medium (clean, photocopy, phone 
 
 ### Validity evidence
 
-- 340/340 frozen items (v2, v3, v4) pass every gate, byte-identically, on this machine and in the Docker
+- 420/420 frozen items (v2, v3, v4) pass every gate, byte-identically, on this machine and in the Docker
   image ([`runs/gates_v4.json`](runs/gates_v4.json)); fault injection (mutation testing) catches 15/15
   corrupted items (wrong answer, swapped image, tampered certificate); G5 found and now prevents duplicates.
 - **Controls, with real numbers, not just a list of what we ran:**
@@ -216,9 +216,8 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 - Parts are unit-cube solids, stepped shafts and orthogonal pipe layouts, not general CAD.
 - The count certificate uses silhouettes only, so it is conservative: undecidable counts are dropped.
 - The mirror visibility check rules out hidden cubes, not hidden interiors (the Shepard-Metzler assumption).
-- v4 cells hold 6 items per level for Gemini and GPT-6 Luna; Opus 5.5 ran 12-16 items per family (quota
-  shared with other work).
-- Model versions are whatever each CLI served on 1-2 Dec 2026.
+- v4 cells hold 10 items per level (40 per family) for every model.
+- Model versions are whatever each CLI served on 1-6 Dec 2026.
 
 ## Repository
 

@@ -118,8 +118,8 @@ def results():
     return rows, prior_pull(recs), recs
 
 
-MODELS = [("claude:opus", "Claude Opus 5.5 (n=12-16)"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (n=24)"),
-          ("codex:gpt-6-luna", "GPT-6 Luna (n=24)")]
+MODELS = [("claude:opus", "Claude Opus 5.5 (n=40)"), ("agy:gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (n=40)"),
+          ("codex:gpt-6-luna", "GPT-6 Luna (n=40)")]
 FAMS = [("boltcircle", "Bolt circle"), ("routing", "Pipe routing"), ("spot", "Spot the error"),
         ("scale", "Scale reading"), ("impossible", "Impossible figure")]
 
@@ -312,7 +312,7 @@ def s6_wireframes(slide, a):
     term = [("$ docker run --rm thirdangle", BLUE), ("== 1. generate: 2 items per level, all 10 families", WHITE),
             ("[generate] impossible L4: 2 items (38.9s)", WHITE), ("== 2. gates + fault injection on the fresh set", WHITE),
             ("passed 80 / 80 | faults caught 5/5 5/5 5/5", ORANGE), ("== 3. unit tests", WHITE), ("62 passed in 10.99s", ORANGE),
-            ("== 4. frozen v4 set: rebuild + re-check", WHITE), ("v4 passed 120 / 120 | byte-identical 120", ORANGE),
+            ("== 4. frozen v4 set: rebuild + re-check", WHITE), ("v4 passed 200 / 200 | byte-identical 200", ORANGE),
             ("== 5. report from recorded model answers", WHITE), ("out/demo/report/index.html", WHITE)]
     text(slide, 0.6, 1.45, 4.0, 3.4, [[(t, {"color": c, "font": "Courier New"})] for t, c in term], size=9.5)
     box(slide, 4.95, 1.3, 4.6, 3.7, fill=WHITE, line=RGBColor(0xD9, 0xDC, 0xE1))
@@ -369,10 +369,10 @@ def s8_tech(slide):
 def s9_cost(slide):
     clear_body(slide)
     heading(slide, "Estimated implementation cost")
-    stats = [("$7.85", "total model spend for every run in the project (1,238 uncached calls)", ORANGE),
+    stats = [("$15.31", "total model spend for every run in the project (1,492 uncached calls)", ORANGE),
              ("0", "API keys: models run through logged-in subscription CLIs", BLUE),
              ("~40 s", "to generate and certify 80 fresh items across all 10 families on a laptop", BLUE),
-             ("340/340", "frozen items rebuild byte-identically inside the Docker image", INK)]
+             ("420/420", "frozen items rebuild byte-identically inside the Docker image", INK)]
     for i, (big, small, c) in enumerate(stats):
         x, y = 0.45 + (i % 2) * 4.6, 1.3 + (i // 2) * 1.85
         box(slide, x, y, 4.45, 1.65, fill=LIGHT)
@@ -384,7 +384,7 @@ def s10_requirements(slide):
     clear_body(slide)
     heading(slide, "Hackathon deliverables: where each one lives")
     rows = [("Runnable source code", "README quick start · Dockerfile · scripts/demo.sh (one command, no model calls)"),
-            ("Sample outputs", "data/v4 (120 items) + data/v2, data/v3 · runs/*.jsonl (every model answer) · "
+            ("Sample outputs", "data/v4 (200 items) + data/v2, data/v3 · runs/*.jsonl (every model answer) · "
                                "docs/results/v4/index.html · live BYOK site + leaderboard + human quiz"),
             ("Validation evidence", "runs/gates_v*.json · fault injection 15/15 (mutation testing) · 62 tests · "
                                     "tool-use exclusions · no-image controls"),
@@ -401,7 +401,7 @@ def s10_requirements(slide):
 
 def s11_results(slide, rows):
     clear_body(slide)
-    heading(slide, "Results: tool-free, on 120 certified v4 items")
+    heading(slide, "Results: tool-free, on 200 certified v4 items")
     cd = CategoryChartData()
     cd.categories = [n for _, n in FAMS]
     for m, name in MODELS:
@@ -429,17 +429,17 @@ def s11_results(slide, rows):
     ch.category_axis.tick_labels.font.size = Pt(9)
     o = {f: rows[("claude:opus", f)] for f, _ in FAMS}
     text(slide, 6.6, 1.3, 2.95, 3.7, [
-        [("Bolt circle: ", {"bold": True, "color": ORANGE}), ("Gemini 1/24, GPT-6 Luna 2/24. The VLMBias failure, "
+        [("Bolt circle: ", {"bold": True, "color": ORANGE}), ("Gemini 1/40, GPT-6 Luna 3/40. The VLMBias failure, "
                                                               "reproduced with certified answers.", {})],
-        [("Routing: ", {"bold": True, "color": ORANGE}), ("weaker models fall apart (12-21%); Opus traces 16 pipes.", {})],
-        [("Vendors fail differently: ", {"bold": True}), ("Gemini wins spot (92%) but not scale (21%); "
-                                                          "Luna the reverse (50%, 96%).", {})],
+        [("Routing: ", {"bold": True, "color": ORANGE}), ("weaker models fall apart (8-20%); Opus traces 16 pipes.", {})],
+        [("Vendors fail differently: ", {"bold": True}), ("Gemini wins spot (90%) but not scale (22%); "
+                                                          "Luna the reverse (50%, 98%).", {})],
         [("Scale is our control: ", {"bold": True, "color": BLUE}), ("solvable on clean drawings, so the tasks are not "
                                                                      "rigged; it collapses on phone photos.", {})],
         [("Opus 5.5 leads ", {"bold": True}), (f"({sum(v['correct'] for v in o.values())}/{sum(v['n'] for v in o.values())}), "
                                                "weakest on impossible figures.", {})],
     ], size=10.5)
-    footer_note(slide, "Opus ran 12-16 items per family (quota), so its bars are indicative. Chance: spot 33%, scale 25%, "
+    footer_note(slide, "40 items per family per model, 600 tool-free answers. Chance: spot 33%, scale 25%, "
                        "impossible 50%. Mirror, match, count, section, assembly: v2-v3 results in docs/results.")
 
 
@@ -450,7 +450,7 @@ def s12_validity(slide):
                                       "min = max. Mirror: two solvers agree. Routing: unlabelled segment walk. "
                                       "Impossible: the cycle, or a full depth order. Scale: re-measured."),
              ("Gates + mutation", BLUE, "G1 hash, G2 byte rebuild, G3 proof, G4 balance, G5 diversity. Fault injection "
-                                        "catches 15/15 broken items. 340/340 rebuild byte-identically in Docker."),
+                                        "catches 15/15 broken items. 420/420 rebuild byte-identically in Docker."),
              ("Controls", INK, "No image (scale: 7/24, chance), wrong image, geometry as text, reworded question, "
                                "circular option order, photocopy and phone-photo twins."),
              ("We caught the evaluator", ORANGE, "Gemini via its agent CLI wrote Python to count gear teeth. Tools "
@@ -510,7 +510,7 @@ def s13_findings(slide, a, pull, recs):
         [("Overconfidence: ", {"bold": True, "color": ORANGE}),
          (f"{cw} of {len(wrong)} wrong answers came with 80%+ confidence.", {})],
         [("Limits: ", {"bold": True, "color": GREY}),
-         ("voxel and shaft parts, not free-form CAD; Opus sampled at 12-16 items per family; no human "
+         ("voxel and shaft parts, not free-form CAD; no human "
           "baseline yet (solvability is proved, not measured on people).", {})],
     ]
     text(slide, 0.45, 1.25, 3.0, 3.8, pts, size=12.5)

@@ -68,7 +68,7 @@ Penrose and Reutersvard figures are exactly such cycles.
 - **Controls.** No image, wrong image, geometry as text, reworded question, circular option order,
   photocopy and phone-photo twins.
 - **Reproducibility.** Every item rebuilds byte-for-byte from its seed; the Docker image reproduces all
-  340 frozen items byte-identically (fonts pinned to Liberation Sans).
+  420 frozen items byte-identically (fonts pinned to Liberation Sans).
 
 ## 5. Assumptions
 
@@ -76,7 +76,7 @@ Penrose and Reutersvard figures are exactly such cycles.
 - Voxel parts have no overhangs where the count and section certificates require it (silhouette proofs).
 - Mirror and spot pictures show every cube (Shepard-Metzler assumption).
 - Impossible figures allow floating cubes; the question says so.
-- Model versions are whatever each CLI served on 1-2 December 2026.
+- Model versions are whatever each CLI served on 1-6 December 2026.
 
 ## 6. Reused components
 
@@ -89,11 +89,11 @@ Harbor task format (`thirdangle harbor`).
 
 | Model | Access | Why |
 | --- | --- | --- |
-| Claude Opus 5.5 | Claude Code CLI, image inline, tools off | Frontier reference; kept to 12-16 items per family (quota shared with other work) |
+| Claude Opus 5.5 | Claude Code CLI, image inline, tools off | Frontier reference; all 200 v4 items |
 | Gemini 4 Hydrogen | Antigravity CLI (`agy`), sandboxed, tool use detected | Second vendor; full v4 set |
 | GPT-6 Luna | Codex CLI, read-only sandbox, `--json` tool check | Third vendor; full v4 set, medium twins, breaking-point search |
 
-Total model spend for every run in the project: $7.85 (1,238 uncached calls, including the bolt-circle
+Total model spend for every run in the project: $15.31 (1,492 uncached calls, including the bolt-circle
 coaching experiment). No API keys -- every reported number came from logged-in CLIs. `thirdangle/eval/backends.py`
 also has `claude-api`/`openai-api`/`gemini-api` twins of each backend for anyone who would rather test with a
 plain API key than set up a CLI; they are not what the numbers above are based on.

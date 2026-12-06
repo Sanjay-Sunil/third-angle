@@ -27,7 +27,7 @@ no Docker daemon). Track 1 items (Harbor task packages, `task.toml`, starter rep
 | --- | --- |
 | `pytest -q` | 62 passed |
 | `scripts/demo.sh`: generate 80 fresh items (all 10 families, seed 99) | 80/80 pass every gate; faults caught 5/5 wrong answer, 5/5 swapped image, 5/5 tampered certificate |
-| Frozen `data/v4` rebuilt from seeds and certificates re-checked | 120/120 pass, 0 failed |
+| Frozen `data/v4` rebuilt from seeds and certificates re-checked | 200/200 pass, 0 failed |
 | Report rebuilt from `runs/v4.jsonl` | Built without error |
 
 ## Corrections made
@@ -39,10 +39,11 @@ no Docker daemon). Track 1 items (Harbor task packages, `task.toml`, starter rep
 
 1. Done: demo video link added.
 2. Done: Claude Opus and Sonnet coding assistants declared in `docs/TECHNICAL.md`.
-3. **Byte-identical claim.** README says all frozen items rebuild byte-identically on the authors' machine and in
-   Docker. In this check (Python 3.13, no Docker, different fonts), 24 of 120 v4 items were byte-identical and the
-   other 96 differed only by renderer drift (maximum 0.0062), still passing every gate. The Docker image
-   (Python 3.11, pinned fonts) was not built here, so the Docker claim is not re-verified by this check. Run
-   `docker build -t thirdangle . && docker run --rm thirdangle` before the judges do.
-4. **Docker run.** Judges execute submissions in a standardized Docker environment. No Docker daemon was available
-   in this check, so the Dockerfile build was not exercised.
+3. Done: **byte-identical claim verified in Docker.** On 6 December 2026, a fresh `git clone` of the public repo,
+   then `docker build --no-cache -t thirdangle .` and `docker run --rm thirdangle`, exited 0: 80/80 fresh items
+   passed every gate, faults caught 5/5 wrong answer, 5/5 swapped image, 5/5 tampered certificate, 62 tests
+   passed, and the frozen v4 set rebuilt 200/200 byte-identical (renderer drift 0). Outside Docker (Python 3.13,
+   other fonts) 96 of the original 120 items differed by renderer drift only, so Docker is the reference environment.
+4. Done: **Docker run** exercised as above. The run was recorded and added to the demo video as a captioned
+   live segment (`submission/Video/ThirdAngle_final_v2.mp4`, from 1:46; standalone `ThirdAngle_pipeline_run.mp4`),
+   so the video shows the pipeline operating end to end.
