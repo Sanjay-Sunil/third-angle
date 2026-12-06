@@ -131,8 +131,8 @@ Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.
 | Count (4 levels) | How many cubes make the part? | Combining views | CP-SAT proves min = max cubes over every part that fits the silhouettes |
 | Section (4 levels) | Which hatched shape is cross-section A-A? | Reading a cutting plane | CP-SAT proves every part that fits the drawing has the same section |
 | Assembly (4 levels) | Which piece completes the block? | Mating parts | Exhaustive search over 24 rotations and all offsets |
-| Bolt circle (4 levels) | How many holes / teeth? (23-79, odd counts, holes left out) | Counting against expectation | Generator count = independent pixel recount along the pitch circle |
-| Pipe routing (4 levels) | Inlet k reaches which outlet? (6-12 pipes, 8-14 bends) | Path tracing | Geometry check (no shared tracks, crossings only at right angles) + walk over unlabelled segments |
+| Bolt circle (4 levels) | How many holes / teeth? (61-140, three close rings, gears, holes left out) | Counting against expectation | Generator count = independent pixel recount along the pitch circle |
+| Pipe routing (4 levels) | Inlet k reaches which outlet? (10-16 pipes, 12-20 bends per pipe) | Path tracing | Geometry check (no shared tracks, crossings only at right angles) + walk over unlabelled segments |
 | Spot the error (4 levels) | Which view is drawn wrongly? | Checking views against a part | Exact line-set diff: only the answer view differs; every cube visible in the picture |
 | Scale (4 levels) | Drawn to scale, one dimension given: how long is "?" | Metric reading | Generator length = re-measured from the drawn extension lines |
 | Impossible (4 levels) | Could these cubes exist in 3D? | Global consistency (Penrose-style) | Possible iff the "drawn in front of" relation has no cycle: the cycle, or a full depth order |

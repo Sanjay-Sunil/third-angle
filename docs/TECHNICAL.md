@@ -98,6 +98,13 @@ coaching experiment). No API keys -- every reported number came from logged-in C
 also has `claude-api`/`openai-api`/`gemini-api` twins of each backend for anyone who would rather test with a
 plain API key than set up a CLI; they are not what the numbers above are based on.
 
+### Coding assistants used to build the project
+
+The project itself (generator, renderer, certificates, gates, evaluation harness, report and documentation) was
+built with the help of Anthropic's Claude Opus and Claude Sonnet models through Claude Code. They are declared here
+in line with the hackathon's rule that all tools and models are declared. They were not used to answer or
+label any task: every answer is proved by the certificates in section 3.
+
 ## 8. Variation strategy
 
 Variation is structural, not cosmetic: 10 families test different skills; each has 4-6 levels on its own
