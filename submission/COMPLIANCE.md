@@ -42,7 +42,9 @@ no Docker daemon). Track 1 items (Harbor task packages, `task.toml`, starter rep
 3. Done: **byte-identical claim verified in Docker.** On 6 December 2026, a fresh `git clone` of the public repo,
    then `docker build --no-cache -t thirdangle .` and `docker run --rm thirdangle`, exited 0: 80/80 fresh items
    passed every gate, faults caught 5/5 wrong answer, 5/5 swapped image, 5/5 tampered certificate, 62 tests
-   passed, and the frozen v4 set rebuilt 200/200 byte-identical (renderer drift 0). Outside Docker (Python 3.13,
+   passed, and the frozen v4 set (then 120 items) rebuilt 120/120 byte-identical (renderer drift 0). Re-run in Docker later
+   that day after v4 grew to 200 items: 200/200 byte-identical, 62 tests passed, and v2 (172/172) and v3 (48/48)
+   also rebuilt byte-identical, so 420/420 frozen items. Outside Docker (Python 3.13,
    other fonts) 96 of the original 120 items differed by renderer drift only, so Docker is the reference environment.
 4. Done: **Docker run** exercised as above. The run was recorded and added to the demo video as a captioned
    live segment (`submission/Video/ThirdAngle_final_v2.mp4`, from 1:46; standalone `ThirdAngle_pipeline_run.mp4`),

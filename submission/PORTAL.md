@@ -6,7 +6,7 @@
 
 **Prototype name:** Third Angle
 
-**Prototype brief (paste, max 1024 characters -- this version is 1023):**
+**Prototype brief (paste, max 1024 characters -- this version is 1021):**
 Third Angle is a visual task factory for engineering drawings, the documents that run manufacturing. From a
 seed it builds a part, draws it like a drafting textbook, and asks the questions a machinist must get right --
 ten families, five built from 2026 published failure modes (counting against expectation, path tracing, fine

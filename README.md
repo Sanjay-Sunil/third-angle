@@ -65,6 +65,8 @@ What the numbers show:
 Earlier sets (v2: mirror, match, count; v3: section, assembly) are in [`docs/results/index.html`](docs/results/index.html).
 On v2, Gemini 4 Hydrogen scored 22/22 mirror L1-4 and 81% match L3-4 while GPT-6 Luna was at or below chance;
 those Gemini runs predate the tool-use check.
+Claude Opus 5.5 (tools off): v2 mirror 22/24 and match 70/97 (its count calls all errored and are not
+scored); v3 section 24/24 and assembly 9/24 (`runs/v2.jsonl`, `runs/v3.jsonl`).
 
 **Try a model yourself:** [thirdangle-study.vercel.app](https://thirdangle-study.vercel.app) runs a model of
 your choice (paste a Claude, GPT or Gemini API key) against a sample of the certified v4 items, live in the

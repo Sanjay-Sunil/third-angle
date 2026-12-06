@@ -1,6 +1,8 @@
 # YouTube upload — copy-paste fields
 
-Video file: `submission/Video/ThirdAngle_final.mp4` (7:51)
+Video file: `submission/Video/ThirdAngle_final_v2.mp4` (9:31). It is the original 7:51 cut
+(`ThirdAngle_final.mp4`) with a captioned 1:40 live run of the whole pipeline inserted at 1:46.
+That run is also available alone as `ThirdAngle_pipeline_run.mp4`.
 
 ## Title (under 100 chars)
 
@@ -24,7 +26,9 @@ tasks — bolt circles, pipe routing, mirror parts, section views, impossible fi
 Claude Opus 5.5, Gemini 4 Hydrogen and GPT-6 Luna against them without ever using a model to check
 the answer. Every certificate is a CP-SAT solve, a pixel recount, or a segment walk.
 
-In this video: the problem, how the factory works, why five of the ten task families come straight
+In this video: the problem, how the factory works, a live end-to-end run (fresh clone, docker build,
+docker run: 80 new items certified, 15/15 planted faults caught, 62 tests, 120 frozen items rebuilt
+byte-identically), why five of the ten task families come straight
 out of 2026 failure-mode research, how we caught an evaluator secretly running code instead of
 looking at the image, the headline results (and how overconfident these models are when they're
 wrong), the difficulty dials that break models on demand, and an honest attempt at teaching a model
@@ -33,16 +37,17 @@ past its own gap.
 00:00 Intro
 00:14 The problem
 01:18 Team & what we built
-01:47 Ten task families
-02:08 Research-driven design
-03:10 Evaluation landscape
-03:48 We caught the evaluator cheating
-04:35 Headline results
-04:50 Overconfidence
-05:04 Breaking point
-05:18 Teaching the gap
-06:57 Cost & reuse
-07:13 Close & repo
+01:46 Live run: the whole pipeline, end to end
+03:26 Ten task families
+03:47 Research-driven design
+04:49 Evaluation landscape
+05:27 We caught the evaluator cheating
+06:14 Headline results
+06:29 Overconfidence
+06:43 Breaking point
+06:57 Teaching the gap
+08:36 Cost & reuse
+08:52 Close & repo
 
 Code, data, every model answer, and the technical write-up:
 https://github.com/Sanjay-Sunil/third-angle
@@ -81,5 +86,5 @@ single most surprising number in the video.
 
 ## Published
 
-Video is live: https://youtu.be/nFy-Lkc4dxw — already wired into `submission/PORTAL.md`,
+First cut (7:51, no live run) is live: https://youtu.be/nFy-Lkc4dxw — wired into `submission/PORTAL.md`,
 `README.md`, and the deck's close slide.

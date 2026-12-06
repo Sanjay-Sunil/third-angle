@@ -93,7 +93,7 @@ Harbor task format (`thirdangle harbor`).
 | Gemini 4 Hydrogen | Antigravity CLI (`agy`), sandboxed, tool use detected | Second vendor; full v4 set |
 | GPT-6 Luna | Codex CLI, read-only sandbox, `--json` tool check | Third vendor; full v4 set, medium twins, breaking-point search |
 
-Total model spend for every run in the project: $15.31 (1,492 uncached calls, including the bolt-circle
+Total model spend for every run in the project: $25.41 (1,746 uncached calls, including the bolt-circle
 coaching experiment). No API keys -- every reported number came from logged-in CLIs. `thirdangle/eval/backends.py`
 also has `claude-api`/`openai-api`/`gemini-api` twins of each backend for anyone who would rather test with a
 plain API key than set up a CLI; they are not what the numbers above are based on.
