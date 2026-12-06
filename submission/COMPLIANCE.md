@@ -15,8 +15,8 @@ no Docker daemon). Track 1 items (Harbor task packages, `task.toml`, starter rep
 | Validation evidence: logs, metrics, failure cases, manual fixes | Met | `runs/gates_v*.json`, `docs/TECHNICAL.md` sections 9 and 10, `runs/trial2_tooluse.jsonl` |
 | Mutation testing (recommended) | Met | Fault injection: wrong answer, swapped image, tampered certificate; 15/15 caught per gate reports |
 | Technical explanation: design, assumptions, reused components, model choices, variation | Met | `docs/TECHNICAL.md` sections 4, 5, 6, 7, 8 |
-| All tools and models declared | Met for evaluated models and CLIs (section 7); see open item 2 |
-| Walkthrough demo video | **Open** | `submission/VIDEO_SCRIPT.md` exists; `submission/PORTAL.md` still has the `<video URL>` placeholder |
+| All tools and models declared | Met: evaluated models (section 7) and Claude Opus / Sonnet coding assistants (section 7, added) |
+| Walkthrough demo video | Met | https://youtu.be/nFy-Lkc4dxw, linked in `submission/PORTAL.md` |
 | Team of 1 to 4 | Met | 4 members listed in README and `LICENSE` |
 | Security scope: no vulnerabilities, malware, external network or real credentials in tasks | Met | Tasks are image questions with locally proved answers; a pattern scan for API keys found none; `.env` is git-ignored |
 | Finalist presentation, 20 December | Pending | Deck in `submission/` |
@@ -37,10 +37,8 @@ no Docker daemon). Track 1 items (Harbor task packages, `task.toml`, starter rep
 
 ## Open items (not fixable from the repository)
 
-1. **Demo video URL.** Record the walkthrough and replace `<video URL>` in `submission/PORTAL.md`.
-2. **Coding agents used to build the project.** The guide asks that all tools and models be declared. Section 7 of
-   `docs/TECHNICAL.md` covers the models that were evaluated. If coding agents or assistants were used to write the
-   pipeline, add them there (the guide states this explicitly for Track 1; declaring them is the safe reading).
+1. Done: demo video link added.
+2. Done: Claude Opus and Sonnet coding assistants declared in `docs/TECHNICAL.md`.
 3. **Byte-identical claim.** README says all frozen items rebuild byte-identically on the authors' machine and in
    Docker. In this check (Python 3.13, no Docker, different fonts), 24 of 120 v4 items were byte-identical and the
    other 96 differed only by renderer drift (maximum 0.0062), still passing every gate. The Docker image
