@@ -79,8 +79,7 @@ Suggested: a crop of `docs/results/v4/accuracy_by_family.png` (the headline bar 
 with the bolt-circle drawing (`data/v4/images/boltcircle-L1-0000.png`) and bold text "1/24" — the
 single most surprising number in the video.
 
-## After upload
+## Published
 
-1. Copy the video URL.
-2. Paste it into the Hack2Skill portal's "Demo video" field (see `submission/PORTAL.md`).
-3. Add it as an unlisted/public link in the repo README if you want it visible there too.
+Video is live: https://youtu.be/nFy-Lkc4dxw — already wired into `submission/PORTAL.md`,
+`README.md`, and the deck's close slide.

@@ -395,8 +395,9 @@ def slide_close(slide):
     rule(slide, 0.5, 4.95, 10.0, color=LINE, weight=1.0)
     text(slide, 0.5, 5.1, 10.3, 0.6, "Code, data, every model answer, and the technical write-up are in the repo.",
          size=14.5, bold=True, color=GREY)
-    text(slide, 0.5, 5.55, 10.3, 0.5, [[("github.com/Sanjay-Sunil/third-angle",
-                                          {"size": 15, "bold": True, "color": ACCENT})]])
+    text(slide, 0.5, 5.55, 10.3, 0.5, [[("github.com/Sanjay-Sunil/third-angle", {"size": 15, "bold": True,
+                                                                                  "color": ACCENT})]])
+    text(slide, 0.5, 5.95, 10.3, 0.5, [[("youtu.be/nFy-Lkc4dxw", {"size": 15, "bold": True, "color": ACCENT})]])
     add_webcam_zone(slide)
 
 
