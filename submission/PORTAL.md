@@ -32,7 +32,8 @@ Harbor task export.
 
 **GitHub repository:** https://github.com/Sanjay-Sunil/third-angle
 
-**Demo video:** https://youtu.be/nFy-Lkc4dxw (script: `submission/VIDEO_SCRIPT.md`)
+**Demo video:** https://youtu.be/nFy-Lkc4dxw (webcam + slide-deck recording, script:
+`submission/VIDEO_SCRIPT_WEBCAM.md`)
 
 **Deck:** `submission/ThirdAngle_deck.pptx` (mandatory template, 17 slides; PDF alongside)
 
