@@ -86,7 +86,7 @@ function classifyError(provider, status, bodyText) {
 // Each caller takes `parts`: [{text, imgB64}, ...] in the order they should appear, built by
 // buildParts() above (worked examples first when coached, the real question last).
 
-const MAX_OUT = 2000;          // room to "think it through" and still reach the ANSWER line
+const MAX_OUT = 3500;          // room to "think it through" and still reach the ANSWER line
 const PROVIDER_TIMEOUT = 50000; // stay under Vercel's 60 s limit so we can still answer with JSON
 
 function timed(url, opts) {
