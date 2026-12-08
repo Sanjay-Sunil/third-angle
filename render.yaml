@@ -1,0 +1,10 @@
+# Render blueprint for the live factory API behind https://thirdangle-study.vercel.app (Factory tab).
+services:
+  - type: web
+    name: third-angle-factory
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true

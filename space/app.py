@@ -1,4 +1,4 @@
-"""Third Angle live factory API (Hugging Face Space).
+"""Third Angle live factory API (Render web service, Dockerfile.api).
 
 Wraps the real pipeline in thirdangle/ -- nothing here re-implements generation or checking:
   /api/generate  build one item from (family, level, seed, medium), run gates G1-G3 on it, return it
@@ -32,7 +32,7 @@ from thirdangle.items import Item
 
 app = FastAPI(title="Third Angle factory", docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
-BUSY = Semaphore(4)  # a free CPU Space has 2 vCPU; queue the rest instead of thrashing
+BUSY = Semaphore(2)  # a free instance has a fraction of a CPU; queue the rest instead of thrashing
 
 GATES = {
     "G1": "Image file matches its recorded SHA-256",
@@ -147,10 +147,20 @@ def _batch(seed: int, per_level: int, levels: tuple, families: tuple, out: Path)
         for it in items:
             per_item[it.id] = check_item(it, out, Path(t))
     gate_s = time.perf_counter() - t1
-    ds = balance(items) if per_level >= 2 else []
+    ds = balance(items) if per_level >= 2 and len(levels) == 4 else []
     div = diversity(items, out)
     return {"items": items, "per_item": per_item, "dataset_failures": ds, "diversity": div,
             "gen_s": gen_s, "gate_s": gate_s}
+
+
+def _levels(levels: str) -> tuple:
+    try:
+        lv = tuple(sorted({int(x) for x in levels.split(",") if x}))
+    except ValueError:
+        raise HTTPException(400, "levels must be a comma list of 1-4")
+    if not lv or any(l not in (1, 2, 3, 4) for l in lv):
+        raise HTTPException(400, "levels must be a comma list of 1-4")
+    return lv
 
 
 def _batch_args(seed, per_level, families):
@@ -164,17 +174,18 @@ def _batch_args(seed, per_level, families):
 
 
 @app.get("/api/batch")
-def batch(seed: int | None = None, per_level: int = 1, families: str = ""):
+def batch(seed: int | None = None, per_level: int = 1, families: str = "", levels: str = "1,2,3,4"):
     seed, fams = _batch_args(seed, per_level, families)
+    lv = _levels(levels)
     with BUSY, tempfile.TemporaryDirectory() as d:
         out = Path(d) / "set"
-        r = _batch(seed, per_level, (1, 2, 3, 4), fams, out)
+        r = _batch(seed, per_level, lv, fams, out)
         items = r["items"]
         thumbs = [{"id": it.id, "family": it.family, "level": it.level, "answer": it.answer, "seed": it.seed,
                    "passed": not r["per_item"][it.id], "fails": r["per_item"][it.id],
                    "image_png_b64": base64.b64encode((out / it.image).read_bytes()).decode()} for it in items]
         n, total_s = len(items), r["gen_s"] + r["gate_s"]
-        return {"seed": seed, "per_level": per_level, "families": fams, "n": n,
+        return {"seed": seed, "per_level": per_level, "levels": lv, "families": fams, "n": n,
                 "passed": sum(1 for f in r["per_item"].values() if not f),
                 "dataset_failures": r["dataset_failures"],
                 "identical_images": r["diversity"]["identical_images"],
@@ -184,11 +195,13 @@ def batch(seed: int | None = None, per_level: int = 1, families: str = ""):
 
 
 @app.get("/api/download")
-def download(seed: int = Query(...), per_level: int = 1, families: str = ""):
+def download(seed: int = Query(...), per_level: int = 1, families: str = "", levels: str = "1,2,3,4"):
     seed, fams = _batch_args(seed, per_level, families)
+    lv = _levels(levels)
     with BUSY, tempfile.TemporaryDirectory() as d:
         out = Path(d) / "set"
-        build(out, master_seed=seed, per_level={f: per_level for f in fams}, families=fams, log=lambda *_: None)
+        build(out, master_seed=seed, per_level={f: per_level for f in fams}, levels=lv, families=fams,
+              log=lambda *_: None)
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
             for p in sorted(out.rglob("*")):

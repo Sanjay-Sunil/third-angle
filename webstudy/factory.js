@@ -1,6 +1,6 @@
-/* Factory + Failure-gallery tabs. The factory calls the live Third Angle API (a Hugging Face Space running
+/* Factory + Failure-gallery tabs. The factory calls the live Third Angle API (a Render web service running
    the repo's own Python pipeline); ?api=http://localhost:7860 points it at a local copy instead. */
-const API = (new URLSearchParams(location.search).get("api") || "https://zxnjxd-third-angle-factory.hf.space").replace(/\/$/, "");
+const API = (new URLSearchParams(location.search).get("api") || "https://third-angle-factory.onrender.com").replace(/\/$/, "");
 document.getElementById("apidocs").href = API + "/api/docs";
 
 const FAMILIES = {
@@ -72,11 +72,11 @@ const famSel = $("f-family");
 famSel.innerHTML = Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("");
 const setDesc = () => { $("f-desc").textContent = FAMILIES[famSel.value][1]; };
 famSel.onchange = setDesc;
-let level = 2, perLevel = 1;
+let level = 2, batchLevels = "2";
 document.querySelectorAll("#f-level button").forEach(b => b.onclick = () => {
   level = +b.dataset.l; document.querySelectorAll("#f-level button").forEach(x => x.classList.toggle("sel", x === b)); });
 document.querySelectorAll("#b-per button").forEach(b => b.onclick = () => {
-  perLevel = +b.dataset.p; document.querySelectorAll("#b-per button").forEach(x => x.classList.toggle("sel", x === b)); });
+  batchLevels = b.dataset.lv; document.querySelectorAll("#b-per button").forEach(x => x.classList.toggle("sel", x === b)); });
 $("f-dice").onclick = () => { $("f-seed").value = rnd(); };
 $("b-dice").onclick = () => { $("b-seed").value = rnd(); };
 
@@ -195,22 +195,22 @@ $("f-fault").onclick = async () => {
 $("b-run").onclick = async () => {
   const btn = $("b-run"), st = $("b-status");
   if (!/^\d+$/.test($("b-seed").value)) $("b-seed").value = rnd();
-  const seed = $("b-seed").value, n = 40 * perLevel;
+  const seed = $("b-seed").value, nlev = batchLevels.split(",").length, n = 10 * nlev;
   btn.disabled = true; $("b-out").style.display = "none";
   const t0 = Date.now();
-  const tick = setInterval(() => { st.innerHTML = `<span class="spin"></span>Building ${n} items across 10 families × 4 levels, then gating every one… ${Math.round((Date.now()-t0)/1000)}s`; }, 500);
+  const tick = setInterval(() => { st.innerHTML = `<span class="spin"></span>Building ${n} items across 10 families × ${nlev} level${nlev > 1 ? "s" : ""}, then gating every one… ${Math.round((Date.now()-t0)/1000)}s`; }, 500);
   try {
     if (!apiUp && !(await wake())) throw new Error("factory server unreachable");
-    const d = await api("/api/batch", { seed, per_level: perLevel }, 240000);
+    const d = await api("/api/batch", { seed, per_level: 1, levels: batchLevels }, 300000);
     clearInterval(tick); st.textContent = "";
     $("b-stats").innerHTML = [
       [`${d.passed}/${d.n}`, "Items passed G1–G3"], [d.identical_images, "Duplicate images"],
-      [d.timing.items_per_min, "Items / minute (2 vCPU)"], ["0 · $0", "Model calls · cost"],
+      [d.timing.items_per_min, "Items / minute (free tier)"], ["0 · $0", "Model calls · cost"],
     ].map(([b, l]) => `<div class="stattile"><div class="big">${b}</div><div class="lbl">${l}</div></div>`).join("");
     $("b-dsfail").innerHTML = d.dataset_failures.length
       ? `<div class="banner bad">Dataset gates: ${d.dataset_failures.map(esc).join("; ")}</div>`
-      : `<div class="banner good">Dataset gates passed: answer balance${perLevel < 2 ? " (checked at ≥2 per level)" : ""} and no duplicate images. Master seed ${d.seed} rebuilds this exact set.</div>`;
-    $("b-zip").href = `${API}/api/download?${new URLSearchParams({ seed: d.seed, per_level: perLevel })}`;
+      : `<div class="banner good">Dataset gates passed: no duplicate images (answer balance is checked on full-size sets, e.g. the frozen v4). Master seed ${d.seed} rebuilds this exact set.</div>`;
+    $("b-zip").href = `${API}/api/download?${new URLSearchParams({ seed: d.seed, per_level: 1, levels: batchLevels })}`;
     $("b-thumbs").innerHTML = d.items.map(t => `<div class="thumb" title="${esc(t.id)} — answer ${esc(t.answer)}">
       <img class="zoomable" src="data:image/png;base64,${t.image_png_b64}" alt="${esc(t.id)}"><span class="${t.passed ? "ok" : "no"}">${t.passed ? "✓" : "✗"}</span>
       <div class="cap">${esc(t.family)} L${t.level} · ${esc(t.answer)}</div></div>`).join("");

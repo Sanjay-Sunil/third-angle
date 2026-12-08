@@ -303,13 +303,13 @@ td.conf-hi{color:var(--bad);font-weight:600}
 
 <div class="card">
   <h2>03 — Run the factory at scale</h2>
-  <p class="muted">Build a brand-new dataset across all ten families and four levels from one master seed, run
+  <p class="muted">Build a brand-new dataset across all ten families from one master seed, run
     every item gate plus the dataset gates (answer balance, no duplicate images), and download it as
     <code>items.jsonl</code> + images, ready for any eval harness.</p>
   <div class="row">
     <div>
-      <label>Items per family per level</label>
-      <div class="seg" id="b-per"><button data-p="1" class="sel">1 → 40 items</button><button data-p="2">2 → 80 items</button></div>
+      <label>Set size</label>
+      <div class="seg" id="b-per"><button data-lv="2" class="sel">10 items · 1 per family</button><button data-lv="1,2,3,4">40 items · all levels</button></div>
     </div>
     <div>
       <label for="b-seed">Master seed</label>
