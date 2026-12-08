@@ -195,11 +195,37 @@ async function api(path, params, timeoutMs = 120000){
   } finally { clearTimeout(t); }
 }
 const WAKE_EST = 60;
+/* site-wide server status: a pill in the top bar + a banner on every tab while the server wakes */
+function setSvc(state, secs){
+  const bar = $("svcbar"), pill = $("svcpill"), txt = $("svctext");
+  pill.className = "svcpill " + state;
+  pill.querySelector("b").textContent = { checking: "Checking…", waking: "Server waking", online: "Server live", down: "Server offline" }[state];
+  if (state === "checking") return;
+  bar.className = "svcbar " + state;
+  if (state === "waking"){
+    bar.hidden = false;
+    txt.innerHTML = `<b>The live factory server is waking up — please wait (${secs}s).</b> Nothing is broken: our free hosting
+      sleeps when nobody has used it for 15 minutes, and starting it again takes about a minute. The gallery, leaderboard and
+      run-a-model tabs already work; the Factory starts by itself when the server is ready.`;
+    $("svcprog").style.width = Math.min(95, 100 * secs / WAKE_EST) + "%";
+  } else if (state === "online"){
+    if (bar.hidden) return;              // was already awake: no need to announce it
+    txt.innerHTML = "<b>The factory server is live.</b> Everything on this page works now.";
+    setTimeout(() => { bar.hidden = true; }, 4000);
+  } else {
+    bar.hidden = false;
+    txt.innerHTML = `<b>The live factory server isn't answering.</b> The gallery, leaderboard and run-a-model tabs still work.
+      <button id="svcretry">Try again</button>`;
+    $("svcretry").onclick = () => wake();
+  }
+}
 let waking = null;
 function wake(){ return waking || (waking = doWake().finally(() => { waking = null; })); }
 async function doWake(){
   const st = $("apistatus"); const t0 = Date.now();
+  setSvc("checking");
   try { await api("/api/health", {}, 4000); return online(); } catch(e){}
+  setSvc("waking", Math.round((Date.now() - t0) / 1000));
   $("wake").style.display = "block";
   let tip = 0;
   const showTip = () => { $("tipcard").innerHTML = TIPS[tip++ % TIPS.length]; };
@@ -212,9 +238,11 @@ async function doWake(){
       $("wakebar").style.width = Math.min(95, 100 * s / WAKE_EST) + "%";
       $("wakemsg").textContent = `Waking the free server — usually under a minute (${s}s). Meanwhile, try the ready-made certified task below.`;
       st.innerHTML = `<span class="spin"></span>Server waking… ${s}s`;
+      setSvc("waking", s);
       try { await api("/api/health", {}, 8000); return online(); } catch(e){ await sleep(2500); }
     }
     st.innerHTML = `<span class="err">Factory server unreachable.</span>`;
+    setSvc("down");
     $("wakemsg").innerHTML = `The live server isn't answering right now. Everything else on this site works; the same pipeline runs offline with <code>docker run --rm thirdangle</code>. <button class="retry" id="wakeretry">Retry</button>`;
     $("wakeretry").onclick = () => wake();
     return false;
@@ -222,6 +250,7 @@ async function doWake(){
 }
 function online(){
   apiUp = true;
+  setSvc("online");
   $("wakebar").style.width = "100%";
   setTimeout(() => { $("wake").style.display = "none"; }, 600);
   $("apistatus").innerHTML = `<span style="color:var(--good)">●</span> Factory online`;
@@ -493,14 +522,23 @@ async function loadGallery(){
 }
 
 /* ---------- top navigation (keeps the tab state in sync) ---------- */
+// the sliding highlight behind the selected tab
+const tabInd = document.querySelector(".tabind");
+function moveInd(){
+  const t = document.querySelector(".tabbar .tab.sel");
+  if (!t || !tabInd) return;
+  tabInd.style.width = t.offsetWidth + "px";
+  tabInd.style.transform = `translateX(${t.offsetLeft}px)`;
+}
 function goView(v){
-  showView(v); history.replaceState(null, "", "#" + v);
-  document.querySelectorAll(".navpill a[data-go2]").forEach(a => a.classList.toggle("on", a.dataset.go2 === v));
-  document.querySelector(".tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  showView(v); history.replaceState(null, "", "#" + v); moveInd();
+  const bar = document.querySelector(".tabbar");
+  window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 57, behavior: "smooth" });
 }
 document.querySelectorAll("[data-go2]").forEach(a => a.onclick = e => { e.preventDefault(); goView(a.dataset.go2); });
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
-  document.querySelectorAll(".navpill a[data-go2]").forEach(a => a.classList.toggle("on", a.dataset.go2 === t.dataset.view))));
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => requestAnimationFrame(moveInd)));
+window.addEventListener("resize", moveInd);
+document.fonts && document.fonts.ready.then(moveInd);
 
 /* ---------- headline charts: vertical bars, value inside the bar ---------- */
 const MODEL_LABEL = { "claude:opus": "Claude Opus 5.5", "agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen", "codex:gpt-6-luna": "GPT-6 Luna" };
@@ -543,5 +581,5 @@ function vBars(svg, rows, fmt, max){
 /* ---------- boot ---------- */
 const startView = location.hash.slice(1).split("?")[0];
 showView(startView || "factory");
-document.querySelectorAll(".navpill a[data-go2]").forEach(a => a.classList.toggle("on", a.dataset.go2 === (startView || "factory")));
+requestAnimationFrame(moveInd);
 wake().then(ok => { if (ok && (startView === "factory" || !startView) && !premadeShown) generate(); });

@@ -70,6 +70,8 @@ function classifyError(provider, status, bodyText) {
     return "invalid_api_key";
   }
   if (status === 401 || status === 403) return "invalid_api_key";
+  if (status === 429) return "rate_limited";
+  if (status === 529 || status === 503 || low.includes("overloaded")) return "provider_overloaded";
   if (low.includes("does not support image") || low.includes("does not support imagery") ||
       low.includes("image input") || low.includes("image_url") || low.includes("modality") ||
       low.includes("multimodal") || low.includes("vision") || low.includes("only supports text")) {
@@ -84,22 +86,31 @@ function classifyError(provider, status, bodyText) {
 // Each caller takes `parts`: [{text, imgB64}, ...] in the order they should appear, built by
 // buildParts() above (worked examples first when coached, the real question last).
 
+const MAX_OUT = 2000;          // room to "think it through" and still reach the ANSWER line
+const PROVIDER_TIMEOUT = 50000; // stay under Vercel's 60 s limit so we can still answer with JSON
+
+function timed(url, opts) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), PROVIDER_TIMEOUT);
+  return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
+}
+
 async function callAnthropic(apiKey, model, parts) {
   const content = [];
   for (const p of parts) {
     content.push({ type: "image", source: { type: "base64", media_type: "image/png", data: p.imgB64 } });
     content.push({ type: "text", text: p.text });
   }
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const r = await timed("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model, max_tokens: 700, messages: [{ role: "user", content }] }),
+    body: JSON.stringify({ model, max_tokens: MAX_OUT, messages: [{ role: "user", content }] }),
   });
   const bodyText = await r.text();
   if (!r.ok) return { ok: false, status: r.status, bodyText };
   const d = JSON.parse(bodyText);
   const text = (d.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
-  return { ok: true, text };
+  return { ok: true, text, truncated: d.stop_reason === "max_tokens" };
 }
 
 async function callOpenAI(apiKey, model, parts) {
@@ -108,16 +119,17 @@ async function callOpenAI(apiKey, model, parts) {
     content.push({ type: "text", text: p.text });
     content.push({ type: "image_url", image_url: { url: `data:image/png;base64,${p.imgB64}` } });
   }
-  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+  // max_completion_tokens: current OpenAI models reject the older max_tokens parameter
+  const r = await timed("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({ model, max_tokens: 700, messages: [{ role: "user", content }] }),
+    body: JSON.stringify({ model, max_completion_tokens: MAX_OUT, messages: [{ role: "user", content }] }),
   });
   const bodyText = await r.text();
   if (!r.ok) return { ok: false, status: r.status, bodyText };
   const d = JSON.parse(bodyText);
   const text = d.choices?.[0]?.message?.content || "";
-  return { ok: true, text };
+  return { ok: true, text, truncated: d.choices?.[0]?.finish_reason === "length" };
 }
 
 async function callGemini(apiKey, model, parts) {
@@ -127,7 +139,7 @@ async function callGemini(apiKey, model, parts) {
     geminiParts.push({ inline_data: { mime_type: "image/png", data: p.imgB64 } });
   }
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const r = await fetch(url, {
+  const r = await timed(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ contents: [{ parts: geminiParts }] }),
@@ -136,7 +148,7 @@ async function callGemini(apiKey, model, parts) {
   if (!r.ok) return { ok: false, status: r.status, bodyText };
   const d = JSON.parse(bodyText);
   const text = d.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "";
-  return { ok: true, text };
+  return { ok: true, text, truncated: d.candidates?.[0]?.finishReason === "MAX_TOKENS" };
 }
 
 const CALLERS = { anthropic: callAnthropic, openai: callOpenAI, gemini: callGemini };
@@ -182,8 +194,19 @@ module.exports = async (req, res) => {
   let result;
   try {
     result = await CALLERS[provider](apiKey, model, parts);
+    // one automatic retry when the provider says it's overloaded (Gemini 503 "high demand", Anthropic 529),
+    // only if there's still time left inside Vercel's 60 s limit
+    if (!result.ok && [503, 529].includes(result.status) && Date.now() - t0 < 15000) {
+      await new Promise(r => setTimeout(r, 2500));
+      result = await CALLERS[provider](apiKey, model, parts);
+    }
   } catch (e) {
-    res.status(502).json({ error: "provider_unreachable", message: String(e && e.message || e) });
+    const timedOut = e && e.name === "AbortError";
+    res.status(200).json({
+      itemId: item.id, family: item.family, level: item.level,
+      error: timedOut ? "timeout" : "provider_unreachable",
+      message: timedOut ? `The model took longer than ${PROVIDER_TIMEOUT / 1000} s on this item.` : `Couldn't reach ${provider}: ${String(e && e.message || e)}`,
+    });
     return;
   }
   const seconds = (Date.now() - t0) / 1000;
@@ -194,6 +217,8 @@ module.exports = async (req, res) => {
       invalid_api_key: "That API key was rejected by the provider. Check it's correct and active, then try again.",
       unsupported_model: `"${model}" does not accept image input. Pick a vision-capable model (e.g. a current Claude, GPT or Gemini model) and try again.`,
       model_not_found: `"${model}" was not recognised by ${provider}. Check the model name.`,
+      rate_limited: "The provider is rate-limiting this key (too many requests). Wait a moment and retry.",
+      provider_overloaded: "The provider is overloaded right now. Retry in a moment.",
       provider_error: "The provider rejected the request.",
     };
     res.status(200).json({
@@ -209,7 +234,7 @@ module.exports = async (req, res) => {
   res.status(200).json({
     itemId: item.id, family: item.family, level: item.level, question: item.question,
     gold: item.answer, certificate: item.certificate, coached: !!coach && item.family === "boltcircle",
-    pred, confidence, correct, seconds: Math.round(seconds * 10) / 10,
+    pred, confidence, correct, seconds: Math.round(seconds * 10) / 10, truncated: !!result.truncated,
     raw: (result.text || "").slice(0, 4000),
   });
 };

@@ -333,6 +333,40 @@ td.bad{color:var(--bad)}
 .tile[aria-checked="true"]::after{content:"✓";position:absolute;top:4px;right:4px;width:17px;height:17px;border-radius:50%;
   background:var(--ink);color:#fff;font:600 .72rem var(--sans);display:flex;align-items:center;justify-content:center}
 .tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.svcbar{position:sticky;top:57px;z-index:39;border-bottom:1px solid;font-size:.88rem}
+.svcin{max-width:1180px;margin:0 auto;padding:10px 20px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.svcdot{width:10px;height:10px;border-radius:50%;background:currentColor}
+.svcprog{grid-column:2;height:4px;background:rgba(0,0,0,.08);border-radius:2px;overflow:hidden}
+.svcprog i{display:block;height:100%;width:0;background:currentColor;transition:width 1s linear}
+.svcbar.waking{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.svcbar.waking .svcdot{animation:svcpulse 1s ease-in-out infinite alternate}
+.svcbar.online{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.svcbar.online .svcprog,.svcbar.down .svcprog{display:none}
+.svcbar.down{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.svctext b{font-weight:600}
+.svctext button{margin-left:8px;padding:3px 10px;font-size:.78rem}
+@keyframes svcpulse{to{opacity:.3}}
+.svcpill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin-left:auto;margin-right:4px}
+.svcpill i{width:8px;height:8px;border-radius:50%;background:#a1a1aa}
+.svcpill.online i{background:#16a34a}.svcpill.waking i{background:#f59e0b;animation:svcpulse 1s infinite alternate}.svcpill.down i{background:#dc2626}
+.svcpill b{font-weight:500}
+@media (max-width:640px){.svcpill b{display:none}.svcbar{top:53px}}
+/* one tab switcher: centred, sticky under the top bar, with a sliding highlight */
+html{scroll-behavior:smooth}
+.svcbar{position:static}
+.tabbar{position:sticky;top:57px;z-index:38;display:flex;justify-content:center;padding:10px 0;margin:0 0 6px;
+  background:linear-gradient(#fff 70%,rgba(255,255,255,0))}
+.tabbar .tabs{position:relative;margin:0;display:inline-flex}
+.tabbar .tab{position:relative;z-index:1;background:transparent !important;transition:color .25s ease}
+.tabbar .tab.sel{color:#fff}
+.tabind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--ink);
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1)}
+.view.sel{animation:viewin .32s ease both}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card,.tile,.gstep,.btn-dark,.btn-ghost,button{transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease,color .2s ease}
+#f-out,#f-faultcard,#b-out,#f-ans,.wake{animation:viewin .35s ease both}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.view.sel,#f-out,#f-faultcard,#b-out,#f-ans,.wake{animation:none}.tabind{transition:none}}
+@media (max-width:560px){.tabbar{top:53px;padding:8px 0}.tabbar .tabs{max-width:100%;overflow-x:auto}.tabind{display:none}.tabbar .tab.sel{background:var(--ink) !important}}
 /* leaderboard rows get a vendor colour bar, AA-style */
 #table-overall td.name{border-left:3px solid transparent}
 </style></head><body><header class="topbar">
@@ -340,18 +374,20 @@ td.bad{color:var(--bad)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V4h16M4 20l16-16M12 20V8M20 20H8"/></svg>
     Third Angle
   </a>
-  <nav class="navpill">
-    <a href="#factory" data-go2="factory">Factory</a>
-    <a href="#gallery" data-go2="gallery">Failure gallery</a>
-    <a href="#board" data-go2="board">Leaderboard</a>
-    <a href="#byok" data-go2="byok">Run a model</a>
-    <a id="apidocs" href="#" target="_blank" rel="noopener">API</a>
-  </nav>
+  <span class="svcpill" id="svcpill" title="Live factory server status"><i></i><b>Checking…</b></span>
   <div class="topcta">
     <a class="btn-dark" href="https://youtu.be/0AGB5gMMv7U" target="_blank" rel="noopener">Demo video</a>
+    <a class="btn-ghost" id="apidocs" href="#" target="_blank" rel="noopener">API docs ↗</a>
     <a class="btn-ghost" href="https://github.com/Sanjay-Sunil/third-angle" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </header>
+<div class="svcbar" id="svcbar" role="status" aria-live="polite" hidden>
+  <div class="svcin">
+    <span class="svcdot"></span>
+    <div class="svctext" id="svctext"></div>
+    <div class="svcprog"><i id="svcprog"></i></div>
+  </div>
+</div>
 <main>
 
 <section class="hero">
@@ -390,12 +426,12 @@ td.bad{color:var(--bad)}
   </details>
 </div>
 
-<div class="tabs" role="tablist">
+<div class="tabbar"><div class="tabs" role="tablist"><span class="tabind" aria-hidden="true"></span>
   <div class="tab sel" data-view="factory">Factory <span class="live">live</span></div>
   <div class="tab" data-view="gallery">Failure gallery</div>
   <div class="tab" data-view="board">Leaderboard</div>
   <div class="tab" data-view="byok">Run a model</div>
-</div>
+</div></div>
 
 <div class="view sel" id="view-factory">
 
@@ -760,6 +796,7 @@ function sampleItems(items, n){
   return picked.slice(0, n);
 }
 
+const FATAL = new Set(["invalid_api_key", "model_not_found", "unsupported_model", "bad_request", "network_error", "server_error"]);
 let stopped = false;
 const runBtn = document.getElementById("run"), stopBtn = document.getElementById("stop");
 const setupmsg = document.getElementById("setupmsg");
@@ -783,7 +820,7 @@ runBtn.onclick = async () => {
   resultsCard.style.display = "block"; banner.innerHTML = "";
   rowsEl.innerHTML = ""; pctEl.textContent = "—"; barEl.style.width = "0%"; fracEl.textContent = `0 / ${items.length}`;
 
-  let correct = 0, done = 0;
+  let correct = 0, done = 0, skipped = 0;
   for(const it of items){
     if(stopped) break;
     const tr = document.createElement("tr");
@@ -798,24 +835,35 @@ runBtn.onclick = async () => {
         method: "POST", headers: {"content-type": "application/json"},
         body: JSON.stringify({provider: providerV, apiKey, model, itemId: it.id, coach}),
       });
-      data = await r.json();
+      const txt = await r.text();
+      try { data = JSON.parse(txt); }
+      catch(e){
+        data = (r.status === 504 || /TIMEOUT/i.test(txt))
+          ? {error: "timeout", message: "The model took longer than the 60-second limit on this item."}
+          : {error: "server_error", message: `The evaluator returned an unexpected response (HTTP ${r.status}).`};
+      }
     } catch(e){
-      data = {error: "network_error", message: "Could not reach the evaluator."};
+      data = {error: "network_error", message: "Could not reach the evaluator — check your connection."};
     }
 
     if(data.error){
       tr.className = "";
       tr.innerHTML = `<td>${it.id}</td><td>${it.family}</td><td>${esc(it.answer)}</td>
         <td colspan="3" class="err">${esc(data.message || data.error)}</td>`;
-      banner.innerHTML = `<div class="banner bad">Stopped: ${esc(data.message || data.error)}</div>`;
-      stopped = true;
-      break;
+      // a wrong key, model or request fails every item: stop. Anything else is about this one item: skip it.
+      if (FATAL.has(data.error)){
+        banner.innerHTML = `<div class="banner bad">Stopped: ${esc(data.message || data.error)}</div>`;
+        stopped = true;
+        break;
+      }
+      skipped++;
+      continue;
     }
 
     done++; if(data.correct) correct++;
     tr.className = "";
     tr.innerHTML = `<td>${it.id}</td><td>${it.family}${data.coached ? " 🎓" : ""}</td><td>${esc(data.gold)}</td>
-      <td class="${data.correct ? "ok" : "bad"}">${esc(data.pred === null ? "(unparsed)" : data.pred)}</td>
+      <td class="${data.correct ? "ok" : "bad"}">${esc(data.pred === null ? (data.truncated ? "(ran out of tokens)" : "(unparsed)") : data.pred)}</td>
       <td>${data.confidence === null || data.confidence === undefined ? "–" : data.confidence + "%"}</td>
       <td>${data.seconds}s</td>`;
 
@@ -827,7 +875,7 @@ runBtn.onclick = async () => {
 
   runBtn.disabled = false; stopBtn.style.display = "none";
   if(!stopped){
-    banner.innerHTML = `<div class="banner good">Done — ${correct} / ${done} correct on this sample. Chance and
+    banner.innerHTML = `<div class="banner good">Done — ${correct} / ${done} correct on this sample${skipped ? ` (${skipped} item${skipped > 1 ? "s" : ""} skipped after a provider error, not counted)` : ""}. Chance and
       the full v4 numbers are in the report: see docs/results/v4/index.html in the repo, or the leaderboard tab
       above.</div>`;
   }
