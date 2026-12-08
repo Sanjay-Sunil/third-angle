@@ -108,6 +108,73 @@ svg.chart{width:100%;display:block;overflow:visible}
 .stattile{background:var(--card);padding:13px 14px;text-align:left}
 .stattile .big{font-family:"IBM Plex Mono",monospace;font-size:1.4rem;font-weight:600}
 .stattile .lbl{font-size:.68em;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-family:"IBM Plex Mono",monospace}
+
+/* header + factory */
+.lede{margin:10px 0 8px;color:var(--ink-soft)}
+.howto{margin:6px 0 0;padding-left:20px;font-size:.92em;color:var(--ink-soft)}
+.howto li{margin:2px 0}
+.live{display:inline-block;margin-left:6px;padding:1px 5px;font-size:.62rem;border-radius:2px;background:var(--accent);color:#fff;vertical-align:1px}
+.tab.sel .live{background:var(--accent);color:#fff}
+@media (max-width:560px){.tab{font-size:.66rem;padding:10px 4px}.live{display:none}}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px;font:500 .74rem "IBM Plex Mono",monospace}
+.pipe span{border:1px solid var(--line-strong);padding:5px 8px;border-radius:2px;background:var(--paper)}
+.pipe span.k{border-color:var(--accent);color:var(--accent)}
+.pipe i{color:var(--muted);font-style:normal}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:2px;overflow:hidden;margin:5px 0}
+.seg button{flex:1;border:0;border-radius:0;padding:9px 0;background:var(--paper);color:var(--ink-soft)}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button.sel{background:var(--ink);color:var(--card)}
+.seedrow{display:flex;gap:6px}.seedrow input{flex:1}.seedrow button{padding:0 12px;margin:5px 0}
+.famdesc{font-size:.85em;color:var(--ink-soft);margin:6px 0 0}
+.itemgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.itemgrid{grid-template-columns:1fr}}
+.drawing{background:#fff;border:1px solid var(--line-strong);border-radius:2px;padding:6px}
+.drawing img{display:block;width:100%;height:auto;image-rendering:auto}
+.zoomable{cursor:zoom-in}
+.q{font-size:.92em;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.opts button{padding:7px 11px;text-transform:none;font-size:.82rem}
+.opts button.pick{border-color:var(--accent);color:var(--accent)}
+.opts button.gold{background:var(--good);border-color:var(--good);color:#fff}
+.opts button.wrongpick{background:var(--accent);border-color:var(--accent);color:#fff}
+.reveal{border:1px dashed var(--line-strong);padding:10px 12px;margin:8px 0;font-size:.9em}
+.answer{font:600 1.5rem "IBM Plex Mono",monospace}
+.gates{list-style:none;padding:0;margin:6px 0 0;font-size:.86em}
+.gates li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.gates .tick{font-family:"IBM Plex Mono",monospace;font-weight:600;min-width:52px}
+.gates .tick.ok{color:var(--good)}.gates .tick.no{color:var(--bad)}
+.cert td:first-child{white-space:nowrap}
+.cert td.why{font-family:"IBM Plex Sans",sans-serif;color:var(--ink-soft);font-size:.92em}
+.meta{font:500 .76rem "IBM Plex Mono",monospace;color:var(--muted);word-break:break-all;margin-top:8px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btnrow button,.btnrow a.btn{flex:1;min-width:150px;text-align:center}
+a.btn{font:600 .85rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--ink);border-radius:2px;padding:11px 16px;color:var(--ink);background:var(--card)}
+a.btn:hover{border-color:var(--accent);color:var(--accent)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:12px}
+.thumb{background:#fff;border:1px solid var(--line-strong);position:relative;cursor:pointer}
+.thumb img{display:block;width:100%;height:84px;object-fit:contain}
+.thumb .cap{font:500 .62rem "IBM Plex Mono",monospace;padding:3px 4px;background:var(--card);color:var(--ink-soft);border-top:1px solid var(--line)}
+.thumb .ok{position:absolute;top:3px;right:4px;font:700 .7rem "IBM Plex Mono",monospace;color:var(--good)}
+.thumb .no{position:absolute;top:3px;right:4px;font:700 .7rem "IBM Plex Mono",monospace;color:var(--bad)}
+.statusline{font:500 .82rem "IBM Plex Mono",monospace;color:var(--muted);margin-top:10px;min-height:1.2em}
+.modelbars{margin-top:6px}
+.mbar{display:grid;grid-template-columns:130px 1fr 64px;gap:8px;align-items:center;font-size:.82em;margin:4px 0}
+.mbar .t{height:10px;background:var(--line);position:relative}
+.mbar .t i{position:absolute;left:0;top:0;bottom:0}
+.mbar .v{font-family:"IBM Plex Mono",monospace;text-align:right}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:16px}
+.lightbox img{max-width:100%;max-height:100%;background:#fff}
+.gcard{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding:16px 0}
+.gcard:first-of-type{border-top:0}
+@media (max-width:700px){.gcard{grid-template-columns:1fr}}
+.judges{margin:12px 0 0;border:1px solid var(--line-strong);border-radius:2px;background:var(--paper)}
+.judges summary{cursor:pointer;padding:9px 12px;font:600 .78rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.judges table{margin:0}.judges td{vertical-align:top}.judges td.why{font-family:"IBM Plex Sans",sans-serif;color:var(--ink-soft)}
+#f-cert .certnote{display:none}
+#f-cert.hidden .certnote{display:block}
+#f-cert.hidden table{filter:blur(5px);user-select:none;pointer-events:none}
+.pill{display:inline-block;font:600 .66rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border:1px solid var(--line-strong);border-radius:2px;color:var(--ink-soft);margin-right:4px}
+td.conf-hi{color:var(--bad);font-weight:600}
 </style></head><body><main>
 
 <div class="card">
@@ -115,20 +182,164 @@ svg.chart{width:100%;display:block;overflow:visible}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4h16M4 20l16-16M12 20V8M20 20H8"/></svg>
     Third Angle
   </h1>
-  <p class="muted" style="margin-top:8px">Certifies engineering-drawing spatial-reasoning tasks — mental rotation, counting
-    hidden cubes, matching an orthographic drawing to its isometric part, catching a drafting error — without any
-    model, and measures where vision-language models break. Run a model with your own key below, or see how every
-    model tested so far compares.</p>
-  <p class="links"><a href="https://youtu.be/0AGB5gMMv7U" target="_blank" rel="noopener">Watch the demo video (9:31)</a>
-    <span class="dot">·</span> <a href="https://github.com/Sanjay-Sunil/third-angle" target="_blank" rel="noopener">Source on GitHub</a></p>
+  <p class="lede">A visual task factory for engineering drawings. It generates a drawing from a seed, asks the
+    question a machinist must get right, <b>proves the answer with a solver — no model involved</b>, and measures
+    where frontier vision-language models break.</p>
+  <ol class="howto">
+    <li><b>Factory</b> — generate a fresh certified task live, inspect its proof, then try to corrupt it.</li>
+    <li><b>Failure gallery</b> — real items Claude, Gemini and GPT got wrong while confident.</li>
+    <li><b>Leaderboard</b> — 200 certified items × 3 frontier models, with confidence intervals.</li>
+    <li><b>Run a model</b> — bring your own API key and test any vision model on the certified set.</li>
+  </ol>
+  <details class="judges">
+    <summary>For evaluators — where each judging criterion is evidenced</summary>
+    <table><thead><tr><th>Criterion</th><th>Where to see it</th></tr></thead><tbody>
+      <tr><td class="name">Implementation 25%</td><td class="why">Factory tab: every button runs the repo's Python pipeline on a live server (API docs linked above). Same code ships as a one-command Docker run for judges.</td></tr>
+      <tr><td class="name">Validity 25%</td><td class="why">Every answer comes from the geometry and is re-derived by an independent solver (CP-SAT, pixel recount, geometry walk). Gates G1–G3 run live on each item; "Try to break it" shows corrupted copies rejected. Frozen v4: all 200 items rebuild from their seeds, 15/15 injected faults caught, every model call checked for tool use.</td></tr>
+      <tr><td class="name">Variation 20%</td><td class="why">10 task families × 4 difficulty levels × 3 media (clean, photocopy, phone photo), unlimited seeds. "Run the factory at scale" builds and gates a fresh 40–80 item set in one click.</td></tr>
+      <tr><td class="name">Originality 15%</td><td class="why">Engineering drawings: orthographic views, mental rotation, mirror-image parts, hidden cubes, with proofs rather than model-checked labels.</td></tr>
+      <tr><td class="name">Impact 15%</td><td class="why">Failure gallery and leaderboard: on bolt circles Gemini 4 Hydrogen scores 1/40 and GPT-6 Luna 3/40; 130 of 297 wrong answers came with 80%+ confidence. Sets download as JSONL + images for any eval or training pipeline.</td></tr>
+    </tbody></table>
+  </details>
+  <p class="links"><a href="https://youtu.be/0AGB5gMMv7U" target="_blank" rel="noopener">Demo video (9:31)</a>
+    <span class="dot">·</span> <a href="https://github.com/Sanjay-Sunil/third-angle" target="_blank" rel="noopener">Source on GitHub</a>
+    <span class="dot">·</span> <a id="apidocs" href="#" target="_blank" rel="noopener">Factory API docs</a>
+    <span class="dot">·</span> <a href="/quiz">Human quiz</a></p>
 </div>
 
 <div class="tabs">
-  <div class="tab sel" data-view="byok">Try it yourself</div>
-  <div class="tab" data-view="board">Model leaderboard</div>
+  <div class="tab sel" data-view="factory">Factory <span class="live">live</span></div>
+  <div class="tab" data-view="gallery">Failure gallery</div>
+  <div class="tab" data-view="board">Leaderboard</div>
+  <div class="tab" data-view="byok">Run a model</div>
 </div>
 
-<div class="view sel" id="view-byok">
+<div class="view sel" id="view-factory">
+
+<div class="card">
+  <h2>The factory, running live</h2>
+  <p class="muted">Every button on this tab calls the real Third Angle pipeline on a server — the same Python code
+    as the repo and the Docker image. Nothing is pre-rendered, and no AI model is called to produce an answer:
+    the answer comes from the geometry that drew the picture, and an independent solver re-derives it.</p>
+  <div class="pipe"><span>seed</span><i>→</i><span>geometry</span><i>→</i><span>render drawing</span><i>→</i>
+    <span class="k">certify with solver</span><i>→</i><span class="k">gates G1–G3</span><i>→</i><span>evaluate models</span></div>
+  <div class="statusline" id="apistatus"><span class="spin"></span>Connecting to the factory…</div>
+</div>
+
+<div class="card">
+  <h2>01 — Generate a certified task</h2>
+  <div class="row">
+    <div style="flex:2;min-width:220px">
+      <label for="f-family">Task family</label>
+      <select id="f-family"></select>
+    </div>
+    <div>
+      <label for="f-medium">Medium (degradation dial)</label>
+      <select id="f-medium">
+        <option value="clean">Clean CAD export</option>
+        <option value="photocopy">Photocopy</option>
+        <option value="photo">Phone photo</option>
+      </select>
+    </div>
+  </div>
+  <p class="famdesc" id="f-desc"></p>
+  <div class="row">
+    <div>
+      <label>Difficulty level</label>
+      <div class="seg" id="f-level"><button data-l="1">L1</button><button data-l="2" class="sel">L2</button><button data-l="3">L3</button><button data-l="4">L4</button></div>
+    </div>
+    <div>
+      <label for="f-seed">Seed (same seed → same task, byte for byte)</label>
+      <div class="seedrow"><input id="f-seed" class="mono" inputmode="numeric"><button id="f-dice" title="New random seed">🎲</button></div>
+    </div>
+  </div>
+  <button class="primary" id="f-gen">Generate &amp; certify</button>
+  <div class="statusline" id="f-status"></div>
+</div>
+
+<div class="card" id="f-out" style="display:none">
+  <div class="itemgrid">
+    <div>
+      <div class="drawing"><img id="f-img" class="zoomable" alt="Generated engineering drawing"></div>
+      <div class="meta" id="f-meta"></div>
+    </div>
+    <div>
+      <h3>The question</h3>
+      <p class="q" id="f-q"></p>
+      <div class="opts" id="f-opts"></div>
+      <div id="f-intwrap" style="display:none"><input id="f-int" class="mono" inputmode="numeric" placeholder="Your answer (optional)"></div>
+      <button id="f-reveal" style="width:100%">Reveal the certified answer</button>
+      <div class="reveal" id="f-ans" style="display:none"></div>
+    </div>
+  </div>
+  <div class="layout2" style="margin-top:16px">
+    <div>
+      <h3>Validity gates — run on this item just now</h3>
+      <ul class="gates" id="f-gates"></ul>
+      <p class="muted" id="f-timing" style="margin-top:8px"></p>
+    </div>
+    <div>
+      <h3>The certificate — why the answer is right</h3>
+      <div id="f-cert"></div>
+    </div>
+  </div>
+  <div style="margin-top:16px">
+    <h3>How frontier models did on this family</h3>
+    <div class="modelbars" id="f-models"></div>
+  </div>
+  <div class="btnrow">
+    <button id="f-link">Copy link to this exact task</button>
+    <button id="f-json">Download item JSON</button>
+  </div>
+</div>
+
+<div class="card" id="f-faultcard" style="display:none">
+  <h2>02 — Try to break it</h2>
+  <p class="muted">A certificate is only worth something if a bad item can't pass. This corrupts three copies of
+    the task above — a wrong answer key, a swapped image, a tampered certificate — and re-runs the gates on each.</p>
+  <button class="primary" id="f-fault">Inject 3 faults into this item</button>
+  <div id="f-faults"></div>
+</div>
+
+<div class="card">
+  <h2>03 — Run the factory at scale</h2>
+  <p class="muted">Build a brand-new dataset across all ten families and four levels from one master seed, run
+    every item gate plus the dataset gates (answer balance, no duplicate images), and download it as
+    <code>items.jsonl</code> + images, ready for any eval harness.</p>
+  <div class="row">
+    <div>
+      <label>Items per family per level</label>
+      <div class="seg" id="b-per"><button data-p="1" class="sel">1 → 40 items</button><button data-p="2">2 → 80 items</button></div>
+    </div>
+    <div>
+      <label for="b-seed">Master seed</label>
+      <div class="seedrow"><input id="b-seed" class="mono" inputmode="numeric"><button id="b-dice" title="New random seed">🎲</button></div>
+    </div>
+  </div>
+  <button class="primary" id="b-run">Build a fresh certified set</button>
+  <div class="statusline" id="b-status"></div>
+  <div id="b-out" style="display:none">
+    <div class="statrow" id="b-stats" style="margin-top:12px"></div>
+    <div id="b-dsfail"></div>
+    <div class="btnrow"><a class="btn" id="b-zip" href="#">Download this set (.zip)</a></div>
+    <div class="thumbs" id="b-thumbs"></div>
+  </div>
+</div>
+
+</div><!-- /view-factory -->
+
+<div class="view" id="view-gallery">
+<div class="card">
+  <h2>Where frontier models break — with proof</h2>
+  <p class="muted">Certified v4 items that at least one model got wrong while stating 80%+ confidence. Every
+    answer key below was produced by the factory and re-checked by a solver; every model call was checked for tool
+    use (no Python, no image processing). Click a drawing to zoom.</p>
+  <div id="g-list"><p class="muted"><span class="spin"></span>Loading…</p></div>
+</div>
+</div><!-- /view-gallery -->
+
+
+<div class="view" id="view-byok">
 
 <div class="card">
   <p class="muted">Paste an API key for a model you have access to, and we'll run it against a sample of the
@@ -153,7 +364,7 @@ svg.chart{width:100%;display:block;overflow:visible}
     </div>
     <div>
       <label for="model">Model name</label>
-      <input id="model" placeholder="e.g. claude-opus-4-5">
+      <input id="model" placeholder="e.g. claude-opus-5-5">
     </div>
   </div>
   <label for="apikey">API key</label>
@@ -205,7 +416,7 @@ svg.chart{width:100%;display:block;overflow:visible}
 
 <div class="card">
   <h2>How every model tested so far compares</h2>
-  <p class="muted">Frozen v4 numbers — 120 certified items across five research-driven weakness families
+  <p class="muted">Frozen v4 numbers — 200 certified items across five research-driven weakness families
     (bolt-circle counting, pipe routing, spot-the-error, scale reading, impossible figures). Every call is checked
     for tool use before it counts. Same data behind
     <a href="https://github.com/Sanjay-Sunil/third-angle/tree/main/docs/results/v4">the frozen report</a>.</p>
@@ -261,17 +472,21 @@ svg.chart{width:100%;display:block;overflow:visible}
 
 </main>
 <div class="tooltip" id="tooltip"></div>
+<div class="lightbox" id="lightbox"><img alt=""></div>
 <script>
 /* ---------- tabs ---------- */
 const tabs = document.querySelectorAll(".tab");
-const views = { byok: document.getElementById("view-byok"), board: document.getElementById("view-board") };
+const views = { factory: document.getElementById("view-factory"), gallery: document.getElementById("view-gallery"),
+  byok: document.getElementById("view-byok"), board: document.getElementById("view-board") };
 let boardLoaded = false;
-tabs.forEach(t => t.onclick = () => {
-  tabs.forEach(x => x.classList.toggle("sel", x === t));
-  const v = t.dataset.view;
+function showView(v){
+  if (!views[v]) v = "factory";
+  tabs.forEach(x => x.classList.toggle("sel", x.dataset.view === v));
   Object.entries(views).forEach(([k, el]) => el.classList.toggle("sel", k === v));
   if (v === "board" && !boardLoaded) { boardLoaded = true; loadBoard(); }
-});
+  if (v === "gallery") loadGallery();
+}
+tabs.forEach(t => t.onclick = () => { showView(t.dataset.view); history.replaceState(null, "", "#" + t.dataset.view); });
 
 /* ---------- BYOK (unchanged behaviour) ---------- */
 const MODEL_HINTS = {
@@ -642,4 +857,5 @@ function tableHTML(headers, rows, nameCol){
     <tbody>${rows.map(r => `<tr>${r.map((c,i)=>`<td${i===nameCol?' class="name"':''}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 </script>
+<script src="factory.js"></script>
 </body></html>

@@ -1,0 +1,176 @@
+{
+ "assembly": [
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 9,
+   "n": 24,
+   "set": "v3"
+  }
+ ],
+ "boltcircle": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "label": "Gemini 4 Hydrogen",
+   "correct": 1,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 30,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 3,
+   "n": 40,
+   "set": "v4"
+  }
+ ],
+ "count": [
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 12,
+   "n": 16,
+   "set": "v2"
+  }
+ ],
+ "impossible": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "label": "Gemini 4 Hydrogen",
+   "correct": 19,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 23,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 19,
+   "n": 40,
+   "set": "v4"
+  }
+ ],
+ "match": [
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 70,
+   "n": 97,
+   "set": "v2"
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 16,
+   "n": 52,
+   "set": "v2"
+  }
+ ],
+ "mirror": [
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 22,
+   "n": 24,
+   "set": "v2"
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 8,
+   "n": 24,
+   "set": "v2"
+  }
+ ],
+ "routing": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "label": "Gemini 4 Hydrogen",
+   "correct": 8,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 27,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 3,
+   "n": 40,
+   "set": "v4"
+  }
+ ],
+ "scale": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "label": "Gemini 4 Hydrogen",
+   "correct": 9,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 37,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 39,
+   "n": 40,
+   "set": "v4"
+  }
+ ],
+ "section": [
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 24,
+   "n": 24,
+   "set": "v3"
+  }
+ ],
+ "spot": [
+  {
+   "model": "agy:gemini-4-hydrogen-medium",
+   "label": "Gemini 4 Hydrogen",
+   "correct": 36,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "claude:opus",
+   "label": "Claude Opus 5.5",
+   "correct": 29,
+   "n": 40,
+   "set": "v4"
+  },
+  {
+   "model": "codex:gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "correct": 20,
+   "n": 40,
+   "set": "v4"
+  }
+ ]
+}

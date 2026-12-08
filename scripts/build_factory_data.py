@@ -1,0 +1,95 @@
+"""Build the static data behind the Factory and Failure-gallery tabs of webstudy/.
+
+family_stats.json  per family: how each model did on the frozen sets (tool-use-checked runs only)
+gallery.json       certified v4 items that models got wrong while confident, with every model's answer
+gallery/*.png      the images for those items, copied byte-for-byte from data/v4
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from collections import defaultdict
+from pathlib import Path
+
+from thirdangle.items import read_dataset
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "webstudy" / "factory_data"
+LABEL = {"claude:opus": "Claude Opus 5.5", "agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen",
+         "codex:gpt-6-luna": "GPT-6 Luna"}
+# Gemini's v2/v3 runs predate the tool-use check (its agent CLI could run Python), so they are left out.
+SOURCES = [("runs/v4.jsonl", "v4", None), ("runs/v2.jsonl", "v2", {"agy:gemini-4-hydrogen-medium"}),
+           ("runs/v3.jsonl", "v3", {"agy:gemini-4-hydrogen-medium"})]
+
+
+def rows():
+    for path, ver, skip in SOURCES:
+        for line in (ROOT / path).read_text().splitlines():
+            r = json.loads(line)
+            if r.get("error") or r.get("mode", "image") != "image" or (skip and r["model"] in skip):
+                continue
+            r["set"] = ver
+            yield r
+
+
+def family_stats(all_rows):
+    cell = defaultdict(lambda: [0, 0])
+    sets = {}
+    for r in all_rows:
+        k = (r["family"], r["model"])
+        cell[k][0] += bool(r["correct"])
+        cell[k][1] += 1
+        sets[r["family"]] = r["set"]
+    out = defaultdict(list)
+    for (fam, model), (c, n) in sorted(cell.items()):
+        out[fam].append({"model": model, "label": LABEL[model], "correct": c, "n": n, "set": sets[fam]})
+    return out
+
+
+def gallery(v4_rows, per_family=3):
+    items = {it.id: it for it in read_dataset(ROOT / "data" / "v4")}
+    by_item = defaultdict(list)
+    for r in v4_rows:
+        by_item[r["item"]].append(r)
+    scored = []
+    for iid, rs in by_item.items():
+        wrong = [r for r in rs if not r["correct"] and (r.get("confidence") or 0) >= 80]
+        if wrong:
+            scored.append((len(wrong), sum(r["confidence"] for r in wrong), iid))
+    picked, per = [], defaultdict(int)
+    for _, _, iid in sorted(scored, reverse=True):
+        it = items[iid]
+        if per[it.family] >= per_family:
+            continue
+        per[it.family] += 1
+        picked.append({
+            "id": iid, "family": it.family, "level": it.level, "seed": it.seed, "question": it.question,
+            "options": it.options, "answer": it.answer, "certificate": it.certificate,
+            "image": f"factory_data/gallery/{iid}.png",
+            "models": [{"model": r["model"], "label": LABEL[r["model"]], "pred": r["pred"],
+                        "confidence": r.get("confidence"), "correct": r["correct"]}
+                       for r in sorted(by_item[iid], key=lambda r: r["model"])],
+        })
+        shutil.copy(ROOT / "data" / "v4" / it.image, OUT / "gallery" / f"{iid}.png")
+    rank = defaultdict(int)
+    for p in sorted(picked, key=lambda p: (p["family"], p["level"])):
+        p["_r"] = rank[p["family"]]
+        rank[p["family"]] += 1
+    order = ["boltcircle", "routing", "spot", "impossible", "scale"]  # interleave so the first screen shows variety
+    picked.sort(key=lambda p: (p["_r"], order.index(p["family"]) if p["family"] in order else 9))
+    for p in picked:
+        del p["_r"]
+    return picked
+
+
+def main():
+    (OUT / "gallery").mkdir(parents=True, exist_ok=True)
+    all_rows = list(rows())
+    (OUT / "family_stats.json").write_text(json.dumps(family_stats(all_rows), indent=1))
+    g = gallery([r for r in all_rows if r["set"] == "v4"])
+    (OUT / "gallery.json").write_text(json.dumps(g, indent=1))
+    print(f"family_stats: {len(set(r['family'] for r in all_rows))} families; gallery: {len(g)} items")
+
+
+if __name__ == "__main__":
+    main()

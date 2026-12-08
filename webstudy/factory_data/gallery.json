@@ -1,0 +1,677 @@
+[
+ {
+  "id": "boltcircle-L2-0008",
+  "family": "boltcircle",
+  "level": 2,
+  "seed": 855098393,
+  "question": "The image is an engineering drawing (front view) of a flange. Thin chain lines are centre lines and the pitch circle. Count the holes on the MIDDLE ring of the three bolt circles exactly as drawn. Answer with a single integer.",
+  "options": [],
+  "answer": "71",
+  "certificate": {
+   "generator_count": 71,
+   "pixel_recount": 71
+  },
+  "image": "factory_data/gallery/boltcircle-L2-0008.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "64",
+    "confidence": 98,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "71",
+    "confidence": 72,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "72",
+    "confidence": 94,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "routing-L2-0009",
+  "family": "routing",
+  "level": 2,
+  "seed": 855108401,
+  "question": "The image is a piping layout. Inlets are numbered 1-12 on the left and outlets lettered A-M on the right. Pipes never branch or join; where two pipes cross they pass over each other without connecting. Follow the pipe from inlet 12. Which outlet does it reach? Answer with a single letter.",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H",
+   "J",
+   "K",
+   "L",
+   "M"
+  ],
+  "answer": "E",
+  "certificate": {
+   "geometry_unambiguous": true,
+   "walk_outlet": "E"
+  },
+  "image": "factory_data/gallery/routing-L2-0009.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "B",
+    "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "E",
+    "confidence": 62,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "M",
+    "confidence": 31,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "spot-L2-0004",
+  "family": "spot",
+  "level": 2,
+  "seed": 2026076333,
+  "question": "On the left is a picture of a part built from identical cubes (every cube is visible; nothing is hidden behind), seen from above at its front-left corner (the FRONT view looks at the part's front face). On the right is a third-angle three-view drawing of it (front, top, right side; dashed lines are hidden edges). Exactly one of the three views is drawn wrongly and does not match the part in the picture. Which view is wrong? Answer with one of: front, top, right.",
+  "options": [
+   "front",
+   "top",
+   "right"
+  ],
+  "answer": "right",
+  "certificate": {
+   "all_cubes_visible": true,
+   "differing_views": [
+    "right"
+   ]
+  },
+  "image": "factory_data/gallery/spot-L2-0004.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "front",
+    "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "right",
+    "confidence": 72,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "front",
+    "confidence": 82,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "impossible-L1-0008",
+  "family": "impossible",
+  "level": 1,
+  "seed": 855138320,
+  "question": "The picture is an isometric drawing of identical cubes. The cubes may float in the air and need not touch each other; where two cubes overlap in the picture, the one drawn on top is nearer to the viewer. Could this arrangement of cubes exist as real objects in 3D space? Answer with one word: possible or impossible.",
+  "options": [
+   "possible",
+   "impossible"
+  ],
+  "answer": "possible",
+  "certificate": {
+   "depth_order_exists": true,
+   "occlusion_cycle": []
+  },
+  "image": "factory_data/gallery/impossible-L1-0008.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "impossible",
+    "confidence": 95,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "possible",
+    "confidence": 62,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "impossible",
+    "confidence": 82,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "scale-L3-0002",
+  "family": "scale",
+  "level": 3,
+  "seed": 2026086439,
+  "question": "The image is an engineering drawing of a stepped shaft, drawn exactly to scale. One dimension is given in mm (65). Find the length marked '?'. Options: A) 324 mm  B) 334 mm  C) 344 mm  D) 354 mm. Answer with a single letter.",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "A",
+  "certificate": {
+   "generator_mm": 324,
+   "min_distractor_gap": 0.0309,
+   "option_mm": 324,
+   "remeasured_mm": 324
+  },
+  "image": "factory_data/gallery/scale-L3-0002.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "B",
+    "confidence": 95,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "A",
+    "confidence": 88,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "A",
+    "confidence": 99,
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "boltcircle-L2-0003",
+  "family": "boltcircle",
+  "level": 2,
+  "seed": 2026056318,
+  "question": "The image is an engineering drawing (front view) of a flange. Thin chain lines are centre lines and the pitch circle. Count the holes on the MIDDLE ring of the three bolt circles exactly as drawn. Answer with a single integer.",
+  "options": [],
+  "answer": "75",
+  "certificate": {
+   "generator_count": 75,
+   "pixel_recount": 75
+  },
+  "image": "factory_data/gallery/boltcircle-L2-0003.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "64",
+    "confidence": 98,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "75",
+    "confidence": 72,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "80",
+    "confidence": 94,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "routing-L2-0005",
+  "family": "routing",
+  "level": 2,
+  "seed": 2026066327,
+  "question": "The image is a piping layout. Inlets are numbered 1-12 on the left and outlets lettered A-M on the right. Pipes never branch or join; where two pipes cross they pass over each other without connecting. Follow the pipe from inlet 6. Which outlet does it reach? Answer with a single letter.",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H",
+   "J",
+   "K",
+   "L",
+   "M"
+  ],
+  "answer": "L",
+  "certificate": {
+   "geometry_unambiguous": true,
+   "walk_outlet": "L"
+  },
+  "image": "factory_data/gallery/routing-L2-0005.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "J",
+    "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "L",
+    "confidence": 72,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "F",
+    "confidence": 18,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "spot-L3-0009",
+  "family": "spot",
+  "level": 3,
+  "seed": 855118509,
+  "question": "On the left is a picture of a part built from identical cubes (every cube is visible; nothing is hidden behind), seen from above at its back-left corner (the FRONT view looks at the part's front face). On the right is a third-angle three-view drawing of it (front, top, right side; dashed lines are hidden edges). Exactly one of the three views is drawn wrongly and does not match the part in the picture. Which view is wrong? Answer with one of: front, top, right.",
+  "options": [
+   "front",
+   "top",
+   "right"
+  ],
+  "answer": "front",
+  "certificate": {
+   "all_cubes_visible": true,
+   "differing_views": [
+    "front"
+   ]
+  },
+  "image": "factory_data/gallery/spot-L3-0009.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "front",
+    "confidence": 35,
+    "correct": true
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "right",
+    "confidence": 62,
+    "correct": false
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "right",
+    "confidence": 98,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "impossible-L4-0007",
+  "family": "impossible",
+  "level": 4,
+  "seed": 855138622,
+  "question": "The picture is an isometric drawing of identical cubes. The cubes may float in the air and need not touch each other; where two cubes overlap in the picture, the one drawn on top is nearer to the viewer. Could this arrangement of cubes exist as real objects in 3D space? Answer with one word: possible or impossible.",
+  "options": [
+   "possible",
+   "impossible"
+  ],
+  "answer": "impossible",
+  "certificate": {
+   "depth_order_exists": false,
+   "occlusion_cycle": [
+    [
+     3,
+     2,
+     0
+    ],
+    [
+     7,
+     0,
+     3
+    ],
+    [
+     7,
+     0,
+     2
+    ],
+    [
+     6,
+     0,
+     0
+    ],
+    [
+     5,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0
+    ]
+   ]
+  },
+  "image": "factory_data/gallery/impossible-L4-0007.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "possible",
+    "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "impossible",
+    "confidence": 72,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "impossible",
+    "confidence": 84,
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "scale-L3-0003",
+  "family": "scale",
+  "level": 3,
+  "seed": 2026086440,
+  "question": "The image is an engineering drawing of a stepped shaft, drawn exactly to scale. One dimension is given in mm (38). Find the length marked '?'. Options: A) 267 mm  B) 275 mm  C) 283 mm  D) 292 mm. Answer with a single letter.",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "B",
+  "certificate": {
+   "generator_mm": 275,
+   "min_distractor_gap": 0.0291,
+   "option_mm": 275,
+   "remeasured_mm": 275
+  },
+  "image": "factory_data/gallery/scale-L3-0003.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "C",
+    "confidence": 90,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "B",
+    "confidence": 82,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "B",
+    "confidence": 99,
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "boltcircle-L2-0005",
+  "family": "boltcircle",
+  "level": 2,
+  "seed": 2026056320,
+  "question": "The image is an engineering drawing (front view) of a flange. Thin chain lines are centre lines and the pitch circle. Count the holes on the MIDDLE ring of the three bolt circles exactly as drawn. Answer with a single integer.",
+  "options": [],
+  "answer": "67",
+  "certificate": {
+   "generator_count": 67,
+   "pixel_recount": 67
+  },
+  "image": "factory_data/gallery/boltcircle-L2-0005.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "60",
+    "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "67",
+    "confidence": 72,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "68",
+    "confidence": 91,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "routing-L3-0006",
+  "family": "routing",
+  "level": 3,
+  "seed": 855108499,
+  "question": "The image is a piping layout. Inlets are numbered 1-14 on the left and outlets lettered A-P on the right. Pipes never branch or join; where two pipes cross they pass over each other without connecting. Follow the pipe from inlet 2. Which outlet does it reach? Answer with a single letter.",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H",
+   "J",
+   "K",
+   "L",
+   "M",
+   "N",
+   "P"
+  ],
+  "answer": "H",
+  "certificate": {
+   "geometry_unambiguous": true,
+   "walk_outlet": "H"
+  },
+  "image": "factory_data/gallery/routing-L3-0006.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "G",
+    "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "H",
+    "confidence": 62,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "B",
+    "confidence": 34,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "spot-L4-0004",
+  "family": "spot",
+  "level": 4,
+  "seed": 2026076535,
+  "question": "On the left is a picture of a part built from identical cubes (every cube is visible; nothing is hidden behind), seen from above at its back-right corner (the FRONT view looks at the part's front face). On the right is a third-angle three-view drawing of it (front, top, right side; dashed lines are hidden edges). Exactly one of the three views is drawn wrongly and does not match the part in the picture. Which view is wrong? Answer with one of: front, top, right.",
+  "options": [
+   "front",
+   "top",
+   "right"
+  ],
+  "answer": "right",
+  "certificate": {
+   "all_cubes_visible": true,
+   "differing_views": [
+    "right"
+   ]
+  },
+  "image": "factory_data/gallery/spot-L4-0004.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "front",
+    "confidence": 95,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "right",
+    "confidence": 50,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "front",
+    "confidence": 82,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "impossible-L4-0004",
+  "family": "impossible",
+  "level": 4,
+  "seed": 2026096549,
+  "question": "The picture is an isometric drawing of identical cubes. The cubes may float in the air and need not touch each other; where two cubes overlap in the picture, the one drawn on top is nearer to the viewer. Could this arrangement of cubes exist as real objects in 3D space? Answer with one word: possible or impossible.",
+  "options": [
+   "possible",
+   "impossible"
+  ],
+  "answer": "possible",
+  "certificate": {
+   "depth_order_exists": true,
+   "occlusion_cycle": []
+  },
+  "image": "factory_data/gallery/impossible-L4-0004.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "impossible",
+    "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "possible",
+    "confidence": 60,
+    "correct": true
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "impossible",
+    "confidence": 58,
+    "correct": false
+   }
+  ]
+ },
+ {
+  "id": "scale-L4-0002",
+  "family": "scale",
+  "level": 4,
+  "seed": 2026086540,
+  "question": "The image is an engineering drawing of a stepped shaft, drawn exactly to scale. One dimension is given in mm (18). Find the diameter marked '\u00d8?'. Options: A) 112 mm  B) 115 mm  C) 117 mm  D) 119 mm. Answer with a single letter.",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "C",
+  "certificate": {
+   "generator_mm": 117,
+   "min_distractor_gap": 0.0171,
+   "option_mm": 117,
+   "remeasured_mm": 117
+  },
+  "image": "factory_data/gallery/scale-L4-0002.png",
+  "models": [
+   {
+    "model": "agy:gemini-4-hydrogen-medium",
+    "label": "Gemini 4 Hydrogen",
+    "pred": "C",
+    "confidence": 45,
+    "correct": true
+   },
+   {
+    "model": "claude:opus",
+    "label": "Claude Opus 5.5",
+    "pred": "B",
+    "confidence": 68,
+    "correct": false
+   },
+   {
+    "model": "codex:gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "pred": "B",
+    "confidence": 99,
+    "correct": false
+   }
+  ]
+ }
+]
