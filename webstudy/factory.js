@@ -1,23 +1,35 @@
 /* Factory + Failure-gallery tabs. The factory calls the live Third Angle API (a Render web service running
-   the repo's own Python pipeline); ?api=http://localhost:7860 points it at a local copy instead. */
+   the repo's own Python pipeline, space/app.py); ?api=http://localhost:7860 points it at a local copy. */
 const API = (new URLSearchParams(location.search).get("api") || "https://third-angle-factory.onrender.com").replace(/\/$/, "");
 document.getElementById("apidocs").href = API + "/api/docs";
 
 const FAMILIES = {
-  boltcircle: ["Bolt circle — count the holes", "Count 61–140 bolt holes or gear teeth on a flange drawing. Certified by the generator's count and an independent pixel recount."],
-  routing:    ["Pipe routing — trace a pipe", "Follow one pipe through a dense layout of 10–16 crossing pipes. Certified by walking the generated geometry, and every crossing is checked for ambiguity."],
-  spot:       ["Spot the drafting error", "Two three-view drawings; one view was mis-copied. Certified by rendering both parts and diffing the views."],
-  scale:      ["Scale reading — measure off the drawing", "Read an undimensioned length from a to-scale drawing; options are only 2–8% apart. Certified by re-measuring the rendered geometry."],
-  impossible: ["Impossible figure", "Could this cube arrangement exist in 3D? Certified by searching for an occlusion cycle / a valid depth order."],
-  mirror:     ["Mirror or rotation", "Is part B the same part turned, or its mirror image? Two independent solvers (canonical form and determinant) must agree."],
-  match:      ["Match drawing to part", "Pick the isometric part that matches a third-angle drawing. Distractors are proven to draw differently and not to be rotations."],
-  count:      ["Count hidden cubes", "How many cubes are in the part shown in three views? CP-SAT proves the minimum and maximum consistent count are equal."],
-  section:    ["Section view", "Which drawing is the section A–A? CP-SAT proves the part, and so the section, is forced by the views."],
-  assembly:   ["Assembly fit", "Which piece completes the block? Exhaustive search proves exactly one option fits."],
+  boltcircle: ["Bolt circle — count the holes", "Count 61–140 bolt holes on a flange drawing. Proved by the generator's count and an independent recount from the pixels."],
+  routing:    ["Pipe routing — trace a pipe", "Follow one pipe through 10–16 crossing pipes. Proved by walking the drawn geometry; every crossing is checked for ambiguity."],
+  spot:       ["Spot the drafting error", "One of the three flat views is drawn wrong. Proved by rendering the true part and comparing every view."],
+  scale:      ["Scale reading — measure off the drawing", "Measure an unlabelled length on a to-scale drawing; options are only 2–8% apart. Proved by re-measuring the geometry."],
+  impossible: ["Impossible figure — could it exist?", "Could this cube arrangement exist in 3D? Proved by searching for a cycle in which cube hides which."],
+  mirror:     ["Mirror or rotation", "Is part B the same part turned, or its mirror image? Two independent solvers must agree."],
+  match:      ["Match drawing to part", "Pick the 3D part that matches a three-view drawing. Wrong options are proved to look different and not be rotations."],
+  count:      ["Count hidden cubes", "How many cubes make up the part shown in three views? A constraint solver proves only one count fits."],
+  section:    ["Section view", "Which picture is the slice along line A–A? A constraint solver proves the views force one part, so one slice."],
+  assembly:   ["Assembly fit", "Which piece completes the block? Exhaustive search proves exactly one piece fits."],
+};
+const CAPTIONS = {
+  boltcircle: "What am I looking at? A flange seen from the front. Count the small holes on the ring the question names. Hard for AI: big counts pull models toward round numbers.",
+  routing: "What am I looking at? A piping layout. Start at the named inlet on the left and follow that one pipe — crossings don't connect — to its outlet on the right.",
+  spot: "What am I looking at? Flat views of a part made of cubes (front, top, side), shown next to a 3D picture or a second copy of the drawing. Exactly one view is drawn wrong. Which one?",
+  scale: "What am I looking at? A shaft drawn exactly to scale. One length is given; measure the '?' by proportion.",
+  impossible: "What am I looking at? Floating cubes. Where two overlap, the one drawn on top is nearer. Could a real arrangement look like this?",
+  mirror: "What am I looking at? Two parts built from cubes. Is B the same part turned around, or its mirror image (like a left and right hand)?",
+  match: "What am I looking at? Top: three flat views of a part. Bottom: four 3D pictures. Which picture is that part?",
+  count: "What am I looking at? Three flat views (front, top, side) of a part made of cubes. Dashed lines are hidden edges. How many cubes?",
+  section: "What am I looking at? Three flat views with a cutting line A–A. Which picture shows the part sliced along that line?",
+  assembly: "What am I looking at? A given piece and four candidates. Exactly one joins it to make a solid block.",
 };
 const CERT_WHY = {
   generator_count: "count the generator placed", pixel_recount: "independent recount from the rendered pixels",
-  cpsat_min: "fewest cubes any part matching the views can have (CP-SAT)", cpsat_max: "most cubes any matching part can have (CP-SAT)",
+  cpsat_min: "fewest cubes any matching part can have (CP-SAT)", cpsat_max: "most cubes any matching part can have (CP-SAT)",
   forced: "min = max, so the drawing forces one answer", chiral: "the part differs from its mirror image",
   solver_canonical: "solver 1: canonical-form comparison", solver_determinant: "solver 2: orientation-determinant test",
   all_cubes_visible: "no cube is fully hidden in the picture", distractors_draw_differently: "every wrong option draws differently",
@@ -27,13 +39,114 @@ const CERT_WHY = {
   distractors_cannot_fit: "exhaustive search: no wrong piece fits", geometry_unambiguous: "no crossing or near-touch is ambiguous",
   walk_outlet: "outlet reached by walking the pipe geometry", differing_views: "views that differ after rendering both parts",
   generator_mm: "length the generator drew", remeasured_mm: "length re-measured from the geometry", option_mm: "length of the answer option",
-  min_distractor_gap: "smallest relative gap to a wrong option", occlusion_cycle: "cubes that occlude each other in a cycle",
+  min_distractor_gap: "smallest relative gap to a wrong option", occlusion_cycle: "cubes that hide each other in a cycle",
   depth_order_exists: "a consistent front-to-back order exists",
 };
+function proofLine(fam, c){
+  const v = k => esc(JSON.stringify(c[k]));
+  switch(fam){
+    case "boltcircle": return `the generator placed <b>${v("generator_count")}</b> holes · an independent pixel recount found <b>${v("pixel_recount")}</b> · they agree ✓`;
+    case "count": return `CP-SAT: fewest possible cubes <b>${v("cpsat_min")}</b>, most possible <b>${v("cpsat_max")}</b> → only one count fits ✓`;
+    case "routing": return `walking the drawn pipe geometry ends at outlet <b>${esc(c.walk_outlet)}</b>; no crossing is ambiguous ✓`;
+    case "spot": return `rendering both parts, only the <b>${esc((c.differing_views || []).join(", "))}</b> view differs ✓`;
+    case "scale": return `drawn <b>${v("generator_mm")} mm</b> · re-measured <b>${v("remeasured_mm")} mm</b> · nearest wrong option ${Math.round((c.min_distractor_gap || 0) * 100)}% away ✓`;
+    case "impossible": return c.depth_order_exists ? "a consistent front-to-back order exists, so a real arrangement can look like this ✓"
+      : `cubes ${esc(JSON.stringify(c.occlusion_cycle))} hide each other in a cycle, so no real arrangement can look like this ✓`;
+    case "mirror": return `solver 1 (canonical form) says <b>${esc(String(c.solver_canonical))}</b> · solver 2 (determinant) says <b>${esc(String(c.solver_determinant))}</b> · they agree ✓`;
+    case "match": return "every wrong picture draws differently and none is a rotation of the answer ✓";
+    case "section": return "CP-SAT proves the three views force one part, so exactly one slice ✓";
+    case "assembly": return "exhaustive search: the answer piece fits and no other piece can ✓";
+  }
+  return "";
+}
+const TAKEAWAY = {
+  boltcircle: "Models tend to answer a round number here. The proof doesn't guess.",
+  routing: "Long paths with many crossings: most models lose the pipe partway.",
+  spot: "Vendors differ sharply here — see the bars below.",
+  scale: "Options are close together; reading proportion precisely is the whole task.",
+  impossible: "Near coin-flip for every model we tested.",
+};
+const GLOSSARY = {
+  seed: ["Seed", "A number that fixes every random choice. Same seed → exactly the same drawing and answer, byte for byte. That's how anyone can re-check our work."],
+  level: ["Difficulty level", "L1 is easiest. Higher levels add more holes, pipes, cubes or finer differences — the dial we use to find where a model breaks."],
+  medium: ["Image quality", "The same drawing as a clean CAD export, a photocopy, or a phone photo. Models get worse as the image degrades; the answer and its proof don't change."],
+  certificate: ["Proof (certificate)", "Two independent ways of getting the answer that must agree — e.g. the count the generator drew vs a recount from the pixels, or a constraint solver (CP-SAT, Google OR-Tools) proving no other answer fits. No AI model is used."],
+  gates: ["Validity gates", "Automatic checks every task must pass before it can be used. G1: the image is exactly the one recorded. G2: rebuilding from the seed gives the identical image and answer. G3: the proof holds and agrees with the answer."],
+  faults: ["Fault injection", "We deliberately corrupt copies of a task — wrong answer key, swapped image, tampered proof — and check the gates reject every one. On the frozen 200-item set: 15 of 15 caught."],
+};
+const TIPS = [
+  "<b>Why a seed?</b> Same seed → the identical drawing and answer, byte for byte. Anyone can rebuild and re-check any task.",
+  "<b>Where does the answer come from?</b> From the geometry that drew the picture — then a second, independent method re-derives it. No AI model is ever asked.",
+  "<b>What are gates?</b> Every task must pass three automatic checks or it's thrown out: right image, identical rebuild, proof holds.",
+  "<b>Why engineering drawings?</b> Counting, mental rotation and mirror images are where vision AI still breaks — and a misread drawing means a wrong part gets made.",
+  "<b>What did we find?</b> On bolt circles Gemini 4 Hydrogen was right 1 time in 40 and GPT-6 Luna 3 in 40 — often while saying they were 80%+ sure.",
+  "<b>Image quality dial:</b> GPT-6 Luna drops from 45% (clean) to 15% (phone photo) on the same tasks. The answers don't change; only the picture does.",
+];
+const STAGE_NOTE = [
+  "Seed: one number fixes every random choice, so this exact task can be rebuilt by anyone.",
+  "Building the geometry: the part, flange or pipe layout the question is about.",
+  "Rendering the drawing: same renderer and font every time, so the image is reproducible byte for byte.",
+  "Proving the answer: a second, independent method re-derives it — solver, pixel recount or geometry walk.",
+  "Running the gates: right image, identical rebuild from the seed, proof holds. Fail any one and the task is discarded.",
+  "Certified. No AI model was involved at any step.",
+];
 const MODEL_HEX = { "claude:opus": "#1899D6", "agy:gemini-4-hydrogen-medium": "#46A302", "codex:gpt-6-luna": "#A259E6" };
 const $ = id => document.getElementById(id);
 const rnd = () => Math.floor(Math.random() * 1e6) + 1;
-let FAMSTATS = null, current = null, apiUp = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let FAMSTATS = null, current = null, apiUp = false, premadeShown = false;
+
+/* ---------- expected time on the free server (measured 8 Dec) ---------- */
+function expectedMs(fam, level, medium){
+  let ms = 1500;
+  if (level === 4 && fam === "spot") ms = 18000;
+  else if (level === 4 && fam === "assembly") ms = 16000;
+  else if (level === 3 && (fam === "spot" || fam === "assembly")) ms = 6000;
+  if (medium !== "clean") ms += 2500;
+  return ms;
+}
+const SLOW_WHY = {
+  spot: "renders the true part and the faulty one and compares every view to prove exactly one differs",
+  assembly: "tries every rotation of every piece to prove exactly one fits",
+};
+function updateExpect(){
+  const ms = expectedMs(famSel.value, level, $("f-medium").value);
+  let el = $("f-expect");
+  if (!el){ el = document.createElement("div"); el.id = "f-expect"; el.className = "expect"; $("f-gen").after(el); }
+  el.textContent = ms >= 5000 ? `This one takes about ${Math.round(ms / 1000)} s on the free server — it ${SLOW_WHY[famSel.value] || "re-photographs the drawing with blur, skew and noise"}.` : "";
+}
+
+/* ---------- guide ---------- */
+const doneSteps = new Set();
+function markStep(n){
+  if (n) doneSteps.add(n);
+  const next = [1, 2, 3].find(x => !doneSteps.has(x));
+  document.querySelectorAll(".gstep").forEach(b => {
+    const s = +b.dataset.step;
+    b.classList.toggle("done", doneSteps.has(s));
+    b.classList.toggle("next", s === next);
+  });
+  if (doneSteps.size === 3) $("gdone").style.display = "block";
+}
+document.querySelectorAll(".gstep").forEach(b => b.onclick = () => {
+  const t = $(b.dataset.target);
+  const target = (t && t.style.display !== "none") ? t : $("f-gencard");
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  target.classList.remove("pulse"); void target.offsetWidth; target.classList.add("pulse");
+});
+document.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); showView(a.dataset.go); history.replaceState(null, "", "#" + a.dataset.go); window.scrollTo(0, 0); });
+markStep(0);
+
+/* ---------- glossary ---------- */
+document.addEventListener("click", e => {
+  const q = e.target.closest && e.target.closest("a.qm");
+  if (!q) return;
+  e.preventDefault();
+  const [t, body] = GLOSSARY[q.dataset.term] || ["", ""];
+  $("gtext").innerHTML = `<h3>${esc(t)}</h3><p style="margin:0">${esc(body)}</p>`;
+  $("glossary").style.display = "flex";
+});
+$("glossary").onclick = e => { if (e.target.id === "glossary" || e.target.id === "gclose") $("glossary").style.display = "none"; };
 
 /* ---------- lightbox ---------- */
 const lb = $("lightbox");
@@ -42,39 +155,92 @@ document.addEventListener("click", e => {
 });
 lb.onclick = () => { lb.style.display = "none"; };
 
-/* ---------- API with wake-up handling (free Spaces sleep when idle) ---------- */
+/* ---------- pipeline animation (client-side estimate; snaps to the real result) ---------- */
+const STAGES = [...document.querySelectorAll("#pipeline .stage")];
+const SPLIT = [0.04, 0.3, 0.3, 0.2, 0.16];
+function pipelineStart(ms){
+  let alive = true;
+  STAGES.forEach(s => s.className = "stage");
+  (async () => {
+    for (let i = 0; i < 5 && alive; i++){
+      STAGES[i].className = "stage run";
+      $("stagenote").textContent = STAGE_NOTE[i];
+      await sleep(Math.max(150, ms * SPLIT[i]));
+      if (!alive) return;
+      if (i < 4) STAGES[i].className = "stage ok";   // the last running stage waits for the real answer
+    }
+  })();
+  return {
+    done(ok, note){
+      alive = false;
+      STAGES.forEach((s, i) => s.className = "stage " + (ok || i < 4 ? "ok" : (i === 4 ? "bad" : "")));
+      $("stagenote").innerHTML = note || (ok ? STAGE_NOTE[5] : "A gate failed — this task would be discarded.");
+    },
+    fail(msg){ alive = false; STAGES.forEach(s => s.className = "stage"); $("stagenote").textContent = msg; },
+  };
+}
+
+/* ---------- API with wake-up handling (free hosting sleeps when idle) ---------- */
 async function api(path, params, timeoutMs = 120000){
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const r = await fetch(`${API}${path}?${new URLSearchParams(params)}`, { signal: ctl.signal });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`);
+    if (!r.ok) throw new Error(j.detail || `The server answered ${r.status}.`);
     return j;
+  } catch(e){
+    if (e.name === "AbortError") throw new Error("The server took too long (free hosting can be slow).");
+    if (e instanceof TypeError) throw new Error("Couldn't reach the factory server.");
+    throw e;
   } finally { clearTimeout(t); }
 }
-async function wake(){
+const WAKE_EST = 60;
+let waking = null;
+function wake(){ return waking || (waking = doWake().finally(() => { waking = null; })); }
+async function doWake(){
   const st = $("apistatus"); const t0 = Date.now();
-  for (let i = 0; i < 40; i++){
-    try { await api("/api/health", {}, 8000); apiUp = true;
-      st.innerHTML = `<span style="color:var(--good)">●</span> Factory online — ${API.replace("https://", "")}`; return true;
-    } catch(e){
+  try { await api("/api/health", {}, 4000); return online(); } catch(e){}
+  $("wake").style.display = "block";
+  let tip = 0;
+  const showTip = () => { $("tipcard").innerHTML = TIPS[tip++ % TIPS.length]; };
+  showTip();
+  const tipTimer = setInterval(showTip, 6000);
+  if (!current) loadPremade();
+  try {
+    for (let i = 0; i < 60; i++){
       const s = Math.round((Date.now() - t0) / 1000);
-      st.innerHTML = `<span class="spin"></span>Waking the factory server (free hosting sleeps when idle; usually under a minute)… ${s}s`;
-      await new Promise(r => setTimeout(r, 3000));
+      $("wakebar").style.width = Math.min(95, 100 * s / WAKE_EST) + "%";
+      $("wakemsg").textContent = `Waking the free server — usually under a minute (${s}s). Meanwhile, try the ready-made certified task below.`;
+      st.innerHTML = `<span class="spin"></span>Server waking… ${s}s`;
+      try { await api("/api/health", {}, 8000); return online(); } catch(e){ await sleep(2500); }
     }
+    st.innerHTML = `<span class="err">Factory server unreachable.</span>`;
+    $("wakemsg").innerHTML = `The live server isn't answering right now. Everything else on this site works; the same pipeline runs offline with <code>docker run --rm thirdangle</code>. <button class="retry" id="wakeretry">Retry</button>`;
+    $("wakeretry").onclick = () => wake();
+    return false;
+  } finally { clearInterval(tipTimer); }
+}
+function online(){
+  apiUp = true;
+  $("wakebar").style.width = "100%";
+  setTimeout(() => { $("wake").style.display = "none"; }, 600);
+  $("apistatus").innerHTML = `<span style="color:var(--good)">●</span> Factory online`;
+  if (premadeShown){
+    $("f-premade").innerHTML = `The factory is online. This is still the ready-made task — <button class="retry" id="genown">Generate your own →</button>`;
+    $("genown").onclick = () => generate();
   }
-  st.innerHTML = `<span class="err">Factory server unreachable right now.</span> The gallery, leaderboard and run-a-model tabs still work; the same pipeline runs locally with <code>docker run --rm thirdangle</code>.`;
-  return false;
+  return true;
 }
 
 /* ---------- controls ---------- */
 const famSel = $("f-family");
 famSel.innerHTML = Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("");
-const setDesc = () => { $("f-desc").textContent = FAMILIES[famSel.value][1]; };
+const setDesc = () => { $("f-desc").textContent = FAMILIES[famSel.value][1]; updateExpect(); };
 famSel.onchange = setDesc;
+$("f-medium").onchange = updateExpect;
 let level = 2, batchLevels = "2";
 document.querySelectorAll("#f-level button").forEach(b => b.onclick = () => {
-  level = +b.dataset.l; document.querySelectorAll("#f-level button").forEach(x => x.classList.toggle("sel", x === b)); });
+  level = +b.dataset.l; document.querySelectorAll("#f-level button").forEach(x => x.classList.toggle("sel", x === b)); updateExpect(); });
 document.querySelectorAll("#b-per button").forEach(b => b.onclick = () => {
   batchLevels = b.dataset.lv; document.querySelectorAll("#b-per button").forEach(x => x.classList.toggle("sel", x === b)); });
 $("f-dice").onclick = () => { $("f-seed").value = rnd(); };
@@ -85,34 +251,68 @@ const hashQ = new URLSearchParams((location.hash.split("?")[1]) || "");
 if (FAMILIES[hashQ.get("family")]) famSel.value = hashQ.get("family");
 if (["1","2","3","4"].includes(hashQ.get("level"))) document.querySelector(`#f-level button[data-l="${hashQ.get("level")}"]`).click();
 if (["clean","photocopy","photo"].includes(hashQ.get("medium"))) $("f-medium").value = hashQ.get("medium");
+if (hashQ.get("seed") || hashQ.get("level") || hashQ.get("medium")) $("f-more").open = true;
 $("f-seed").value = /^\d+$/.test(hashQ.get("seed") || "") ? hashQ.get("seed") : rnd();
 $("b-seed").value = rnd();
 setDesc();
 
+/* ---------- ready-made item while the server wakes ---------- */
+async function loadPremade(){
+  try {
+    const g = await (await fetch("factory_data/gallery.json")).json();
+    if (current) return;
+    const x = g[Math.floor(Math.random() * Math.min(5, g.length))];
+    premadeShown = true;
+    const item = { id: x.id, family: x.family, level: x.level, seed: x.seed, question: x.question, options: x.options,
+                   answer: x.answer, certificate: x.certificate, dials: { medium: "clean" }, image_sha256: "", imageUrl: x.image };
+    current = { item, gates: null, params: { family: x.family, level: x.level, medium: "clean" }, premade: true };
+    renderItem({ item, gates: null }, null, true);
+    $("f-premade").style.display = "block";
+    $("f-premade").innerHTML = apiUp
+      ? `A ready-made certified task from the frozen v4 set. <button class="retry" id="genown">Generate your own →</button>`
+      : "While the server wakes: a ready-made certified task from the frozen v4 set. Guess, then reveal — you can generate your own in a moment.";
+    const g2 = $("genown"); if (g2) g2.onclick = () => generate();
+  } catch(e){}
+}
+
 /* ---------- 01 generate ---------- */
-$("f-gen").onclick = generate;
+$("f-gen").onclick = () => generate();
 async function generate(){
   const btn = $("f-gen"), st = $("f-status");
   if (!/^\d+$/.test($("f-seed").value)) $("f-seed").value = rnd();
   const params = { family: famSel.value, level, seed: $("f-seed").value, medium: $("f-medium").value };
-  btn.disabled = true; st.innerHTML = `<span class="spin"></span>${apiUp ? "Generating, rendering and certifying…" : "Waiting for the factory server…"}`;
+  btn.disabled = true; st.innerHTML = "";
+  let pipe = null;
   try {
-    if (!apiUp && !(await wake())) throw new Error("factory server unreachable");
+    if (!apiUp){ st.innerHTML = `<span class="spin"></span>Waiting for the server to wake…`; if (!(await wake())) throw new Error("Couldn't reach the factory server."); }
+    const ms = expectedMs(params.family, params.level, params.medium);
+    st.innerHTML = `<span class="spin"></span>Making the task live${ms >= 5000 ? ` — about ${Math.round(ms / 1000)} s for this one` : ""}…`;
+    pipe = pipelineStart(ms);
     const t0 = performance.now();
     const d = await api("/api/generate", params);
+    pipe.done(d.passed, d.passed ? `Certified in ${(d.timing.generate_s + d.timing.gates_s).toFixed(2)} s on the server. No AI model was involved at any step.` : null);
     current = { ...d, params };
-    renderItem(d, Math.round(performance.now() - t0));
+    premadeShown = false; $("f-premade").style.display = "none";
+    renderItem(d, Math.round(performance.now() - t0), false);
     st.textContent = "";
     $("f-faults").innerHTML = "";
-  } catch(e){ st.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    markStep(1);
+  } catch(e){
+    if (pipe) pipe.fail("The request didn't finish — nothing was certified.");
+    st.innerHTML = `<span class="err">${esc(e.message)}</span><button class="retry" id="f-retry">Retry</button>`;
+    $("f-retry").onclick = () => { apiUp = false; generate(); };
+  }
   btn.disabled = false;
 }
 
-function renderItem(d, ms){
+function renderItem(d, ms, premade){
   const it = d.item;
-  $("f-out").style.display = "block"; $("f-faultcard").style.display = "block";
-  $("f-img").src = "data:image/png;base64," + it.image_png_b64;
-  $("f-meta").innerHTML = `${esc(it.id)} · seed ${it.seed} · ${esc(it.dials.medium || "clean")}<br>sha256 ${it.image_sha256}`;
+  $("f-out").style.display = "block";
+  $("f-faultcard").style.display = premade ? "none" : "block";
+  $("f-img").src = it.imageUrl || ("data:image/png;base64," + it.image_png_b64);
+  $("f-img").alt = `Engineering drawing: ${FAMILIES[it.family][0]}, level ${it.level}`;
+  $("f-caption").textContent = CAPTIONS[it.family] || "";
+  $("f-meta").innerHTML = `${esc(it.id)} · seed ${it.seed} · ${esc(it.dials.medium || "clean")}${it.image_sha256 ? `<br>sha256 ${it.image_sha256}` : ""}`;
   $("f-q").textContent = it.question;
   const opts = $("f-opts"); opts.innerHTML = ""; $("f-ans").style.display = "none"; $("f-int").value = "";
   let pick = null;
@@ -123,39 +323,53 @@ function renderItem(d, ms){
     b.onclick = () => { pick = o; opts.querySelectorAll("button").forEach(x => x.classList.toggle("pick", x === b)); };
     opts.appendChild(b);
   });
-  $("f-reveal").onclick = () => {
-    const yours = choice ? pick : ($("f-int").value.trim() || null);
-    opts.querySelectorAll("button").forEach(x => {
-      x.classList.toggle("gold", x.textContent === it.answer);
-      x.classList.toggle("wrongpick", x.textContent === yours && yours !== it.answer);
-    });
-    const verdict = yours === null ? "" : (String(yours) === it.answer
-      ? `<div style="color:var(--good);font-weight:600">You got it right.</div>`
-      : `<div style="color:var(--bad);font-weight:600">You said ${esc(yours)} — not quite.</div>`);
-    $("f-ans").innerHTML = `<div class="muted">Certified answer</div><div class="answer">${esc(it.answer)}</div>${verdict}
-      <div class="muted" style="margin-top:4px">Computed from the geometry that drew the picture, then re-derived independently (see the certificate below). No model was asked.</div>`;
-    $("f-ans").style.display = "block";
-    $("f-cert").classList.remove("hidden");
-  };
-  $("f-gates").innerHTML = d.gates.map(g => `<li><span class="tick ${g.passed ? "ok" : "no"}">${g.passed ? "✓ PASS" : "✗ FAIL"}</span>
-    <span><b>${g.gate}</b> ${esc(g.what)}${g.detail ? `<br><span class="err">${esc(g.detail)}</span>` : ""}</span></li>`).join("");
-  $("f-timing").innerHTML = `Generated in ${d.timing.generate_s}s, gates in ${d.timing.gates_s}s (round trip ${ms} ms). <b>Model calls: 0.</b>`;
+  $("f-reveal").onclick = () => reveal(it, choice ? pick : ($("f-int").value.trim() || null));
+  if (d.gates){
+    $("f-gates").innerHTML = d.gates.map(g => `<li><span class="tick ${g.passed ? "ok" : "no"}">${g.passed ? "✓ PASS" : "✗ FAIL"}</span>
+      <span><b>${g.gate}</b> ${esc(g.what)}${g.detail ? `<br><span class="err">${esc(g.detail)}</span>` : ""}</span></li>`).join("");
+    $("f-timing").innerHTML = `Generated in ${d.timing.generate_s}s, gates in ${d.timing.gates_s}s. <b>AI model calls: 0.</b>`;
+  } else {
+    $("f-gates").innerHTML = `<li><span class="tick ok">✓ PASS</span><span>All three gates passed in the frozen v4 gate run (200 / 200 tasks, <code>runs/gates_v4.json</code>). Generate your own to watch them run live.</span></li>`;
+    $("f-timing").innerHTML = "";
+  }
   $("f-cert").classList.add("hidden");
   $("f-cert").innerHTML = `<p class="muted certnote">Hidden until you reveal the answer — it gives it away.</p><table class="cert"><tbody>${Object.entries(it.certificate).map(([k, v]) =>
     `<tr><td>${esc(k)}</td><td>${esc(JSON.stringify(v))}</td></tr><tr><td colspan="2" class="why">${esc(CERT_WHY[k] || "")}</td></tr>`).join("")}</tbody></table>`;
   renderModelBars(it.family);
 }
 
+function reveal(it, yours){
+  const opts = $("f-opts");
+  opts.querySelectorAll("button").forEach(x => {
+    x.classList.toggle("gold", x.textContent === it.answer);
+    x.classList.toggle("wrongpick", x.textContent === yours && yours !== it.answer);
+  });
+  let you = "";
+  if (yours !== null && yours !== undefined){
+    const right = String(yours) === it.answer;
+    const off = (!right && /^-?\d+$/.test(String(yours)) && /^\d+$/.test(it.answer)) ? ` (off by ${Math.abs(+yours - +it.answer)})` : "";
+    you = `<div class="vline" style="color:${right ? "var(--good)" : "var(--bad)"};font-weight:600">You said ${esc(yours)} ${right ? "✓ right" : "✗" + off}</div>`;
+  }
+  const rows = (FAMSTATS && FAMSTATS[it.family]) || [];
+  const models = rows.length ? `<div class="vline"><b>AI models on tasks like this:</b> ${rows.map(r => `${esc(r.label)} ${r.correct}/${r.n}`).join(" · ")}</div>` : "";
+  $("f-ans").innerHTML = `<div class="muted">Certified answer</div><div class="answer">${esc(it.answer)}</div>${you}
+    <div class="vline"><b>Proof:</b> ${proofLine(it.family, it.certificate)}</div>${models}
+    ${TAKEAWAY[it.family] ? `<div class="take">${esc(TAKEAWAY[it.family])}</div>` : ""}`;
+  $("f-ans").style.display = "block";
+  $("f-cert").classList.remove("hidden");
+  markStep(1); markStep(2);
+}
+
 async function renderModelBars(fam){
   const el = $("f-models");
   try { FAMSTATS = FAMSTATS || await (await fetch("factory_data/family_stats.json")).json(); } catch(e){ el.textContent = "—"; return; }
   const rows = FAMSTATS[fam] || [];
-  if (!rows.length){ el.innerHTML = `<p class="muted">No recorded runs for this family.</p>`; return; }
+  if (!rows.length){ el.innerHTML = `<p class="muted">No recorded runs for this puzzle type.</p>`; return; }
   el.innerHTML = rows.map(r => { const p = r.correct / r.n;
     return `<div class="mbar"><span>${esc(r.label)}</span><span class="t"><i style="width:${(p*100).toFixed(1)}%;background:${MODEL_HEX[r.model]}"></i></span>
       <span class="v">${r.correct}/${r.n}</span></div>`; }).join("") +
-    `<p class="muted" style="margin-top:6px">Frozen ${esc(rows[0].set)} set, certified items like this one, every call tool-use-checked.${
-      rows[0].set !== "v4" ? " Gemini's runs on this family predate the tool-use check and are left out." : ""}</p>`;
+    `<p class="muted" style="margin-top:6px">Frozen ${esc(rows[0].set)} set, certified tasks like this one, every call checked for tool use (no Python, no image tools).${
+      rows[0].set !== "v4" ? " Gemini's runs on this type predate that check and are left out." : ""}</p>`;
 }
 
 $("f-link").onclick = async () => {
@@ -168,26 +382,32 @@ $("f-link").onclick = async () => {
 };
 $("f-json").onclick = () => {
   if (!current) return;
-  const { image_png_b64, ...rest } = current.item;
+  const { image_png_b64, imageUrl, ...rest } = current.item;
   const blob = new Blob([JSON.stringify({ ...rest, gates: current.gates }, null, 1)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${rest.id}-seed${rest.seed}.json`; a.click();
 };
 
 /* ---------- 02 faults ---------- */
-const KIND = { wrong_answer: "Wrong answer key", swapped_image: "Swapped image", tampered_certificate: "Tampered certificate" };
+const KIND = { wrong_answer: ["Wrong answer key", "G2 rebuilds the task from its seed and gets a different answer."],
+               swapped_image: ["Swapped image", "G1 checks the image's fingerprint (SHA-256) against the record."],
+               tampered_certificate: ["Tampered proof", "G3 recomputes the proof and it no longer matches."] };
 $("f-fault").onclick = async () => {
-  if (!current) return;
+  if (!current || current.premade) return;
   const btn = $("f-fault"); btn.disabled = true;
-  $("f-faults").innerHTML = `<p class="statusline"><span class="spin"></span>Corrupting three copies and re-running the gates…</p>`;
+  $("f-faults").innerHTML = `<p class="statusline"><span class="spin"></span>Making three corrupted copies and running the gates on each…</p>`;
   try {
     const p = current.params;
     const d = await api("/api/faults", { family: p.family, level: p.level, seed: current.item.seed, medium: p.medium });
-    $("f-faults").innerHTML = `<div class="banner ${d.caught === d.total ? "good" : "bad"}">${d.caught} / ${d.total} corrupted copies rejected by the gates</div>
-      <table><thead><tr><th>Corruption</th><th>What changed</th><th>Result</th></tr></thead><tbody>${d.faults.map(f =>
-      `<tr><td class="name">${KIND[f.kind]}</td><td>${esc(f.change)}</td><td class="${f.caught ? "ok" : "bad"}">${f.caught
-        ? "Rejected — " + esc(f.by[0]) : "NOT caught"}</td></tr>`).join("")}</tbody></table>
-      <p class="muted" style="margin-top:8px">Across the frozen v4 set the same check catches 15 / 15 injected faults (<code>runs/gates_v4.json</code>).</p>`;
-  } catch(e){ $("f-faults").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    $("f-faults").innerHTML = `<div class="banner ${d.caught === d.total ? "good" : "bad"}">${d.caught} / ${d.total} corrupted copies rejected — a bad task can't sneak into the dataset</div>
+      <table><thead><tr><th>Corruption</th><th>What we changed</th><th>Result</th></tr></thead><tbody>${d.faults.map(f =>
+      `<tr><td class="name">${KIND[f.kind][0]}</td><td>${esc(f.change)}</td><td class="${f.caught ? "ok" : "bad"}">${f.caught
+        ? "REJECTED by " + esc(f.by[0].split(":")[0]) : "NOT caught"}<br><span class="muted" style="font-family:'IBM Plex Sans',sans-serif">${f.caught ? esc(KIND[f.kind][1]) : ""}</span></td></tr>`).join("")}</tbody></table>
+      <p class="muted" style="margin-top:8px">Across the frozen 200-task v4 set the same check catches 15 / 15 injected faults (<code>runs/gates_v4.json</code>).</p>`;
+    markStep(3);
+  } catch(e){
+    $("f-faults").innerHTML = `<p class="err">${esc(e.message)} <button class="retry" id="fault-retry">Retry</button></p>`;
+    $("fault-retry").onclick = () => $("f-fault").click();
+  }
   btn.disabled = false;
 };
 
@@ -196,26 +416,34 @@ $("b-run").onclick = async () => {
   const btn = $("b-run"), st = $("b-status");
   if (!/^\d+$/.test($("b-seed").value)) $("b-seed").value = rnd();
   const seed = $("b-seed").value, nlev = batchLevels.split(",").length, n = 10 * nlev;
+  const estS = nlev > 1 ? 75 : 15;
   btn.disabled = true; $("b-out").style.display = "none";
   const t0 = Date.now();
-  const tick = setInterval(() => { st.innerHTML = `<span class="spin"></span>Building ${n} items across 10 families × ${nlev} level${nlev > 1 ? "s" : ""}, then gating every one… ${Math.round((Date.now()-t0)/1000)}s`; }, 500);
+  const tick = setInterval(() => {
+    const s = (Date.now() - t0) / 1000, k = Math.min(n - 1, Math.floor(n * s / estS));
+    st.innerHTML = `<span class="spin"></span>Building and gating item ~${k + 1} / ${n} (about ${estS} s in total on the free server). Every item is generated and checked — none skipped.${nlev > 1 ? " You can explore other tabs meanwhile." : ""}`;
+  }, 500);
   try {
-    if (!apiUp && !(await wake())) throw new Error("factory server unreachable");
+    if (!apiUp && !(await wake())) throw new Error("Couldn't reach the factory server.");
     const d = await api("/api/batch", { seed, per_level: 1, levels: batchLevels }, 300000);
     clearInterval(tick); st.textContent = "";
     $("b-stats").innerHTML = [
       [`${d.passed}/${d.n}`, "Items passed G1–G3"], [d.identical_images, "Duplicate images"],
-      [d.timing.items_per_min, "Items / minute (free tier)"], ["0 · $0", "Model calls · cost"],
+      [d.timing.items_per_min, "Items / minute (free server)"], ["0 · $0", "AI model calls · cost"],
     ].map(([b, l]) => `<div class="stattile"><div class="big">${b}</div><div class="lbl">${l}</div></div>`).join("");
     $("b-dsfail").innerHTML = d.dataset_failures.length
       ? `<div class="banner bad">Dataset gates: ${d.dataset_failures.map(esc).join("; ")}</div>`
-      : `<div class="banner good">Dataset gates passed: no duplicate images (answer balance is checked on full-size sets, e.g. the frozen v4). Master seed ${d.seed} rebuilds this exact set.</div>`;
+      : `<div class="banner good">No duplicate images. Master seed ${d.seed} rebuilds this exact set, byte for byte.</div>`;
     $("b-zip").href = `${API}/api/download?${new URLSearchParams({ seed: d.seed, per_level: 1, levels: batchLevels })}`;
     $("b-thumbs").innerHTML = d.items.map(t => `<div class="thumb" title="${esc(t.id)} — answer ${esc(t.answer)}">
       <img class="zoomable" src="data:image/png;base64,${t.image_png_b64}" alt="${esc(t.id)}"><span class="${t.passed ? "ok" : "no"}">${t.passed ? "✓" : "✗"}</span>
       <div class="cap">${esc(t.family)} L${t.level} · ${esc(t.answer)}</div></div>`).join("");
     $("b-out").style.display = "block";
-  } catch(e){ clearInterval(tick); st.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  } catch(e){
+    clearInterval(tick);
+    st.innerHTML = `<span class="err">${esc(e.message)}</span><button class="retry" id="b-retry">Retry</button>`;
+    $("b-retry").onclick = () => { apiUp = false; $("b-run").click(); };
+  }
   btn.disabled = false;
 };
 
@@ -231,12 +459,12 @@ async function loadGallery(){
     <div>
       <div><span class="pill">${esc(FAMILIES[x.family] ? FAMILIES[x.family][0].split(" — ")[0] : x.family)}</span><span class="pill">L${x.level}</span><span class="pill">seed ${x.seed}</span></div>
       <p class="q" style="margin-top:8px">${esc(x.question)}</p>
-      <table><thead><tr><th>Model</th><th>Said</th><th>Confidence</th></tr></thead><tbody>
-        <tr><td class="name"><b>Certified answer</b></td><td class="ok">${esc(x.answer)}</td><td>proof ↓</td></tr>
+      <table><thead><tr><th>Who</th><th>Said</th><th>Confidence</th></tr></thead><tbody>
+        <tr><td class="name"><b>Certified answer</b></td><td class="ok">${esc(x.answer)}</td><td>proved</td></tr>
         ${x.models.map(m => `<tr><td class="name">${esc(m.label)}</td><td class="${m.correct ? "ok" : "bad"}">${esc(m.pred ?? "—")}</td>
           <td class="${!m.correct && m.confidence >= 80 ? "conf-hi" : ""}">${m.confidence ?? "–"}%</td></tr>`).join("")}
       </tbody></table>
-      <p class="meta">certificate ${esc(JSON.stringify(x.certificate))}</p>
+      <p class="meta"><b>Proof:</b> ${proofLine(x.family, x.certificate)}</p>
       <p style="margin-top:6px;font-size:.85em"><a href="#factory?family=${x.family}&level=${x.level}" class="regen" data-f="${x.family}" data-l="${x.level}">Generate a fresh one of these in the live factory →</a></p>
     </div></div>`).join("");
   el.querySelectorAll("a.regen").forEach(a => a.onclick = e => {
@@ -249,4 +477,4 @@ async function loadGallery(){
 /* ---------- boot ---------- */
 const startView = location.hash.slice(1).split("?")[0];
 showView(startView || "factory");
-wake().then(ok => { if (ok && (startView === "factory" || !startView)) generate(); });
+wake().then(ok => { if (ok && (startView === "factory" || !startView) && !premadeShown) generate(); });
