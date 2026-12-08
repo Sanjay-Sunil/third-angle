@@ -39,6 +39,22 @@ priority order, how to do each task, and the traps we already fell into.
 | U6 Picture tiles | Done: 10 square thumbnails with names, single select (keyboard arrows work), 1 row on desktop, 3 per row on phones |
 | U10 60-s tour, T5 extras | **Not started** (optional) |
 
+**Full test suite (8 Dec, about 15:00 IST):**
+- `python scripts/e2e_live.py` (Playwright against the live site): **51/51 pass.** It covers every tab and
+  button, all 10 puzzle types generated live, faults 3/3, a 10/10 batch with the zip, the gallery, the
+  leaderboard, every image and link, phone layout, and the server-asleep banner.
+- `python scripts/e2e_byok.py` (Playwright, Run-a-model tab with simulated provider replies, against
+  `node scripts/dev_server.js`): **32/32.**
+- Real keys through the deployed `/api/evaluate`:
+  - Anthropic Haiku 4.5 and Opus 5.5 answer correctly. Opus needed the token budget raised from 2000 to
+    3500; it had run out before its ANSWER line.
+  - Gemini 4 Hydrogen answered, but Google returned many "503 high demand" errors, and Hydrogen often
+    runs past the 50 s limit on bolt circles and routing. Each such row is labelled and the run continues.
+  - Wrong model name, non-vision model and bad key all give the correct message.
+- **Key setup for the next test:** in `.env` (git-ignored) the Gemini key is currently invalid, the Anthropic
+  key is stored as `ANTROPIC_API_KEY` (typo; `scripts/byok_live.js` expects `ANTHROPIC_API_KEY`), and
+  `GPT_API_KEY` is empty (expected name: `OPENAI_API_KEY`). GPT is untested with a real key.
+
 **Tested live on 8 Dec, after the restyle:** the full flow on the real Vercel + Render servers: generate,
 reveal + verdict, glossary, 3/3 faults, guide completes, spot L4, a 10/10 batch, no JS errors. Bad-key handling
 on Run-a-model works ("That API key was rejected…"). **Still untested:** a run with a real API key; a
