@@ -82,8 +82,36 @@ def gallery(v4_rows, per_family=3):
     return picked
 
 
+def tiles(size=240):
+    """One small, recognisable thumbnail per puzzle type for the factory's picker (L1, fixed seed)."""
+    import tempfile
+    from PIL import Image
+    from thirdangle.families import count, match, mirror
+    from thirdangle.generate import FAMILIES, SIMPLE
+    (OUT / "tiles").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as d:
+        for fam in FAMILIES:
+            if fam == "mirror":
+                it = mirror.make(11, 1, "mirror", Path(d), 0)
+            elif fam == "match":
+                it = match.make(11, 1, Path(d), 0)
+            elif fam == "count":
+                it = count.make(11, 2, Path(d), 0, "third")
+            else:
+                it = SIMPLE[fam].make(11, 1, Path(d), 0)
+            im = Image.open(Path(d) / it.image).convert("L")
+            bbox = Image.eval(im, lambda v: 255 - v).getbbox()  # trim the white margin so the drawing fills the tile
+            if bbox:
+                im = im.crop(bbox)
+            im.thumbnail((size - 16, size - 16), Image.LANCZOS)
+            canvas = Image.new("L", (size, size), 255)
+            canvas.paste(im, ((size - im.width) // 2, (size - im.height) // 2))
+            canvas.save(OUT / "tiles" / f"{fam}.png", optimize=True)
+
+
 def main():
     (OUT / "gallery").mkdir(parents=True, exist_ok=True)
+    tiles()
     all_rows = list(rows())
     (OUT / "family_stats.json").write_text(json.dumps(family_stats(all_rows), indent=1))
     g = gallery([r for r in all_rows if r["set"] == "v4"])

@@ -36,7 +36,8 @@ priority order, how to do each task, and the traps we already fell into.
 | T3 Innodata panel | Done: "How a data team would use this" (cost, throughput, adding a skill, export, held-out sets, honest closing-the-loop result) |
 | T4 Finale prep | Script and Q&A written: **`docs/FINALE.md`**. Still to do: ask Hack2Skill the slot format, rehearse, record a 60 s screen capture, download the video |
 | T4b UI restyle | **Done differently:** the whole site now uses the Artificial Analysis design language (white layout, serif hero, capsule nav, three headline chart cards, pill tabs, vendor colours). The dark "Lab" reference was dropped |
-| U6 Picture tiles, U10 60-s tour, T5 extras | **Not started** (optional) |
+| U6 Picture tiles | Done: 10 square thumbnails with names, single select (keyboard arrows work), 1 row on desktop, 3 per row on phones |
+| U10 60-s tour, T5 extras | **Not started** (optional) |
 
 **Tested live on 8 Dec, after the restyle:** the full flow on the real Vercel + Render servers: generate,
 reveal + verdict, glossary, 3/3 faults, guide completes, spot L4, a 10/10 batch, no JS errors. Bad-key handling

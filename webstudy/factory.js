@@ -235,7 +235,25 @@ function online(){
 /* ---------- controls ---------- */
 const famSel = $("f-family");
 famSel.innerHTML = Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("");
-const setDesc = () => { $("f-desc").textContent = FAMILIES[famSel.value][1]; updateExpect(); };
+// picture tiles: one square per puzzle type, single select (the hidden <select> stays the source of truth)
+const SHORT = { boltcircle: "Bolt circle", routing: "Pipe routing", spot: "Spot the error", scale: "Scale reading",
+  impossible: "Impossible figure", mirror: "Mirror or rotation", match: "Match drawing to part", count: "Count hidden cubes",
+  section: "Section view", assembly: "Assembly fit" };
+$("f-tiles").innerHTML = Object.keys(FAMILIES).map(k => `<button type="button" class="tile" role="radio" aria-checked="false" data-f="${k}"
+  title="${esc(FAMILIES[k][0])}"><img src="factory_data/tiles/${k}.png" alt="" loading="lazy"><span>${SHORT[k]}</span></button>`).join("");
+const tileEls = [...document.querySelectorAll("#f-tiles .tile")];
+tileEls.forEach((b, i) => {
+  b.onclick = () => { famSel.value = b.dataset.f; setDesc(); };
+  b.onkeydown = e => {   // arrow keys move the selection, like a radio group
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault(); const n = tileEls[(i + d + tileEls.length) % tileEls.length]; n.click(); n.focus();
+  };
+});
+const setDesc = () => {
+  $("f-desc").textContent = FAMILIES[famSel.value][1]; updateExpect();
+  tileEls.forEach(b => { const on = b.dataset.f === famSel.value; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+};
 famSel.onchange = setDesc;
 $("f-medium").onchange = updateExpect;
 let level = 2, batchLevels = "2";
