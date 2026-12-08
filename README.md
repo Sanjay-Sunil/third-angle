@@ -68,6 +68,15 @@ those Gemini runs predate the tool-use check.
 Claude Opus 5.5 (tools off): v2 mirror 22/24 and match 70/97 (its count calls all errored and are not
 scored); v3 section 24/24 and assembly 9/24 (`runs/v2.jsonl`, `runs/v3.jsonl`).
 
+**Live prototype:** [thirdangle-study.vercel.app](https://thirdangle-study.vercel.app) opens on the **Factory**
+tab, which calls the real pipeline on a server ([`space/app.py`](space/app.py), deployed from
+[`Dockerfile.api`](Dockerfile.api) to Render; API docs at
+[third-angle-factory.onrender.com/api/docs](https://third-angle-factory.onrender.com/api/docs)). Pick any family,
+level, seed and medium to generate a task, see its solver certificate and gates G1-G3 run on it, corrupt it three
+ways and watch the gates reject each copy, or build and download a fresh gated set. A **Failure gallery** tab
+shows certified v4 items models got wrong at 80%+ confidence. The free server sleeps when idle; the page shows a
+wake-up countdown (about a minute) and everything else on the site works without it.
+
 **Try a model yourself:** [thirdangle-study.vercel.app](https://thirdangle-study.vercel.app) runs a model of
 your choice (paste a Claude, GPT or Gemini API key) against a sample of the certified v4 items, live in the
 browser, scored by the same parser as this report. Invalid keys and models that don't accept images are
