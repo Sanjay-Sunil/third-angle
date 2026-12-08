@@ -90,7 +90,7 @@ const STAGE_NOTE = [
   "Running the gates: right image, identical rebuild from the seed, proof holds. Fail any one and the task is discarded.",
   "Certified. No AI model was involved at any step.",
 ];
-const MODEL_HEX = { "claude:opus": "#1899D6", "agy:gemini-4-hydrogen-medium": "#46A302", "codex:gpt-6-luna": "#A259E6" };
+const MODEL_HEX = { "claude:opus": "#d97757", "agy:gemini-4-hydrogen-medium": "#1a73e8", "codex:gpt-6-luna": "#10a37f" };
 const $ = id => document.getElementById(id);
 const rnd = () => Math.floor(Math.random() * 1e6) + 1;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -474,7 +474,56 @@ async function loadGallery(){
   });
 }
 
+/* ---------- top navigation (keeps the tab state in sync) ---------- */
+function goView(v){
+  showView(v); history.replaceState(null, "", "#" + v);
+  document.querySelectorAll(".navpill a[data-go2]").forEach(a => a.classList.toggle("on", a.dataset.go2 === v));
+  document.querySelector(".tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.querySelectorAll("[data-go2]").forEach(a => a.onclick = e => { e.preventDefault(); goView(a.dataset.go2); });
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
+  document.querySelectorAll(".navpill a[data-go2]").forEach(a => a.classList.toggle("on", a.dataset.go2 === t.dataset.view))));
+
+/* ---------- headline charts: vertical bars, value inside the bar ---------- */
+const MODEL_LABEL = { "claude:opus": "Claude Opus 5.5", "agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen", "codex:gpt-6-luna": "GPT-6 Luna" };
+function vBars(svg, rows, fmt, max){
+  const W = 360, H = 220, padT = 14, padB = 44, bw = 64;
+  const plotH = H - padT - padB, gap = (W - rows.length * bw) / (rows.length + 1);
+  const NS = "http://www.w3.org/2000/svg";
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = "";
+  [0.25, 0.5, 0.75, 1].forEach(g => { const l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", 0); l.setAttribute("x2", W); l.setAttribute("y1", padT + plotH * (1 - g)); l.setAttribute("y2", padT + plotH * (1 - g));
+    l.setAttribute("class", "vb-grid"); svg.appendChild(l); });
+  rows.forEach((r, i) => {
+    const x = gap + i * (bw + gap), h = Math.max(2, plotH * r.value / max), y = padT + plotH - h;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", x); rect.setAttribute("y", y); rect.setAttribute("width", bw); rect.setAttribute("height", h);
+    rect.setAttribute("fill", r.color); rect.setAttribute("rx", 2); svg.appendChild(rect);
+    const inside = h > 26, t = document.createElementNS(NS, "text");
+    t.setAttribute("x", x + bw / 2); t.setAttribute("y", inside ? y + 18 : y - 6); t.setAttribute("text-anchor", "middle");
+    t.setAttribute("class", "vb-val" + (inside ? "" : " out")); t.textContent = fmt(r); svg.appendChild(t);
+    r.label.split(" ").reduce((acc, w) => { const last = acc[acc.length - 1];
+      if (last && (last + " " + w).length <= 12) acc[acc.length - 1] = last + " " + w; else acc.push(w); return acc; }, [])
+      .forEach((line, k) => { const lt = document.createElementNS(NS, "text");
+        lt.setAttribute("x", x + bw / 2); lt.setAttribute("y", padT + plotH + 16 + k * 13); lt.setAttribute("text-anchor", "middle");
+        lt.setAttribute("class", "vb-lab"); lt.textContent = line; svg.appendChild(lt); });
+  });
+}
+(async () => {
+  try {
+    const d = await (await fetch("factory_data/headline.json")).json();
+    const ids = Object.keys(d);
+    const rows = key => ids.map(m => ({ label: MODEL_LABEL[m] || m, color: MODEL_HEX[m], ...d[m], value: key(d[m]) }));
+    const byDesc = a => a.sort((x, y) => y.value - x.value);
+    vBars($("hl-acc"), byDesc(rows(v => v.correct / v.n)), r => Math.round(100 * r.value) + "%", 1);
+    vBars($("hl-bolt"), byDesc(rows(v => v.bolt_correct / v.bolt_n)), r => `${r.bolt_correct}/${r.bolt_n}`, 1);
+    vBars($("hl-cw"), rows(v => v.confident_wrong80).sort((x, y) => x.value - y.value), r => String(r.value),
+          Math.max(...ids.map(m => d[m].confident_wrong80)) * 1.1);
+  } catch(e){ $("hlcards").style.display = "none"; }
+})();
+
 /* ---------- boot ---------- */
 const startView = location.hash.slice(1).split("?")[0];
 showView(startView || "factory");
+document.querySelectorAll(".navpill a[data-go2]").forEach(a => a.classList.toggle("on", a.dataset.go2 === (startView || "factory")));
 wake().then(ok => { if (ok && (startView === "factory" || !startView) && !premadeShown) generate(); });

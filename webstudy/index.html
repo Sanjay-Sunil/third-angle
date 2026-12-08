@@ -3,23 +3,15 @@
 <title>Third Angle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400;1,8..60,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#EEF0EA; --card:#FBFCF8; --ink:#1E231D; --ink-soft:#4B5247; --muted:#7A8172;
-  --line:#D9DED0; --line-strong:#B9C0AC; --accent:#C8502A; --accent-soft:#F3DCCF;
-  --good:#3F7D1C; --bad:#C8502A;
-  --m-opus:#1899D6; --m-gemini:#46A302; --m-codex:#A259E6;
+  --paper:#f4f4f5; --card:#ffffff; --ink:#0a0a0a; --ink-soft:#3f3f46; --muted:#71717a;
+  --line:#ececef; --line-strong:#d9d9de; --accent:#7c3aed; --accent-soft:#ede9fe;
+  --good:#15803d; --bad:#dc2626;
+  --m-opus:#d97757; --m-gemini:#1a73e8; --m-codex:#10a37f;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,system-ui,sans-serif;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#15170F; --card:#1C1F16; --ink:#EDEFE6; --ink-soft:#C3C9B6; --muted:#8C9480;
-    --line:#333B29; --line-strong:#49543A; --accent:#E07248; --accent-soft:#3A2A20;
-    --good:#7FD24A; --bad:#E07248;
-    --m-opus:#5BC2F5; --m-gemini:#7FD24A; --m-codex:#C79BF0;
-    color-scheme: dark;
-  }
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
@@ -226,33 +218,166 @@ a.qm:hover{border-color:var(--accent);color:var(--accent)}
 .usetable td{vertical-align:top}.usetable td.name{white-space:nowrap;width:1%}.usetable td.why{font-family:"IBM Plex Sans",sans-serif;color:var(--ink-soft)}
 .retry{margin-left:8px;padding:5px 10px;font-size:.72rem}
 .expect{font:500 .78rem "IBM Plex Mono",monospace;color:var(--accent);margin-top:8px}
-</style></head><body><main>
 
-<div class="card">
-  <h1 class="mark">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4h16M4 20l16-16M12 20V8M20 20H8"/></svg>
+/* ===== Artificial-Analysis-style theme (layout language only; our own brand) ===== */
+body{background:#fff;font-family:var(--sans);font-size:15px;color:var(--ink)}
+main{max-width:1180px;padding:8px 20px 64px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;text-transform:none}
+h2{font-size:1.45rem;margin-bottom:6px}
+h3{font-size:1.05rem;color:var(--ink);letter-spacing:0;margin-bottom:6px}
+.card{border:1px solid var(--line-strong);border-radius:10px;padding:22px 24px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+label{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:500;color:var(--muted)}
+input,select{border-radius:8px;background:#fff;font-family:var(--sans)}
+button{font-family:var(--sans);text-transform:none;letter-spacing:0;font-weight:500;font-size:.88rem;border-radius:8px;border-color:var(--line-strong)}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink);border-radius:8px}
+button.primary:hover:not(:disabled){background:#27272a;border-color:#27272a}
+a{color:var(--ink);border-bottom:1px solid var(--line-strong)}
+a:hover{border-bottom-color:var(--ink)}
+.muted{color:var(--muted)}
+th{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.75rem;font-weight:600;color:var(--ink-soft);border-bottom:1px solid var(--line-strong);background:#fafafa}
+td{font-size:.86rem}
+.statrow,.familygrid{border-radius:10px;overflow:hidden}
+.stattile .big{font-family:var(--serif);font-weight:500;font-size:1.7rem}
+.stattile .lbl{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.75rem;font-weight:500}
+.banner{border-radius:8px}
+.note{border-radius:8px;border-left-color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:0;border-radius:999px;
+  padding:7px 14px 7px 10px;font-family:var(--serif);font-size:1rem}
+.brand svg{width:18px;height:18px}
+.brand:hover{border:0;opacity:.9}
+.navpill{display:flex;gap:2px;background:var(--paper);border-radius:999px;padding:4px}
+.navpill a{border:0;padding:6px 12px;border-radius:999px;font-size:.84rem;color:var(--ink-soft)}
+.navpill a:hover{background:#fff;color:var(--ink)}
+.navpill a.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.topcta{display:flex;gap:6px}
+.btn-dark,.btn-ghost{display:inline-flex;align-items:center;border-radius:8px;padding:8px 14px;font-size:.85rem;font-weight:500;border:1px solid var(--ink)}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#27272a;border-bottom-color:var(--ink)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-strong)}.btn-ghost:hover{border-color:var(--ink)}
+@media (max-width:860px){.navpill{display:none}}
+@media (max-width:480px){.topcta .btn-ghost{display:none}.topbar{padding:10px 16px}}
+/* hero */
+.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:40px;align-items:start;padding:42px 0 28px}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:22px;padding-top:26px}}
+.display{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,5.2vw,4rem);line-height:1.04;letter-spacing:-.025em;margin:0 0 16px}
+.display em{font-style:italic}
+.lede{font-size:1.05rem;color:var(--ink-soft);max-width:560px;margin:0 0 20px}
+.herocta{display:flex;gap:8px;flex-wrap:wrap}
+.newlist{display:flex;flex-direction:column}
+.newlist a{display:grid;grid-template-columns:1fr auto;border:0;border-top:1px solid var(--line);padding:14px 2px;gap:2px 10px}
+.newlist a:last-child{border-bottom:1px solid var(--line)}
+.newlist a:hover{background:#fafafa}
+.newlist .new{grid-column:1;font:600 .66rem var(--sans);letter-spacing:.06em;color:var(--accent)}
+.newlist b{grid-column:1;font-weight:500}
+.newlist small{grid-column:1;color:var(--muted);font-size:.84rem}
+.newlist i{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;color:var(--ink-soft)}
+/* headline chart cards */
+.hlcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 18px}
+@media (max-width:860px){.hlcards{grid-template-columns:1fr}}
+.hlcard{border:1px solid var(--line-strong);border-radius:10px;padding:16px 18px 10px;background:#fff}
+.sq{display:flex;align-items:center;gap:8px;font-size:1.25rem;margin:0}
+.sq::before{content:"";width:12px;height:12px;background:var(--sq,#7c3aed);flex:0 0 auto}
+.hlcard .sub{font-size:.75rem;color:var(--muted);margin:4px 0 6px}
+svg.vbars{width:100%;height:220px;display:block}
+.vb-val{font:600 12px var(--sans);fill:#fff}
+.vb-val.out{fill:var(--ink)}
+.vb-lab{font:500 11px var(--sans);fill:var(--ink-soft)}
+.vb-grid{stroke:var(--line);stroke-dasharray:2 3}
+/* evaluator table + tabs */
+.judgewrap .judges{margin:0 0 18px;border-radius:10px;background:#fafafa}
+.judges summary{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.86rem;font-weight:500}
+.tabs{display:inline-flex;border:0;background:var(--paper);border-radius:999px;padding:4px;gap:2px;margin:0 0 16px;overflow:visible;flex-wrap:wrap}
+.tab{flex:0 0 auto;border:0 !important;border-radius:999px;padding:8px 16px;font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.88rem;font-weight:500;background:transparent;color:var(--ink-soft)}
+.tab.sel{background:var(--ink);color:#fff}
+.live{font-family:var(--sans);border-radius:4px;background:#dc2626}
+/* factory pieces in the new language */
+.gstep{border-radius:10px;font-family:var(--sans)}
+.stage b{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.8rem}
+.stage.run i{border-color:var(--accent);background:var(--accent-soft)}
+.seg{border-radius:8px;background:var(--paper);border:0;padding:3px;gap:2px}
+.seg button{border-radius:6px;font-family:var(--sans);text-transform:none;letter-spacing:0;background:transparent;border:0 !important}
+.seg button.sel{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.more{border-radius:8px}.more summary{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.84rem;font-weight:500}
+.drawing{border-radius:8px}
+.verdict{border-radius:10px;background:#fafafa}
+.verdict .answer{font-family:var(--serif);font-weight:500}
+.premade,.tipcard{border-radius:8px}
+.expect{font-family:var(--sans);color:var(--accent)}
+.statusline,.wakemsg,.meta{font-family:var(--sans)}
+.pill{font-family:var(--sans);text-transform:none;letter-spacing:0;border-radius:999px;font-weight:500}
+a.btn{font-family:var(--sans);text-transform:none;letter-spacing:0;border-radius:8px;font-weight:500}
+.thumb{border-radius:6px;overflow:hidden}
+.gbox{border-radius:12px}
+.mbar .t{border-radius:3px;overflow:hidden}
+.legend{font-family:var(--sans)}
+.svglabel{font-family:Inter,sans-serif}.svgmuted{font-family:Inter,sans-serif}
+.tooltip{font-family:var(--sans);border-radius:6px}
+@media (max-width:560px){.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;border-radius:12px}}
+td.bad{color:var(--bad)}
+.gcard .meta{word-break:normal}
+.familygrid{background:var(--line)}
+.famcard:last-child:nth-child(odd){grid-column:1/-1}
+.opts button.wrongpick{background:var(--bad);border-color:var(--bad)}
+/* leaderboard rows get a vendor colour bar, AA-style */
+#table-overall td.name{border-left:3px solid transparent}
+</style></head><body><header class="topbar">
+  <a class="brand" href="#factory" data-go2="factory">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V4h16M4 20l16-16M12 20V8M20 20H8"/></svg>
     Third Angle
-  </h1>
-  <p class="lede">A visual task factory for engineering drawings. It generates a drawing from a seed, asks the
-    question a machinist must get right, <b>proves the answer with a solver — no model involved</b>, and measures
-    where frontier vision-language models break.</p>
+  </a>
+  <nav class="navpill">
+    <a href="#factory" data-go2="factory">Factory</a>
+    <a href="#gallery" data-go2="gallery">Failure gallery</a>
+    <a href="#board" data-go2="board">Leaderboard</a>
+    <a href="#byok" data-go2="byok">Run a model</a>
+    <a id="apidocs" href="#" target="_blank" rel="noopener">API</a>
+  </nav>
+  <div class="topcta">
+    <a class="btn-dark" href="https://youtu.be/0AGB5gMMv7U" target="_blank" rel="noopener">Demo video</a>
+    <a class="btn-ghost" href="https://github.com/Sanjay-Sunil/third-angle" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+<main>
+
+<section class="hero">
+  <div>
+    <h1 class="display">Engineering drawings that <em>prove</em> their own answers</h1>
+    <p class="lede">A visual task factory: it draws a new engineering-drawing puzzle from a seed, proves the answer with
+      maths — no AI model involved — and measures where frontier vision models break.</p>
+    <div class="herocta">
+      <a class="btn-dark" href="#factory" data-go2="factory" id="cta-try">Generate a task live ↗</a>
+      <a class="btn-ghost" href="#gallery" data-go2="gallery">See where models fail ↗</a>
+    </div>
+  </div>
+  <aside class="newlist">
+    <a href="#factory" data-go2="factory"><span class="new">LIVE</span><b>Factory</b><small>Generate, prove and try to break a task — in your browser</small><i>↗</i></a>
+    <a href="#gallery" data-go2="gallery"><span class="new">NEW</span><b>Failure gallery</b><small>Certified tasks frontier models got wrong while 80%+ sure</small><i>↗</i></a>
+    <a href="#byok" data-go2="byok"><span class="new">TRY</span><b>Run your model</b><small>Bring an API key and test any vision model on the certified set</small><i>↗</i></a>
+  </aside>
+</section>
+
+<section class="hlcards" id="hlcards">
+  <div class="hlcard"><h3 class="sq" style="--sq:#7c3aed">Overall accuracy</h3><p class="sub">200 certified tasks · 5 puzzle types · higher is better</p><svg class="vbars" id="hl-acc"></svg></div>
+  <div class="hlcard"><h3 class="sq" style="--sq:#eab308">Bolt-circle counting</h3><p class="sub">40 tasks, 61–140 holes · higher is better</p><svg class="vbars" id="hl-bolt"></svg></div>
+  <div class="hlcard"><h3 class="sq" style="--sq:#ea580c">Confidently wrong</h3><p class="sub">Wrong answers given with 80%+ confidence · lower is better</p><svg class="vbars" id="hl-cw"></svg></div>
+</section>
+
+<div class="judgewrap">
   <details class="judges">
     <summary>For evaluators — where each judging criterion is evidenced</summary>
     <table><thead><tr><th>Criterion</th><th>Where to see it</th></tr></thead><tbody>
       <tr><td class="name">Implementation 25%</td><td class="why">Factory tab: every button runs the repo's Python pipeline on a live server (API docs linked above). Same code ships as a one-command Docker run for judges.</td></tr>
       <tr><td class="name">Validity 25%</td><td class="why">Every answer comes from the geometry and is re-derived by an independent solver (CP-SAT, pixel recount, geometry walk). Gates G1–G3 run live on each item; "Try to break it" shows corrupted copies rejected. Frozen v4: all 200 items rebuild from their seeds, 15/15 injected faults caught, every model call checked for tool use.</td></tr>
-      <tr><td class="name">Variation 20%</td><td class="why">10 task families × 4 difficulty levels × 3 media (clean, photocopy, phone photo), unlimited seeds. "Run the factory at scale" builds and gates a fresh 40–80 item set in one click.</td></tr>
+      <tr><td class="name">Variation 20%</td><td class="why">10 task families × 4 difficulty levels × 3 media (clean, photocopy, phone photo), unlimited seeds. "Run the factory at scale" builds and gates a fresh 10–40 item set in one click.</td></tr>
       <tr><td class="name">Originality 15%</td><td class="why">Engineering drawings: orthographic views, mental rotation, mirror-image parts, hidden cubes, with proofs rather than model-checked labels.</td></tr>
       <tr><td class="name">Impact 15%</td><td class="why">Failure gallery and leaderboard: on bolt circles Gemini 4 Hydrogen scores 1/40 and GPT-6 Luna 3/40; 130 of 297 wrong answers came with 80%+ confidence. Sets download as JSONL + images for any eval or training pipeline.</td></tr>
     </tbody></table>
   </details>
-  <p class="links"><a href="https://youtu.be/0AGB5gMMv7U" target="_blank" rel="noopener">Demo video (9:31)</a>
-    <span class="dot">·</span> <a href="https://github.com/Sanjay-Sunil/third-angle" target="_blank" rel="noopener">Source on GitHub</a>
-    <span class="dot">·</span> <a id="apidocs" href="#" target="_blank" rel="noopener">Factory API docs</a>
-    <span class="dot">·</span> <a href="/quiz">Human quiz</a></p>
 </div>
 
-<div class="tabs">
+<div class="tabs" role="tablist">
   <div class="tab sel" data-view="factory">Factory <span class="live">live</span></div>
   <div class="tab" data-view="gallery">Failure gallery</div>
   <div class="tab" data-view="board">Leaderboard</div>
@@ -699,7 +824,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 
 /* ---------- Model leaderboard ---------- */
 const MCOLOR = { "claude:opus": "var(--m-opus)", "agy:gemini-4-hydrogen-medium": "var(--m-gemini)", "codex:gpt-6-luna": "var(--m-codex)" };
-const MCOLOR_HEX = { "claude:opus": "#1899D6", "agy:gemini-4-hydrogen-medium": "#46A302", "codex:gpt-6-luna": "#A259E6" };
+const MCOLOR_HEX = { "claude:opus": "#d97757", "agy:gemini-4-hydrogen-medium": "#1a73e8", "codex:gpt-6-luna": "#10a37f" };
 const tooltip = document.getElementById("tooltip");
 function showTip(evt, html){ tooltip.innerHTML = html; tooltip.style.display = "block";
   tooltip.style.left = Math.min(evt.clientX + 12, window.innerWidth - 240) + "px";
@@ -826,6 +951,8 @@ function renderOverall(overall, models){
     sorted.map((o,i) => [rankOf(i), byId[o.model].label, o.correct, o.n, pct1(o.acc), `${pct1(o.ci_lo)}–${pct1(o.ci_hi)}`]),
     1
   );
+  document.querySelectorAll("#table-overall tbody tr").forEach((tr, i) => {
+    const td = tr.children[1]; if (td) td.style.borderLeftColor = MCOLOR_HEX[sorted[i].model]; });
 }
 
 function renderFamily(byFamily, models, families){

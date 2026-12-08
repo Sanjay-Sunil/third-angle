@@ -1,0 +1,26 @@
+{
+ "agy:gemini-4-hydrogen-medium": {
+  "n": 200,
+  "correct": 73,
+  "wrong": 127,
+  "confident_wrong80": 99,
+  "bolt_correct": 1,
+  "bolt_n": 40
+ },
+ "claude:opus": {
+  "n": 200,
+  "correct": 146,
+  "wrong": 54,
+  "confident_wrong80": 1,
+  "bolt_correct": 30,
+  "bolt_n": 40
+ },
+ "codex:gpt-6-luna": {
+  "n": 200,
+  "correct": 84,
+  "wrong": 116,
+  "confident_wrong80": 30,
+  "bolt_correct": 3,
+  "bolt_n": 40
+ }
+}
