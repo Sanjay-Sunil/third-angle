@@ -1,0 +1,12 @@
+# Keeps the free Render factory API awake while evaluators may be looking (it sleeps after 15 min idle).
+# Limited to 07:30-23:30 IST, 8-20 Dec: the Render workspace's free services share 750 hours a month.
+name: keep factory warm
+on:
+  schedule:
+    - cron: "*/10 2-17 8-20 12 *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -m 90 https://third-angle-factory.onrender.com/api/health || true
