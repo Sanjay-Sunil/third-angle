@@ -18,6 +18,31 @@ priority order, how to do each task, and the traps we already fell into.
 6. Traps we already fell into
 7. Key numbers
 
+
+## Progress update (8 Dec, about 14:40 IST): read this first
+
+| Task | State |
+| --- | --- |
+| T1 Submit the form | **Team lead: submit https://thirdangle-study.vercel.app before 16:00.** It's live and tested |
+| T2 Cold start | **Done, free option:** `.github/workflows/keepwarm.yml` pings every 10 min, 07:30-23:30 IST, 8-20 Dec. Render Starter ($7) not bought; the account owner decides |
+| U1 Start-here guide | Done: 3 steps that tick off, with a closing link to the gallery |
+| U2 Plain explanations | Done: "What is this?" intro, plus "?" pop-ups for seed, level, image quality, gates, proof, faults |
+| U3 Live pipeline diagram | Done: 6 stages light up during a request; it settles on the real result |
+| U4 Waiting with explanations | Done: wake-up bar, rotating tips, a ready-made task to try while waiting; expected time shown for slow tasks; batch progress counter |
+| U5 Captions | Done: "What am I looking at?" for all 10 types |
+| U7 Verdict card | Done: answer, your guess (with "off by N"), the proof in words, model scores, a takeaway |
+| U8 Visual fault test | Partly done: each rejection names its gate and says why. The before/after image pairs are **not built** |
+| U9 Friendly errors + Retry | Done for generate, faults and batch |
+| T3 Innodata panel | Done: "How a data team would use this" (cost, throughput, adding a skill, export, held-out sets, honest closing-the-loop result) |
+| T4 Finale prep | Script and Q&A written: **`docs/FINALE.md`**. Still to do: ask Hack2Skill the slot format, rehearse, record a 60 s screen capture, download the video |
+| T4b UI restyle | **Done differently:** the whole site now uses the Artificial Analysis design language (white layout, serif hero, capsule nav, three headline chart cards, pill tabs, vendor colours). The dark "Lab" reference was dropped |
+| U6 Picture tiles, U10 60-s tour, T5 extras | **Not started** (optional) |
+
+**Tested live on 8 Dec, after the restyle:** the full flow on the real Vercel + Render servers: generate,
+reveal + verdict, glossary, 3/3 faults, guide completes, spot L4, a 10/10 batch, no JS errors. Bad-key handling
+on Run-a-model works ("That API key was rejected…"). **Still untested:** a run with a real API key; a
+measured cold-start time; Firefox and Safari.
+
 ---
 
 ## 1. Status: what is live
