@@ -1,0 +1,95 @@
+"""Build webstudy/explain_data/summary.json: the "Why it failed" tab's data file.
+
+Separate from webstudy/metrics_data/summary.json (the frozen v4 leaderboard, 3 models, 5
+families) -- this is the newer explainability study: Claude Haiku/Sonnet over all 10 families,
+the blank-image sanity check, and the count-family certificate-grading + causal-fix results.
+
+    python scripts/build_explain_data.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from thirdangle.eval.score import load, summarize  # noqa: E402
+from thirdangle.eval.certify_grade import grade_run, summarize as grade_summarize  # noqa: E402
+
+MODEL_META = {
+    "claude-api:claude-haiku-4-5-20251001": {"label": "Claude Haiku 4.5"},
+    "claude-api:claude-sonnet-5": {"label": "Claude Sonnet 5"},
+}
+FAMILIES = ["boltcircle", "routing", "count", "section", "assembly", "scale", "match", "mirror", "spot",
+            "impossible"]
+
+
+def family_table():
+    haiku = load(ROOT / "runs/full_haiku.jsonl")
+    sonnet = load(ROOT / "runs/full_sonnet.jsonl")
+    h = {r["family"]: r for r in summarize(haiku, keys=("model", "family"))}
+    s = {r["family"]: r for r in summarize(sonnet, keys=("model", "family"))}
+    return [{"family": f, "haiku_acc": (h[f]["acc"] if f in h else None), "haiku_n": h.get(f, {}).get("n", 0),
+              "sonnet_acc": (s[f]["acc"] if f in s else None), "sonnet_n": s.get(f, {}).get("n", 0)}
+             for f in FAMILIES]
+
+
+def blank_table():
+    blank = load(ROOT / "runs/full_blank.jsonl")
+    haiku = load(ROOT / "runs/full_haiku.jsonl")
+    sonnet = load(ROOT / "runs/full_sonnet.jsonl")
+    b = {(r["model"].split(":")[-1], r["family"]): r["acc"] for r in summarize(blank, keys=("model", "family"))}
+    h = {r["family"]: r["acc"] for r in summarize(haiku, keys=("model", "family"))}
+    s = {r["family"]: r["acc"] for r in summarize(sonnet, keys=("model", "family"))}
+    rows = []
+    for f in FAMILIES:
+        hr, hb = h.get(f), b.get(("claude-haiku-4-5-20251001", f))
+        sr, sb = s.get(f), b.get(("claude-sonnet-5", f))
+        gap = None
+        if hr is not None and hb is not None and sr is not None and sb is not None:
+            gap = ((hr - hb) + (sr - sb)) / 2
+        rows.append({"family": f, "haiku_real": hr, "haiku_blank": hb, "sonnet_real": sr, "sonnet_blank": sb,
+                      "avg_gap": gap})
+    rows.sort(key=lambda r: (r["avg_gap"] if r["avg_gap"] is not None else 99))
+    return rows
+
+
+def certificate_grading():
+    grades = grade_run(ROOT / "data/pilot", ROOT / "runs/count_decompose.jsonl")
+    return grade_summarize(grades)
+
+
+def causal_fix():
+    text = load(ROOT / "runs/count_text.jsonl")
+    image_haiku = load(ROOT / "runs/full_haiku.jsonl")  # not count-pilot scale; use count_decompose's own image acc
+    decompose = load(ROOT / "runs/count_decompose.jsonl")
+    img_acc = {r["model"]: r["acc"] for r in summarize(decompose, keys=("model",))}
+    text_acc = {r["model"]: r["acc"] for r in summarize(text, keys=("model",))}
+    rows = []
+    for m in ("claude:haiku", "claude:sonnet", "claude:opus"):
+        if m in img_acc or m in text_acc:
+            rows.append({"model": m, "own_perception_acc": img_acc.get(m), "given_correct_views_acc": text_acc.get(m)})
+    return rows
+
+
+def main(out_path: str = "webstudy/explain_data/summary.json") -> Path:
+    out = {
+        "generated_from": ["runs/full_haiku.jsonl", "runs/full_sonnet.jsonl", "runs/full_blank.jsonl",
+                           "runs/count_decompose.jsonl", "runs/count_text.jsonl"],
+        "models": [{"id": m, **MODEL_META[m]} for m in MODEL_META],
+        "families": FAMILIES,
+        "by_family": family_table(),
+        "blank_vs_real": blank_table(),
+        "certificate_grading": certificate_grading(),
+        "causal_fix": causal_fix(),
+    }
+    path = ROOT / out_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=1))
+    return path
+
+
+if __name__ == "__main__":
+    print("wrote", main())
