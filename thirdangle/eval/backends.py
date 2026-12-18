@@ -392,6 +392,45 @@ class OpenAIAPI(Backend):
         return Response(text=text, raw={"usage": d.get("usage")})
 
 
+class NvidiaAPI(Backend):
+    """NVIDIA's NIM catalogue (integrate.api.nvidia.com), OpenAI-compatible chat completions.
+    Key from NVIDIA_API_KEY / .env.
+
+    Nemotron's reasoning models default to an internal "thinking" pass that can consume the whole
+    max_tokens budget with nothing in `content` (finish_reason "length", reasoning_tokens ==
+    max_tokens, content None) -- the same failure shape as claude-api's extended thinking. NVIDIA's
+    fix is `chat_template_kwargs: {"thinking": False}`, which is NIM-specific, so this gets its own
+    backend rather than being bolted onto the generic openai-api one.
+    """
+    name = "nvidia-api"
+
+    def _call(self, prompt, image, extra_images=()):
+        import urllib.request
+        content = []
+        for eimg, cap in extra_images:
+            content.append({"type": "text", "text": cap})
+            data = base64.b64encode(Path(eimg).read_bytes()).decode()
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
+        content.append({"type": "text", "text": prompt})
+        if image is not None:
+            data = base64.b64encode(Path(image).read_bytes()).decode()
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
+        body = json.dumps({"model": self.model, "max_tokens": 3500, "chat_template_kwargs": {"thinking": False},
+                           "messages": [{"role": "user", "content": content}]}).encode()
+        req = urllib.request.Request(
+            "https://integrate.api.nvidia.com/v1/chat/completions", data=body,
+            headers={"Authorization": f"Bearer {_env_key('NVIDIA_API_KEY')}", "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                d = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return Response(text="", error=f"HTTP {e.code}: {e.read()[:200]!r}")
+        text = (d.get("choices") or [{}])[0].get("message", {}).get("content", "")
+        if not text:
+            return Response(text="", error=f"empty response: {str(d)[:200]}")
+        return Response(text=text, raw={"usage": d.get("usage")})
+
+
 class GeminiAPI(Backend):
     """Google AI Studio REST API (free tier), image sent inline. Key from GEMINI_API_KEY / .env."""
     name = "gemini-api"
@@ -433,5 +472,5 @@ def make_backend(spec: str) -> Backend:
     'claude-api:claude-opus-4-5' / 'openai-api:gpt-5' / 'gemini-api:gemini-2.5-pro' ..."""
     name, _, model = spec.partition(":")
     cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "agy": AgyCLI, "omnirush": OmnirushCLI,
-           "claude-api": ClaudeAPI, "openai-api": OpenAIAPI, "gemini-api": GeminiAPI}[name]
+           "claude-api": ClaudeAPI, "openai-api": OpenAIAPI, "gemini-api": GeminiAPI, "nvidia-api": NvidiaAPI}[name]
     return cls(model or "default")

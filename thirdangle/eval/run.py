@@ -21,6 +21,14 @@ from .backends import make_backend
 BLANK_DIR = Path(__file__).resolve().parents[2] / "runs" / "blank_images"
 
 
+BREAKDOWN = (
+    "\n\nBefore answering, break this question down into the smallest set of sub-questions you need "
+    "to answer to solve it (what to read off the image, what to compute, what to compare). Answer each "
+    "sub-question explicitly and briefly, in order, labelled Sub-Q1, Sub-Q2, etc. Then combine your "
+    "sub-answers into the final answer."
+)
+
+
 def _blank_image_for(real_path: Path) -> Path:
     """A plain white PNG the same size as real_path, cached by filename (sizes repeat a lot)."""
     from PIL import Image
@@ -86,6 +94,8 @@ def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
         return item.question + DECOMPOSE + FORMAT, True
     if mode == "blank":
         return item.question + FORMAT, True
+    if mode == "breakdown":
+        return item.question + BREAKDOWN + FORMAT, True
     raise ValueError(mode)
 
 
@@ -151,7 +161,7 @@ def run(dataset: Path, models: list[str], modes: list[str], out: Path, workers: 
                 "repeat": r, "gold": it.answer, "pred": ans, "confidence": conf,
                 "correct": ans is not None and ans == it.answer, "cost_usd": resp.cost_usd,
                 "seconds": resp.seconds, "cached": resp.cached, "error": resp.error,
-                "response": resp.text if mode == "decompose" else resp.text[-1500:]}
+                "response": resp.text if mode in ("decompose", "breakdown") else resp.text[-1500:]}
 
     done = 0
     with out.open("a") as f, ThreadPoolExecutor(max_workers=workers) as ex:

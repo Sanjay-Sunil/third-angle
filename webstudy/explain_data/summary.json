@@ -57,8 +57,8 @@
    "haiku_n": 32,
    "sonnet_acc": 0.15625,
    "sonnet_n": 32,
-   "opus_acc": null,
-   "opus_n": 0
+   "opus_acc": 0.0625,
+   "opus_n": 32
   },
   {
    "family": "section",
@@ -66,8 +66,8 @@
    "haiku_n": 24,
    "sonnet_acc": 0.3181818181818182,
    "sonnet_n": 22,
-   "opus_acc": null,
-   "opus_n": 0
+   "opus_acc": 0.25,
+   "opus_n": 24
   },
   {
    "family": "assembly",
@@ -75,8 +75,8 @@
    "haiku_n": 23,
    "sonnet_acc": 0.2916666666666667,
    "sonnet_n": 24,
-   "opus_acc": null,
-   "opus_n": 0
+   "opus_acc": 0.4166666666666667,
+   "opus_n": 24
   },
   {
    "family": "scale",
@@ -93,8 +93,8 @@
    "haiku_n": 104,
    "sonnet_acc": 0.2692307692307692,
    "sonnet_n": 104,
-   "opus_acc": null,
-   "opus_n": 0
+   "opus_acc": 0.2403846153846154,
+   "opus_n": 104
   },
   {
    "family": "mirror",
@@ -102,8 +102,8 @@
    "haiku_n": 36,
    "sonnet_acc": 0.3055555555555556,
    "sonnet_n": 36,
-   "opus_acc": null,
-   "opus_n": 0
+   "opus_acc": 0.4166666666666667,
+   "opus_n": 36
   },
   {
    "family": "spot",

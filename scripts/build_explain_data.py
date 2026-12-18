@@ -30,12 +30,16 @@ FAMILIES = ["boltcircle", "routing", "count", "section", "assembly", "scale", "m
 def family_table():
     haiku = load(ROOT / "runs/full_haiku.jsonl")
     sonnet = load(ROOT / "runs/full_sonnet.jsonl")
-    # Opus only has real-image data for the 5 families in the frozen v4 report (runs/v4.jsonl);
-    # the other 5 (count/section/assembly/match/mirror) haven't been run on Opus yet.
-    v4 = [r for r in load(ROOT / "runs/v4.jsonl") if r["model"] == "claude:opus"]
+    # Opus: the frozen v4 report (runs/v4.jsonl, model id "claude:opus") covers
+    # boltcircle/routing/scale/spot/impossible; runs/full_opus.jsonl (model id
+    # "claude-api:claude-opus-4-5") covers the other 5, run later -- different model id strings for
+    # the same model, so normalize before grouping or summarize() would split them into two rows.
+    opus = [{**r, "model": "opus"} for r in load(ROOT / "runs/v4.jsonl") if r["model"] == "claude:opus"]
+    if (ROOT / "runs/full_opus.jsonl").exists():
+        opus += [{**r, "model": "opus"} for r in load(ROOT / "runs/full_opus.jsonl")]
     h = {r["family"]: r for r in summarize(haiku, keys=("model", "family"))}
     s = {r["family"]: r for r in summarize(sonnet, keys=("model", "family"))}
-    o = {r["family"]: r for r in summarize(v4, keys=("model", "family"))}
+    o = {r["family"]: r for r in summarize(opus, keys=("model", "family"))}
     return [{"family": f, "haiku_acc": (h[f]["acc"] if f in h else None), "haiku_n": h.get(f, {}).get("n", 0),
               "sonnet_acc": (s[f]["acc"] if f in s else None), "sonnet_n": s.get(f, {}).get("n", 0),
               "opus_acc": (o[f]["acc"] if f in o else None), "opus_n": o.get(f, {}).get("n", 0)}
