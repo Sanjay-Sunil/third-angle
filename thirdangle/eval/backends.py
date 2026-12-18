@@ -258,6 +258,40 @@ class AgyCLI(Backend):
             return Response(text="", error=f"bad output (exit {p.returncode}): {p.stderr[-300:]}")
 
 
+class OmnirushCLI(Backend):
+    """`omnirush -p`, image(s) via repeatable -i, tools off via --permissions careful (declined
+    automatically with no terminal to ask) and --no-web-search. A free-tier OpenAI-compatible
+    proxy CLI (not an official OpenAI client); see `omnirush --help` for its model names
+    (gpt-6-astra, gpt-6.1-sol, gpt-6-sol, ...). Auth is whatever `omnirush login` already set up.
+    """
+    name = "omnirush"
+    key_salt = "notools-v1"
+
+    def _call(self, prompt, image, extra_images=()):
+        full = NO_TOOLS
+        imgs = []
+        for n, (eimg, cap) in enumerate(extra_images, 1):
+            imgs.append(str(eimg))
+            full += f"Image {n} (worked example):\n{cap}\n\n"
+        if image is not None:
+            imgs.append(str(image))
+            label = f"Image {len(extra_images) + 1} (the one to answer):\n" if extra_images else ""
+            full += label + prompt
+        else:
+            full += prompt
+        cmd = ["omnirush", "-p", full, "--permissions", "careful", "--no-web-search"]
+        if self.model and self.model != "default":
+            cmd += ["-m", self.model]
+        for img in imgs:
+            cmd += ["-i", img]
+        with tempfile.TemporaryDirectory(prefix="ta-omnirush-") as box:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, cwd=box,
+                               stdin=subprocess.DEVNULL)
+        if p.returncode != 0:
+            return Response(text=p.stdout or "", error=f"exit {p.returncode}: {p.stderr[-300:]}")
+        return Response(text=p.stdout.strip())
+
+
 def _env_key(name: str) -> str:
     import os
     if os.environ.get(name):
@@ -296,7 +330,13 @@ class ClaudeAPI(Backend):
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
         content.append({"type": "text", "text": prompt})
-        body = json.dumps({"model": self.model, "max_tokens": 1024,
+        body = json.dumps({"model": self.model, "max_tokens": 3500,
+                           # claude-sonnet-5 defaults into an extended-thinking mode on complex
+                           # image reasoning that burns the entire max_tokens budget with an empty,
+                           # unexposed "thinking" block and no visible answer (stop_reason:
+                           # max_tokens, thinking_tokens == max_tokens, content == ''). Disabling it
+                           # gets a complete, correctly-reasoned answer using far fewer tokens.
+                           "thinking": {"type": "disabled"},
                            "messages": [{"role": "user", "content": content}]}).encode()
         req = urllib.request.Request(
             "https://api.anthropic.com/v1/messages", data=body,
@@ -335,7 +375,8 @@ class OpenAIAPI(Backend):
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
         base_url = _env_key_optional("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        body = json.dumps({"model": self.model, "max_tokens": 1024,
+        body = json.dumps({"model": self.model, "max_tokens": 3500,  # see claude-api note: 1024 was
+                           # too tight once a model's reasoning eats the whole output budget.
                            "messages": [{"role": "user", "content": content}]}).encode()
         req = urllib.request.Request(
             f"{base_url}/chat/completions", data=body,
@@ -391,6 +432,6 @@ def make_backend(spec: str) -> Backend:
     """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro', or a CLI-free
     'claude-api:claude-opus-4-5' / 'openai-api:gpt-5' / 'gemini-api:gemini-2.5-pro' ..."""
     name, _, model = spec.partition(":")
-    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "agy": AgyCLI,
+    cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "agy": AgyCLI, "omnirush": OmnirushCLI,
            "claude-api": ClaudeAPI, "openai-api": OpenAIAPI, "gemini-api": GeminiAPI}[name]
     return cls(model or "default")

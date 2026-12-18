@@ -4,6 +4,9 @@ Modes:
   image  - the normal task: image + question
   blind  - the question without the image (should land near chance)
   text   - the same task with geometry given as text (separates seeing from reasoning)
+  blank  - the question with a plain white image of the same size as the real one, instead of
+           no image at all (unlike blind) -- catches a model that answers from the question alone
+           whenever *an* image is present, regardless of what's actually drawn in it.
 """
 from __future__ import annotations
 
@@ -15,6 +18,20 @@ from pathlib import Path
 from ..items import Item, read_dataset
 from .backends import make_backend
 
+BLANK_DIR = Path(__file__).resolve().parents[2] / "runs" / "blank_images"
+
+
+def _blank_image_for(real_path: Path) -> Path:
+    """A plain white PNG the same size as real_path, cached by filename (sizes repeat a lot)."""
+    from PIL import Image
+
+    BLANK_DIR.mkdir(parents=True, exist_ok=True)
+    out = BLANK_DIR / real_path.name
+    if not out.exists():
+        w, h = Image.open(real_path).size
+        Image.new("RGB", (w, h), "white").save(out)
+    return out
+
 FORMAT = ("\n\nThink it through, then end your reply with exactly one final line in this format:\n"
           "ANSWER: <your answer> | CONFIDENCE: <integer 0-100, your probability of being correct>")
 
@@ -22,6 +39,14 @@ DIRECT = ("\n\nDo not explain or reason step by step. Reply immediately with exa
           "ANSWER: <your answer> | CONFIDENCE: <integer 0-100>")
 
 BLIND_PREFIX = ("The image for this question is not available to you. Give your best guess anyway.\n\n")
+
+DECOMPOSE = (
+    "\n\nFirst transcribe what you see as three grids, one character per cell, '#' for a filled/covered cell and "
+    "'.' for empty, one row of characters per line, rows listed top to bottom. Use exactly this layout, with each "
+    "block on its own lines:\n\n"
+    "FRONT:\n<grid rows>\n\nTOP:\n<grid rows>\n\nRIGHT:\n<grid rows>\n\n"
+    "Then reason about how the three views combine into a cube count."
+)
 
 
 REWORDED = {
@@ -55,6 +80,12 @@ def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
         if not item.text_only:
             raise ValueError("item has no text-only version")
         return item.text_only + FORMAT, False
+    if mode == "decompose":
+        if item.family != "count":
+            raise ValueError("decompose mode is only defined for the count family")
+        return item.question + DECOMPOSE + FORMAT, True
+    if mode == "blank":
+        return item.question + FORMAT, True
     raise ValueError(mode)
 
 
@@ -112,13 +143,15 @@ def run(dataset: Path, models: list[str], modes: list[str], out: Path, workers: 
         if mode == "swap":  # wrong-image control: another item of the same family and format
             pool = [o for o in items if o.family == it.family and o.answer_type == it.answer_type and o.id != it.id]
             img = base / pool[(items.index(it) * 7) % len(pool)].image if pool else img
+        elif mode == "blank":  # same question, plain white image instead of the real drawing
+            img = _blank_image_for(base / it.image)
         resp = be.ask(prompt, img)
         ans, conf = parse(resp.text, it)
         return {"item": it.id, "family": it.family, "level": it.level, "model": be.label, "mode": mode,
                 "repeat": r, "gold": it.answer, "pred": ans, "confidence": conf,
                 "correct": ans is not None and ans == it.answer, "cost_usd": resp.cost_usd,
                 "seconds": resp.seconds, "cached": resp.cached, "error": resp.error,
-                "response": resp.text[-1500:]}
+                "response": resp.text if mode == "decompose" else resp.text[-1500:]}
 
     done = 0
     with out.open("a") as f, ThreadPoolExecutor(max_workers=workers) as ex:
