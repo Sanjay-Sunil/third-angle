@@ -21,6 +21,7 @@ from thirdangle.eval.certify_grade import grade_run, summarize as grade_summariz
 MODEL_META = {
     "claude-api:claude-haiku-4-5-20251001": {"label": "Claude Haiku 4.5"},
     "claude-api:claude-sonnet-5": {"label": "Claude Sonnet 5"},
+    "claude:opus": {"label": "Claude Opus 5.5"},
 }
 FAMILIES = ["boltcircle", "routing", "count", "section", "assembly", "scale", "match", "mirror", "spot",
             "impossible"]
@@ -29,10 +30,15 @@ FAMILIES = ["boltcircle", "routing", "count", "section", "assembly", "scale", "m
 def family_table():
     haiku = load(ROOT / "runs/full_haiku.jsonl")
     sonnet = load(ROOT / "runs/full_sonnet.jsonl")
+    # Opus only has real-image data for the 5 families in the frozen v4 report (runs/v4.jsonl);
+    # the other 5 (count/section/assembly/match/mirror) haven't been run on Opus yet.
+    v4 = [r for r in load(ROOT / "runs/v4.jsonl") if r["model"] == "claude:opus"]
     h = {r["family"]: r for r in summarize(haiku, keys=("model", "family"))}
     s = {r["family"]: r for r in summarize(sonnet, keys=("model", "family"))}
+    o = {r["family"]: r for r in summarize(v4, keys=("model", "family"))}
     return [{"family": f, "haiku_acc": (h[f]["acc"] if f in h else None), "haiku_n": h.get(f, {}).get("n", 0),
-              "sonnet_acc": (s[f]["acc"] if f in s else None), "sonnet_n": s.get(f, {}).get("n", 0)}
+              "sonnet_acc": (s[f]["acc"] if f in s else None), "sonnet_n": s.get(f, {}).get("n", 0),
+              "opus_acc": (o[f]["acc"] if f in o else None), "opus_n": o.get(f, {}).get("n", 0)}
              for f in FAMILIES]
 
 

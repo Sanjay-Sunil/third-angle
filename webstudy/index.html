@@ -753,8 +753,10 @@ html{scroll-behavior:smooth}
 </div>
 
 <div class="card">
-  <h2>Accuracy by family, two tiers</h2>
-  <p class="muted">The starting point: where each tier is weak.</p>
+  <h2>Accuracy by family</h2>
+  <p class="muted">The starting point: where each tier is weak. Opus only has real-image data for the five
+    families in the frozen v4 report (boltcircle, routing, scale, spot, impossible) — the other five are
+    marked "—" until Opus is run on them too.</p>
   <div id="explain-family-table"></div>
 </div>
 
@@ -1212,8 +1214,8 @@ async function loadExplain(){
     return;
   }
   document.getElementById("explain-family-table").innerHTML = tableHTML(
-    ["Family", "Haiku 4.5", "Sonnet 5"],
-    data.by_family.map(r => [r.family, pctOrDash(r.haiku_acc), pctOrDash(r.sonnet_acc)]));
+    ["Family", "Haiku 4.5", "Sonnet 5", "Opus 5.5"],
+    data.by_family.map(r => [r.family, pctOrDash(r.haiku_acc), pctOrDash(r.sonnet_acc), pctOrDash(r.opus_acc)]));
 
   document.getElementById("explain-blank-table").innerHTML = tableHTML(
     ["Family", "Haiku: real image", "Haiku: blank image", "Sonnet: real image", "Sonnet: blank image"],
