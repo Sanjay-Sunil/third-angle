@@ -21,6 +21,20 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "24",
+    "confidence": 65,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "60",
+    "confidence": 35,
+    "correct": false
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "71",
@@ -71,6 +85,20 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "M",
+    "confidence": 75,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "K",
+    "confidence": 35,
+    "correct": false
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "E",
@@ -114,6 +142,20 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "right",
+    "confidence": 60,
+    "correct": true
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "front",
+    "confidence": 62,
+    "correct": false
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "right",
@@ -152,6 +194,20 @@
     "pred": "impossible",
     "confidence": 95,
     "correct": false
+   },
+   {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "possible",
+    "confidence": 82,
+    "correct": true
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "possible",
+    "confidence": 82,
+    "correct": true
    },
    {
     "model": "claude:opus",
@@ -198,6 +254,13 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "A",
+    "confidence": 62,
+    "correct": true
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "A",
@@ -232,6 +295,20 @@
     "label": "Gemini 4 Hydrogen",
     "pred": "64",
     "confidence": 98,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "24",
+    "confidence": 45,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "40",
+    "confidence": 35,
     "correct": false
    },
    {
@@ -285,6 +362,20 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "F",
+    "confidence": 60,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "G",
+    "confidence": 35,
+    "correct": false
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "L",
@@ -326,6 +417,20 @@
     "pred": "front",
     "confidence": 35,
     "correct": true
+   },
+   {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "right",
+    "confidence": 45,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "right",
+    "confidence": 62,
+    "correct": false
    },
    {
     "model": "claude:opus",
@@ -399,6 +504,20 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "possible",
+    "confidence": 92,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "impossible",
+    "confidence": 85,
+    "correct": true
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "impossible",
@@ -443,6 +562,13 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "A",
+    "confidence": 45,
+    "correct": false
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "B",
@@ -477,6 +603,20 @@
     "label": "Gemini 4 Hydrogen",
     "pred": "60",
     "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "48",
+    "confidence": 35,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "64",
+    "confidence": 35,
     "correct": false
    },
    {
@@ -532,6 +672,20 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "B",
+    "confidence": 65,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "E",
+    "confidence": 35,
+    "correct": false
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "H",
@@ -575,6 +729,13 @@
     "correct": false
    },
    {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "front",
+    "confidence": 45,
+    "correct": false
+   },
+   {
     "model": "claude:opus",
     "label": "Claude Opus 5.5",
     "pred": "right",
@@ -612,6 +773,20 @@
     "label": "Gemini 4 Hydrogen",
     "pred": "impossible",
     "confidence": 99,
+    "correct": false
+   },
+   {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "possible",
+    "confidence": 75,
+    "correct": true
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "pred": "impossible",
+    "confidence": 72,
     "correct": false
    },
    {
@@ -654,6 +829,20 @@
    {
     "model": "agy:gemini-4-hydrogen-medium",
     "label": "Gemini 4 Hydrogen",
+    "pred": "C",
+    "confidence": 45,
+    "correct": true
+   },
+   {
+    "model": "claude-api:claude-haiku-4-5-20251001",
+    "label": "Claude Haiku 4.5",
+    "pred": "C",
+    "confidence": 65,
+    "correct": true
+   },
+   {
+    "model": "claude-api:claude-sonnet-5",
+    "label": "Claude Sonnet 5",
     "pred": "C",
     "confidence": 45,
     "correct": true

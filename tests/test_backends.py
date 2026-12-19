@@ -88,6 +88,6 @@ def test_api_backends_use_max_tokens_attribute(tmp_path, monkeypatch):
 
         with patch("urllib.request.urlopen", fake):
             be.ask("q", img, use_cache=False)
-            be.max_tokens = 3500
+            be.max_tokens = 5000
             be.ask("q", img, use_cache=False)
-        assert seen == [1024, 3500], cls
+        assert seen == [3500, 5000], cls

@@ -1,0 +1,445 @@
+{
+ "generated_from": [
+  "runs/full_haiku.jsonl",
+  "runs/full_sonnet.jsonl",
+  "runs/full_blank.jsonl",
+  "runs/count_decompose.jsonl",
+  "runs/count_text.jsonl",
+  "runs/breakdown_haiku.jsonl",
+  "runs/breakdown_sonnet.jsonl"
+ ],
+ "models": [
+  {
+   "id": "claude-api:claude-haiku-4-5-20251001",
+   "label": "Claude Haiku 4.5"
+  },
+  {
+   "id": "claude-api:claude-sonnet-5",
+   "label": "Claude Sonnet 5"
+  },
+  {
+   "id": "claude:opus",
+   "label": "Claude Opus 5.5"
+  }
+ ],
+ "families": [
+  "boltcircle",
+  "routing",
+  "count",
+  "section",
+  "assembly",
+  "scale",
+  "match",
+  "mirror",
+  "spot",
+  "impossible"
+ ],
+ "by_family": [
+  {
+   "family": "boltcircle",
+   "haiku_acc": 0.0,
+   "haiku_n": 38,
+   "sonnet_acc": 0.0,
+   "sonnet_n": 40,
+   "opus_acc": 0.75,
+   "opus_n": 40
+  },
+  {
+   "family": "routing",
+   "haiku_acc": 0.0,
+   "haiku_n": 34,
+   "sonnet_acc": 0.1,
+   "sonnet_n": 40,
+   "opus_acc": 0.675,
+   "opus_n": 40
+  },
+  {
+   "family": "count",
+   "haiku_acc": 0.09375,
+   "haiku_n": 32,
+   "sonnet_acc": 0.15625,
+   "sonnet_n": 32,
+   "opus_acc": 0.0625,
+   "opus_n": 32
+  },
+  {
+   "family": "section",
+   "haiku_acc": 0.20833333333333334,
+   "haiku_n": 24,
+   "sonnet_acc": 0.3181818181818182,
+   "sonnet_n": 22,
+   "opus_acc": 0.25,
+   "opus_n": 24
+  },
+  {
+   "family": "assembly",
+   "haiku_acc": 0.17391304347826086,
+   "haiku_n": 23,
+   "sonnet_acc": 0.2916666666666667,
+   "sonnet_n": 24,
+   "opus_acc": 0.4166666666666667,
+   "opus_n": 24
+  },
+  {
+   "family": "scale",
+   "haiku_acc": 0.2857142857142857,
+   "haiku_n": 35,
+   "sonnet_acc": 0.38461538461538464,
+   "sonnet_n": 39,
+   "opus_acc": 0.925,
+   "opus_n": 40
+  },
+  {
+   "family": "match",
+   "haiku_acc": 0.2980769230769231,
+   "haiku_n": 104,
+   "sonnet_acc": 0.2692307692307692,
+   "sonnet_n": 104,
+   "opus_acc": 0.2403846153846154,
+   "opus_n": 104
+  },
+  {
+   "family": "mirror",
+   "haiku_acc": 0.3333333333333333,
+   "haiku_n": 36,
+   "sonnet_acc": 0.3055555555555556,
+   "sonnet_n": 36,
+   "opus_acc": 0.4166666666666667,
+   "opus_n": 36
+  },
+  {
+   "family": "spot",
+   "haiku_acc": 0.475,
+   "haiku_n": 40,
+   "sonnet_acc": 0.34285714285714286,
+   "sonnet_n": 35,
+   "opus_acc": 0.725,
+   "opus_n": 40
+  },
+  {
+   "family": "impossible",
+   "haiku_acc": 0.5,
+   "haiku_n": 40,
+   "sonnet_acc": 0.625,
+   "sonnet_n": 40,
+   "opus_acc": 0.575,
+   "opus_n": 40
+  }
+ ],
+ "blank_vs_real": [
+  {
+   "family": "mirror",
+   "haiku_real": 0.3333333333333333,
+   "haiku_blank": 0.4375,
+   "sonnet_real": 0.3055555555555556,
+   "sonnet_blank": 0.4444444444444444,
+   "avg_gap": -0.12152777777777776
+  },
+  {
+   "family": "boltcircle",
+   "haiku_real": 0.0,
+   "haiku_blank": 0.0,
+   "sonnet_real": 0.0,
+   "sonnet_blank": 0.0,
+   "avg_gap": 0.0
+  },
+  {
+   "family": "routing",
+   "haiku_real": 0.0,
+   "haiku_blank": 0.025,
+   "sonnet_real": 0.1,
+   "sonnet_blank": 0.025,
+   "avg_gap": 0.025000000000000005
+  },
+  {
+   "family": "impossible",
+   "haiku_real": 0.5,
+   "haiku_blank": 0.47058823529411764,
+   "sonnet_real": 0.625,
+   "sonnet_blank": 0.575,
+   "avg_gap": 0.0397058823529412
+  },
+  {
+   "family": "match",
+   "haiku_real": 0.2980769230769231,
+   "haiku_blank": 0.2558139534883721,
+   "sonnet_real": 0.2692307692307692,
+   "sonnet_blank": 0.21153846153846154,
+   "avg_gap": 0.049977638640429325
+  },
+  {
+   "family": "section",
+   "haiku_real": 0.20833333333333334,
+   "haiku_blank": 0.20833333333333334,
+   "sonnet_real": 0.3181818181818182,
+   "sonnet_blank": 0.16666666666666666,
+   "avg_gap": 0.07575757575757576
+  },
+  {
+   "family": "scale",
+   "haiku_real": 0.2857142857142857,
+   "haiku_blank": 0.175,
+   "sonnet_real": 0.38461538461538464,
+   "sonnet_blank": 0.3,
+   "avg_gap": 0.09766483516483518
+  },
+  {
+   "family": "count",
+   "haiku_real": 0.09375,
+   "haiku_blank": 0.034482758620689655,
+   "sonnet_real": 0.15625,
+   "sonnet_blank": 0.0,
+   "avg_gap": 0.10775862068965517
+  },
+  {
+   "family": "assembly",
+   "haiku_real": 0.17391304347826086,
+   "haiku_blank": 0.14285714285714285,
+   "sonnet_real": 0.2916666666666667,
+   "sonnet_blank": 0.09090909090909091,
+   "avg_gap": 0.1159067381893469
+  },
+  {
+   "family": "spot",
+   "haiku_real": 0.475,
+   "haiku_blank": 0.275,
+   "sonnet_real": 0.34285714285714286,
+   "sonnet_blank": 0.075,
+   "avg_gap": 0.2339285714285714
+  }
+ ],
+ "certificate_grading": [
+  {
+   "model": "claude:haiku",
+   "n": 16,
+   "acc": 0.0,
+   "perception_failure_share": 0.625,
+   "combination_failure_share": 0.0,
+   "unparsed_share": 0.375,
+   "front_wrong": 10,
+   "top_wrong": 9,
+   "right_wrong": 10
+  },
+  {
+   "model": "claude:opus",
+   "n": 16,
+   "acc": 1.0,
+   "perception_failure_share": 0.0,
+   "combination_failure_share": 0.0,
+   "unparsed_share": 0.0,
+   "front_wrong": 0,
+   "top_wrong": 0,
+   "right_wrong": 0
+  },
+  {
+   "model": "claude:sonnet",
+   "n": 12,
+   "acc": 0.25,
+   "perception_failure_share": 0.75,
+   "combination_failure_share": 0.0,
+   "unparsed_share": 0.0,
+   "front_wrong": 9,
+   "top_wrong": 5,
+   "right_wrong": 8
+  }
+ ],
+ "causal_fix": [
+  {
+   "model": "claude:haiku",
+   "own_perception_acc": 0.0,
+   "given_correct_views_acc": 0.8125
+  },
+  {
+   "model": "claude:sonnet",
+   "own_perception_acc": 0.25,
+   "given_correct_views_acc": 1.0
+  },
+  {
+   "model": "claude:opus",
+   "own_perception_acc": 1.0,
+   "given_correct_views_acc": 1.0
+  }
+ ],
+ "breakdown_self_correction": [
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "assembly",
+   "n_sent": 19,
+   "n_valid": 19,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.15789473684210525
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "boltcircle",
+   "n_sent": 38,
+   "n_valid": 38,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "count",
+   "n_sent": 29,
+   "n_valid": 29,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.10344827586206896
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "impossible",
+   "n_sent": 20,
+   "n_valid": 20,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "match",
+   "n_sent": 73,
+   "n_valid": 73,
+   "n_errored": 0,
+   "n_self_corrected": 13,
+   "self_correction_rate": 0.1780821917808219
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "mirror",
+   "n_sent": 24,
+   "n_valid": 24,
+   "n_errored": 0,
+   "n_self_corrected": 7,
+   "self_correction_rate": 0.2916666666666667
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "routing",
+   "n_sent": 34,
+   "n_valid": 34,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "scale",
+   "n_sent": 25,
+   "n_valid": 25,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "section",
+   "n_sent": 19,
+   "n_valid": 19,
+   "n_errored": 0,
+   "n_self_corrected": 2,
+   "self_correction_rate": 0.10526315789473684
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "spot",
+   "n_sent": 21,
+   "n_valid": 21,
+   "n_errored": 0,
+   "n_self_corrected": 7,
+   "self_correction_rate": 0.3333333333333333
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "assembly",
+   "n_sent": 17,
+   "n_valid": 17,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.17647058823529413
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "boltcircle",
+   "n_sent": 40,
+   "n_valid": 40,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "count",
+   "n_sent": 27,
+   "n_valid": 27,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "impossible",
+   "n_sent": 15,
+   "n_valid": 15,
+   "n_errored": 0,
+   "n_self_corrected": 6,
+   "self_correction_rate": 0.4
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "match",
+   "n_sent": 76,
+   "n_valid": 76,
+   "n_errored": 0,
+   "n_self_corrected": 17,
+   "self_correction_rate": 0.2236842105263158
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "mirror",
+   "n_sent": 25,
+   "n_valid": 25,
+   "n_errored": 0,
+   "n_self_corrected": 11,
+   "self_correction_rate": 0.44
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "routing",
+   "n_sent": 36,
+   "n_valid": 36,
+   "n_errored": 0,
+   "n_self_corrected": 2,
+   "self_correction_rate": 0.05555555555555555
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "scale",
+   "n_sent": 24,
+   "n_valid": 24,
+   "n_errored": 0,
+   "n_self_corrected": 9,
+   "self_correction_rate": 0.375
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "section",
+   "n_sent": 15,
+   "n_valid": 15,
+   "n_errored": 0,
+   "n_self_corrected": 4,
+   "self_correction_rate": 0.26666666666666666
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "spot",
+   "n_sent": 23,
+   "n_valid": 23,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.13043478260869565
+  }
+ ]
+}

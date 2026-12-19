@@ -11,15 +11,20 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
+from thirdangle.eval.score import load as load_runs
 from thirdangle.items import read_dataset
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "webstudy" / "factory_data"
 LABEL = {"claude:opus": "Claude Opus 5.5", "agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen",
-         "codex:gpt-6-luna": "GPT-6 Luna"}
+         "codex:gpt-6-luna": "GPT-6 Luna", "claude-api:claude-haiku-4-5-20251001": "Claude Haiku 4.5",
+         "claude-api:claude-sonnet-5": "Claude Sonnet 5"}
 # Gemini's v2/v3 runs predate the tool-use check (its agent CLI could run Python), so they are left out.
 SOURCES = [("runs/v4.jsonl", "v4", None), ("runs/v2.jsonl", "v2", {"agy:gemini-4-hydrogen-medium"}),
            ("runs/v3.jsonl", "v3", {"agy:gemini-4-hydrogen-medium"})]
+# The later Haiku/Sonnet explainability study ran over the same v4 items; shown in the gallery
+# alongside the three frozen models, kept separate from family_stats' frozen numbers.
+GALLERY_EXTRA_SOURCES = ["runs/full_haiku.jsonl", "runs/full_sonnet.jsonl"]
 
 
 def rows():
@@ -46,8 +51,22 @@ def family_stats(all_rows):
     return out
 
 
+def _extra_gallery_rows():
+    """Haiku/Sonnet's own v4 answers, keyed by item id, for items the gallery already picked.
+    load() dedupes to the latest record per (item, model, mode, repeat) -- full_sonnet.jsonl has
+    retry-pass duplicates for items that first errored out."""
+    out = defaultdict(list)
+    for path in GALLERY_EXTRA_SOURCES:
+        for r in load_runs(ROOT / path):
+            if r.get("error") or r.get("mode", "image") != "image":
+                continue
+            out[r["item"]].append(r)
+    return out
+
+
 def gallery(v4_rows, per_family=3):
     items = {it.id: it for it in read_dataset(ROOT / "data" / "v4")}
+    extra = _extra_gallery_rows()
     by_item = defaultdict(list)
     for r in v4_rows:
         by_item[r["item"]].append(r)
@@ -62,13 +81,14 @@ def gallery(v4_rows, per_family=3):
         if per[it.family] >= per_family:
             continue
         per[it.family] += 1
+        all_model_rows = by_item[iid] + extra.get(iid, [])
         picked.append({
             "id": iid, "family": it.family, "level": it.level, "seed": it.seed, "question": it.question,
             "options": it.options, "answer": it.answer, "certificate": it.certificate,
             "image": f"factory_data/gallery/{iid}.png",
             "models": [{"model": r["model"], "label": LABEL[r["model"]], "pred": r["pred"],
                         "confidence": r.get("confidence"), "correct": r["correct"]}
-                       for r in sorted(by_item[iid], key=lambda r: r["model"])],
+                       for r in sorted(all_model_rows, key=lambda r: r["model"])],
         })
         shutil.copy(ROOT / "data" / "v4" / it.image, OUT / "gallery" / f"{iid}.png")
     rank = defaultdict(int)

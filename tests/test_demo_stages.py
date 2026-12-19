@@ -37,8 +37,8 @@ def test_run_fresh_error_event(monkeypatch):
 
 
 def test_load_frozen_known_and_unknown():
-    out = stages.load_frozen("boltcircle-L1-0002")
-    assert out["item"]["id"] == "boltcircle-L1-0002" and all(r["passed"] for r in out["gates"])
+    out = stages.load_frozen("routing-L1-0002")
+    assert out["item"]["id"] == "routing-L1-0002" and all(r["passed"] for r in out["gates"])
     with pytest.raises(KeyError):
         stages.load_frozen("nope")
 

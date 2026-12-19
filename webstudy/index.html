@@ -94,6 +94,10 @@ svg.chart{width:100%;display:block;overflow:visible}
 @media (max-width:760px){.layout2{grid-template-columns:1fr}}
 .familygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line-strong);border:1px solid var(--line-strong);margin-top:6px}
 @media (max-width:620px){.familygrid{grid-template-columns:1fr}}
+.qwenshots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.qwenshots img{width:100%;border-radius:8px;border:1px solid var(--line-strong)}
+.qwenshots figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
+@media (max-width:620px){.qwenshots{grid-template-columns:1fr}}
 .famcard{background:var(--card);padding:12px 14px}
 .famcard h3{margin-bottom:8px}
 .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-strong);border:1px solid var(--line-strong);margin-bottom:14px}
@@ -432,6 +436,7 @@ html{scroll-behavior:smooth}
   <div class="tab" data-view="gallery">Failure gallery</div>
   <div class="tab" data-view="board">Leaderboard</div>
   <div class="tab" data-view="byok">Run a model</div>
+  <div class="tab" data-view="explain">Why it failed</div>
 </div></div>
 
 <div class="view sel" id="view-factory">
@@ -738,6 +743,72 @@ html{scroll-behavior:smooth}
 
 </div><!-- /view-board -->
 
+<div class="view" id="view-explain">
+
+<div class="card">
+  <h2>Not just "did it fail" — why</h2>
+  <p class="muted">A separate study on top of the main benchmark: Claude Haiku 4.5 and Sonnet 5, run over all 10
+    task families (not just the five in the frozen v4 report), plus three follow-up tests built to find the actual
+    cause of each failure, not just measure its rate.</p>
+</div>
+
+<div class="card">
+  <h2>Accuracy by family</h2>
+  <p class="muted">The starting point: where each tier is weak. Opus isn't uniformly best — it scores
+    <em>below</em> Haiku on <code>count</code> (6.3% vs 9.4%) and on <code>match</code> (24.0% vs 29.8%),
+    so "bigger model" doesn't mean "wins every family."</p>
+  <div id="explain-family-table"></div>
+</div>
+
+<div class="card">
+  <h2>Does the model need the image at all?</h2>
+  <p class="muted">Same question, but the real drawing is swapped for a plain white image of the same size. If
+    accuracy barely changes, the model isn't using the picture — it's answering from the question text alone.
+    Sorted by how little the image matters.</p>
+  <div id="explain-blank-table"></div>
+</div>
+
+<div class="card">
+  <h2>Certificate grading — the <code>count</code> family</h2>
+  <p class="muted">Every count item has a known-correct front/top/right silhouette (the generator's proof). Instead
+    of just checking the final number, the model is made to transcribe each view first, so a wrong answer can be
+    traced to a specific misread view, not just graded as "wrong."</p>
+  <div id="explain-cert-table"></div>
+</div>
+
+<div class="card">
+  <h2>The causal test: handing back the correct views</h2>
+  <p class="muted">If the model is given the correct views as plain text and recovers, the failure was perception,
+    not reasoning — a proven fix, not a guess.</p>
+  <div id="explain-fix-table"></div>
+</div>
+
+<div class="card">
+  <h2>Can it catch its own mistake? (all 10 families, no ground truth needed)</h2>
+  <p class="muted">A cheaper, family-agnostic diagnostic: every item a model got wrong is sent back with one
+    instruction — break your own reasoning into explicit sub-questions, answer each, then combine them. This
+    needs no per-family certificate, so it already covers every family. It's the model's own self-report, not a
+    checked verdict like the tables above — read a high rate as "more structure might have helped", not proof of
+    why it failed the first time.</p>
+  <div id="explain-breakdown-table"></div>
+</div>
+
+<div class="card">
+  <h2>Looking inside an open-weight model</h2>
+  <p class="muted">Claude/GPT/Gemini can't be opened up — but Qwen2.5-VL-3B-Instruct's weights are local. On this
+    model, every wrong count collapses to the same literal answer regardless of the true count, even when shown a
+    blank image — a default response, not an attempt. Its attention over the image still shifts per item (the
+    heatmaps below), but the generated answer ignores it. A layer-by-layer readout (logit lens) found the correct
+    digit never becomes legible at any layer; the wrong answer appears only at the final step.</p>
+  <div class="qwenshots">
+    <figure><img src="images/qwen/count-L1-0000.png" alt="Qwen attention heatmap, count-L1-0000" loading="lazy">
+      <figcaption>Attention over the image while answering (wrong on both items — true counts are 6 and 17)</figcaption></figure>
+    <figure><img src="images/qwen/count-L4-0001.png" alt="Qwen attention heatmap, count-L4-0001" loading="lazy"></figure>
+  </div>
+</div>
+
+</div><!-- /view-explain -->
+
 <div class="foot muted">
   <p>Want to answer a few of these yourself instead? <a href="/quiz">Take the human quiz →</a></p>
 </div>
@@ -749,14 +820,16 @@ html{scroll-behavior:smooth}
 /* ---------- tabs ---------- */
 const tabs = document.querySelectorAll(".tab");
 const views = { factory: document.getElementById("view-factory"), gallery: document.getElementById("view-gallery"),
-  byok: document.getElementById("view-byok"), board: document.getElementById("view-board") };
-let boardLoaded = false;
+  byok: document.getElementById("view-byok"), board: document.getElementById("view-board"),
+  explain: document.getElementById("view-explain") };
+let boardLoaded = false, explainLoaded = false;
 function showView(v){
   if (!views[v]) v = "factory";
   tabs.forEach(x => x.classList.toggle("sel", x.dataset.view === v));
   Object.entries(views).forEach(([k, el]) => el.classList.toggle("sel", k === v));
   if (v === "board" && !boardLoaded) { boardLoaded = true; loadBoard(); }
   if (v === "gallery") loadGallery();
+  if (v === "explain" && !explainLoaded) { explainLoaded = true; loadExplain(); }
 }
 tabs.forEach(t => t.onclick = () => { showView(t.dataset.view); history.replaceState(null, "", "#" + t.dataset.view); });
 
@@ -1135,6 +1208,46 @@ function renderBlind(byMode, models){
     });
   });
   hBarChart(document.getElementById("chart-blind"), rows, { max: 1 });
+}
+
+/* ---------- Why it failed ---------- */
+const CERT_MODEL_LABEL = { "claude:haiku": "Claude Haiku 4.5", "claude:sonnet": "Claude Sonnet 5",
+  "claude:opus": "Claude Opus 4.5" };
+const pctOrDash = x => x === null || x === undefined ? "—" : pct1(x);
+
+async function loadExplain(){
+  let data;
+  try {
+    data = await (await fetch("explain_data/summary.json")).json();
+  } catch(e){
+    document.getElementById("view-explain").innerHTML = '<div class="card err">Could not load the explainability data.</div>';
+    return;
+  }
+  document.getElementById("explain-family-table").innerHTML = tableHTML(
+    ["Family", "Haiku 4.5", "Sonnet 5", "Opus 5.5"],
+    data.by_family.map(r => [r.family, pctOrDash(r.haiku_acc), pctOrDash(r.sonnet_acc), pctOrDash(r.opus_acc)]));
+
+  document.getElementById("explain-blank-table").innerHTML = tableHTML(
+    ["Family", "Haiku: real image", "Haiku: blank image", "Sonnet: real image", "Sonnet: blank image"],
+    data.blank_vs_real.map(r => [r.family, pctOrDash(r.haiku_real), pctOrDash(r.haiku_blank),
+      pctOrDash(r.sonnet_real), pctOrDash(r.sonnet_blank)]));
+
+  document.getElementById("explain-cert-table").innerHTML = tableHTML(
+    ["Model", "n", "Final accuracy", "Perception failure", "Combination failure", "Unparsed"],
+    data.certificate_grading.map(r => [CERT_MODEL_LABEL[r.model] || r.model, r.n, pctOrDash(r.acc),
+      pctOrDash(r.perception_failure_share), pctOrDash(r.combination_failure_share), pctOrDash(r.unparsed_share)]));
+
+  document.getElementById("explain-fix-table").innerHTML = tableHTML(
+    ["Model", "Own perception (image)", "Given the correct views (text)"],
+    data.causal_fix.map(r => [CERT_MODEL_LABEL[r.model] || r.model, pctOrDash(r.own_perception_acc),
+      pctOrDash(r.given_correct_views_acc)]));
+
+  if (data.breakdown_self_correction && data.breakdown_self_correction.length) {
+    document.getElementById("explain-breakdown-table").innerHTML = tableHTML(
+      ["Model", "Family", "Wrong answers sent", "Self-corrected", "Self-correction rate"],
+      data.breakdown_self_correction.map(r => [r.model, r.family, r.n_valid, r.n_self_corrected,
+        pctOrDash(r.self_correction_rate)]));
+  }
 }
 
 function tableHTML(headers, rows, nameCol){

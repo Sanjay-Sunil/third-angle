@@ -4,6 +4,9 @@ Modes:
   image  - the normal task: image + question
   blind  - the question without the image (should land near chance)
   text   - the same task with geometry given as text (separates seeing from reasoning)
+  blank  - the question with a plain white image of the same size as the real one, instead of
+           no image at all (unlike blind) -- catches a model that answers from the question alone
+           whenever *an* image is present, regardless of what's actually drawn in it.
 """
 from __future__ import annotations
 
@@ -15,6 +18,28 @@ from pathlib import Path
 from ..items import Item, read_dataset
 from .backends import make_backend
 
+BLANK_DIR = Path(__file__).resolve().parents[2] / "runs" / "blank_images"
+
+
+BREAKDOWN = (
+    "\n\nBefore answering, break this question down into the smallest set of sub-questions you need "
+    "to answer to solve it (what to read off the image, what to compute, what to compare). Answer each "
+    "sub-question explicitly and briefly, in order, labelled Sub-Q1, Sub-Q2, etc. Then combine your "
+    "sub-answers into the final answer."
+)
+
+
+def _blank_image_for(real_path: Path) -> Path:
+    """A plain white PNG the same size as real_path, cached by filename (sizes repeat a lot)."""
+    from PIL import Image
+
+    BLANK_DIR.mkdir(parents=True, exist_ok=True)
+    out = BLANK_DIR / real_path.name
+    if not out.exists():
+        w, h = Image.open(real_path).size
+        Image.new("RGB", (w, h), "white").save(out)
+    return out
+
 FORMAT = ("\n\nThink it through, then end your reply with exactly one final line in this format:\n"
           "ANSWER: <your answer> | CONFIDENCE: <integer 0-100, your probability of being correct>")
 
@@ -22,6 +47,36 @@ DIRECT = ("\n\nDo not explain or reason step by step. Reply immediately with exa
           "ANSWER: <your answer> | CONFIDENCE: <integer 0-100>")
 
 BLIND_PREFIX = ("The image for this question is not available to you. Give your best guess anyway.\n\n")
+
+DECOMPOSE = (
+    "\n\nFirst transcribe what you see as three grids, one character per cell, '#' for a filled/covered cell and "
+    "'.' for empty, one row of characters per line, rows listed top to bottom. Use exactly this layout, with each "
+    "block on its own lines:\n\n"
+    "FRONT:\n<grid rows>\n\nTOP:\n<grid rows>\n\nRIGHT:\n<grid rows>\n\n"
+    "Then reason about how the three views combine into a cube count."
+)
+
+# Per-family decompose prompts for thirdangle.eval.diagnose's subtask-walkthrough chains. count's
+# chain predates this registry (thirdangle.eval.certify_grade) and keeps its own prompt above;
+# these two follow the same idea for boltcircle (quadrant counts) and scale (the one measured
+# ratio) -- ask the model to state each chain step explicitly, in the exact labels
+# thirdangle.eval.diagnose.CHAINS knows how to parse back out, before it gives a final answer.
+DECOMPOSE_PROMPTS = {
+    "boltcircle": (
+        "\n\nFirst count one quarter at a time. Reading clockwise from the 3 o'clock position, state each "
+        "quarter's count on its own line, exactly like this:\n\n"
+        "QUADRANT 1 (3 o'clock to 6 o'clock): <integer>\n"
+        "QUADRANT 2 (6 o'clock to 9 o'clock): <integer>\n"
+        "QUADRANT 3 (9 o'clock to 12 o'clock): <integer>\n"
+        "QUADRANT 4 (12 o'clock to 3 o'clock): <integer>\n\n"
+        "Then add the four quadrant counts together for your final answer."
+    ),
+    "scale": (
+        "\n\nFirst state, on its own line, how many times as long the asked-for span is compared to the given "
+        "span, exactly like this: RATIO: <number> times. Then multiply that ratio by the given length in mm to "
+        "get the asked length, and pick the closest option."
+    ),
+}
 
 
 REWORDED = {
@@ -55,6 +110,16 @@ def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
         if not item.text_only:
             raise ValueError("item has no text-only version")
         return item.text_only + FORMAT, False
+    if mode == "decompose":
+        if item.family == "count":
+            return item.question + DECOMPOSE + FORMAT, True
+        if item.family in DECOMPOSE_PROMPTS:
+            return item.question + DECOMPOSE_PROMPTS[item.family] + FORMAT, True
+        raise ValueError(f"decompose mode is not defined for family {item.family!r}")
+    if mode == "blank":
+        return item.question + FORMAT, True
+    if mode == "breakdown":
+        return item.question + BREAKDOWN + FORMAT, True
     raise ValueError(mode)
 
 
@@ -112,13 +177,15 @@ def run(dataset: Path, models: list[str], modes: list[str], out: Path, workers: 
         if mode == "swap":  # wrong-image control: another item of the same family and format
             pool = [o for o in items if o.family == it.family and o.answer_type == it.answer_type and o.id != it.id]
             img = base / pool[(items.index(it) * 7) % len(pool)].image if pool else img
+        elif mode == "blank":  # same question, plain white image instead of the real drawing
+            img = _blank_image_for(base / it.image)
         resp = be.ask(prompt, img)
         ans, conf = parse(resp.text, it)
         return {"item": it.id, "family": it.family, "level": it.level, "model": be.label, "mode": mode,
                 "repeat": r, "gold": it.answer, "pred": ans, "confidence": conf,
                 "correct": ans is not None and ans == it.answer, "cost_usd": resp.cost_usd,
                 "seconds": resp.seconds, "cached": resp.cached, "error": resp.error,
-                "response": resp.text[-1500:]}
+                "response": resp.text if mode in ("decompose", "breakdown") else resp.text[-1500:]}
 
     done = 0
     with out.open("a") as f, ThreadPoolExecutor(max_workers=workers) as ex:
