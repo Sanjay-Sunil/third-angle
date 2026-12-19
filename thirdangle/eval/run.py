@@ -103,6 +103,8 @@ def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
     if mode == "direct":
         return item.question + DIRECT, True
     if mode == "reworded":
+        if item.family not in REWORDED:
+            raise ValueError(f"no reworded prompt written for family {item.family!r}")
         return REWORDED[item.family] + FORMAT, True
     if mode == "blind":
         return BLIND_PREFIX + item.question + FORMAT, False
@@ -138,6 +140,10 @@ def parse(text: str, item: Item) -> tuple[str | None, int | None]:
     if item.answer_type == "int":
         m = re.search(r"-?\d+", raw)
         return (m.group(0) if m else None), conf
+    if item.answer_type == "multi":
+        # select-all: the distinct option letters named, sorted and comma-joined; words like "none" name nothing
+        found = sorted(set(re.findall(r"\b([A-Z])\b", raw.upper())) & set(item.options))
+        return (",".join(found) if found else None), conf
     if item.answer_type == "choice":
         letters = "".join(item.options) if item.options else "ABCD"
         m = re.search(rf"\b([{letters}])\b", raw.upper())

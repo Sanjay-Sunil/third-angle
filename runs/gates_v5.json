@@ -1,0 +1,49 @@
+{
+ "gates": {
+  "items": 200,
+  "passed": 200,
+  "byte_identical": 200,
+  "render_drift_only": 0,
+  "max_drift": 0.0,
+  "failed": {},
+  "dataset_failures": [],
+  "diversity": {
+   "items": 200,
+   "identical_images": 0,
+   "min_ink_difference_by_family": {
+    "depth": 0.068,
+    "laser": 0.24,
+    "rowshift": 0.583,
+    "shadow": 0.343,
+    "uniqueshape": 0.942
+   },
+   "near_duplicate_pairs": 2,
+   "examples": [
+    [
+     "depth-L1-0004",
+     "depth-L1-0006",
+     0.068
+    ],
+    [
+     "depth-L1-0004",
+     "depth-L1-0009",
+     0.082
+    ]
+   ]
+  }
+ },
+ "fault_injection": {
+  "wrong_answer": {
+   "caught": 5,
+   "total": 5
+  },
+  "swapped_image": {
+   "caught": 5,
+   "total": 5
+  },
+  "tampered_certificate": {
+   "caught": 5,
+   "total": 5
+  }
+ }
+}

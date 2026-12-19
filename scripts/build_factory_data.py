@@ -102,7 +102,7 @@ def gallery(v4_rows, per_family=3):
     return picked
 
 
-def tiles(size=240):
+def tiles(size=240, only=None):
     """One small, recognisable thumbnail per puzzle type for the factory's picker (L1, fixed seed)."""
     import tempfile
     from PIL import Image
@@ -111,6 +111,8 @@ def tiles(size=240):
     (OUT / "tiles").mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
         for fam in FAMILIES:
+            if only and fam not in only:
+                continue
             if fam == "mirror":
                 it = mirror.make(11, 1, "mirror", Path(d), 0)
             elif fam == "match":
@@ -120,6 +122,8 @@ def tiles(size=240):
             else:
                 it = SIMPLE[fam].make(11, 1, Path(d), 0)
             im = Image.open(Path(d) / it.image).convert("L")
+            if fam == "shadow":  # the whole sheet is tall: keep the scene and the first row of options
+                im = im.crop((0, 0, im.width, int(im.height * 0.62)))
             bbox = Image.eval(im, lambda v: 255 - v).getbbox()  # trim the white margin so the drawing fills the tile
             if bbox:
                 im = im.crop(bbox)

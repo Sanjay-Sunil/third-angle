@@ -341,7 +341,7 @@ td.bad{color:var(--bad)}
 .familygrid{background:var(--line)}
 .famcard:last-child:nth-child(odd){grid-column:1/-1}
 .opts button.wrongpick{background:var(--bad);border-color:var(--bad)}
-.tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:6px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:6px 0 4px}
 @media (max-width:980px){.tiles{grid-template-columns:repeat(5,1fr)}}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(3,1fr);gap:6px}}
 .tile{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border:1px solid var(--line-strong);
@@ -573,7 +573,7 @@ html{scroll-behavior:smooth}
 
 <div class="card">
   <h2>03 — Run the factory at scale</h2>
-  <p class="muted">Build a brand-new dataset across all ten puzzle types from one master seed. Every item is generated
+  <p class="muted">Build a brand-new dataset across all fifteen puzzle types from one master seed. Every item is generated
     and gated — none skipped — and the set downloads as <code>items.jsonl</code> + images, ready for any evaluation
     or training pipeline.</p>
   <div class="row">

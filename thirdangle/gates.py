@@ -93,6 +93,16 @@ def check_item(item: Item, base: Path, tmp: Path, notes: list | None = None) -> 
             fails.append("G3: certificate differs from rebuild")
     except Exception as e:  # noqa: BLE001
         fails.append(f"G2: rebuild failed: {e}")
+    try:
+        fails += _certificate_fails(item)
+    except (TypeError, ValueError, KeyError, AttributeError):  # a tampered or malformed certificate is a rejection
+        fails.append("G3: certificate malformed")
+    return fails
+
+
+def _certificate_fails(item: Item) -> list[str]:
+    """G3: the family's own certificate fields must hold."""
+    fails: list[str] = []
     c = item.certificate
     if item.family == "mirror" and item.level == 6:
         want = ["mirror" if L == item.answer else "same" for L in "ABCD"]
@@ -126,7 +136,51 @@ def check_item(item: Item, base: Path, tmp: Path, notes: list | None = None) -> 
     elif item.family == "match":
         if item.answer not in "ABCD" or not c.get("distractors_draw_differently"):
             fails.append("G3: match certificate incomplete")
+    elif item.family == "depth":
+        if not (c.get("generator_answer") == c.get("pixel_answer") == item.answer and c.get("size_cue_conflicts")
+                and c.get("pixel_order_matches") and c.get("pixel_depth_error_max", 1) <= 0.03
+                and c.get("min_depth_ratio", 0) >= item.dials.get("min_ratio", 9) * 0.999 and item.answer in item.options):
+            fails.append("G3: depth floor reading disagrees, or the size cue does not conflict")
+    elif item.family == "shadow":
+        if not (c.get("generator_answer") == c.get("pixel_answer_raymarch") == c.get("pixel_answer_hull") == item.answer
+                and c.get("ground_solver_mismatch", 1) < 0.01 and c.get("correct_iou", 0) >= 0.85
+                and c.get("best_distractor_iou", 1) <= 0.80 and c.get("min_visible_diff_px", 0) >= 250
+                and item.answer in item.options):
+            fails.append("G3: shadow solvers or pixel readers disagree, or a distractor is too close")
+    elif item.family == "laser":
+        if not (item.answer == c.get("grid_exit") == c.get("geometric_exit") == c.get("pixel_exit")
+                and c.get("mirror_hits") == c.get("geometric_hits") and item.answer != c.get("straight_across_port")
+                and c.get("decoys_off_path") and item.answer in item.options):
+            fails.append("G3: laser trace solvers disagree, or the beam goes straight across")
+    elif item.family == "rowshift":
+        want = ",".join(sorted(c.get("valid_set", [])))
+        if not (want == ",".join(sorted(c.get("valid_set_pixels", []))) == item.answer and c.get("valid_set")
+                and c.get("distractors_invalid_both_solvers") and c.get("all_options_distinct")
+                and c.get("min_changed_rows", 0) >= 1):
+            fails.append("G3: row-shift solvers or pixel reader disagree with the answer")
+    elif item.family == "uniqueshape":
+        if not (c.get("generator_classes") == c.get("pixel_classes") == int(item.answer)
+                and c.get("shapes_drawn") == c.get("shapes_found") and c.get("no_mirror_pairs")
+                and c.get("max_within_class_gap", 1) <= 0.08
+                and c.get("min_between_class_gap", 0) >= item.dials.get("min_gap", 9) * 0.999):
+            fails.append("G3: unique-shape recount disagrees, or two shapes are too alike")
     return fails
+
+
+def corrupt_answer(item: Item) -> str:
+    """An answer that is certainly wrong for this item (fault injection and the web studio's fault demo)."""
+    if item.answer_type == "int":
+        return str(int(item.answer) + 1)
+    if item.answer_type == "multi":
+        have = item.answer.split(",")
+        pool = list(item.options)
+        if len(have) < len(pool):  # add the first option that is missing
+            extra = next(o for o in pool if o not in have)
+            return ",".join(sorted(have + [extra]))
+        return ",".join(sorted(have[1:]))  # every option was right: drop one
+    if item.options and item.answer in item.options:
+        return item.options[(item.options.index(item.answer) + 1) % len(item.options)]
+    return "ABCD"[("ABCD".index(item.answer) + 1) % 4]
 
 
 def balance(items: list[Item]) -> list[str]:
@@ -139,8 +193,8 @@ def balance(items: list[Item]) -> list[str]:
         top = Counter(answers).most_common(1)[0][1]
         if fam == "mirror" and lvl != 6 and n % 2 == 0 and top != n // 2:
             fails.append(f"G4: mirror L{lvl} not 50:50")
-        elif fam == "match" and n >= 5 and top / n > 0.6:
-            fails.append(f"G4: match L{lvl} answer skew {top}/{n}")
+        elif fam in ("match", "depth", "shadow", "laser") and n >= 5 and top / n > 0.6:
+            fails.append(f"G4: {fam} L{lvl} answer skew {top}/{n}")
     return fails
 
 
@@ -210,12 +264,7 @@ def fault_injection(dataset: Path, n_per_kind: int = 5) -> dict:
             for i, it in enumerate(items[:n_per_kind * 3:3]):
                 bad = copy.deepcopy(it)
                 if kind == "wrong_answer":
-                    if bad.answer_type == "int":
-                        bad.answer = str(int(bad.answer) + 1)
-                    elif bad.options and bad.answer in bad.options:
-                        bad.answer = bad.options[(bad.options.index(bad.answer) + 1) % len(bad.options)]
-                    else:
-                        bad.answer = "ABCD"[("ABCD".index(bad.answer) + 1) % 4]
+                    bad.answer = corrupt_answer(bad)
                 elif kind == "swapped_image":
                     other = items[(items.index(it) + 1) % len(items)]
                     shutil.copy(base / other.image, base / bad.image)

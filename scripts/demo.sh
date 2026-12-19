@@ -3,9 +3,9 @@
 # re-check the frozen v4 set, and rebuild the results report from the recorded model answers.
 set -euo pipefail
 OUT=${OUT:-out/demo}
-FAMS=mirror,match,count,section,assembly,boltcircle,routing,spot,scale,impossible
+FAMS=mirror,match,count,section,assembly,boltcircle,routing,spot,scale,impossible,depth,shadow,laser,rowshift,uniqueshape
 
-echo "== 1. generate: 2 items per level for all 10 families (seed 99)"
+echo "== 1. generate: 2 items per level for all 15 families (seed 99)"
 thirdangle generate --out "$OUT" --seed 99 --per-level 2 --families "$FAMS"
 
 echo "== 2. gates + fault injection on the fresh set"

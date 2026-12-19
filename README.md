@@ -140,7 +140,7 @@ full tables, the remaining open items, and what each additional family would cos
 
 ```bash
 docker build -t thirdangle .
-docker run --rm thirdangle      # generate all 10 families -> gates + fault injection -> tests -> report (no model calls)
+docker run --rm thirdangle      # generate all 15 families -> gates + fault injection -> tests -> report (no model calls)
 ```
 
 Without Docker:
@@ -148,13 +148,13 @@ Without Docker:
 ```bash
 uv venv .venv -p 3.11 && . .venv/bin/activate
 uv pip install -e ".[dev]"
-thirdangle generate --out data/demo --per-level 2 --families mirror,match,count,section,assembly,boltcircle,routing,spot,scale,impossible
+thirdangle generate --out data/demo --per-level 2 --families mirror,match,count,section,assembly,boltcircle,routing,spot,scale,impossible,depth,shadow,laser,rowshift,uniqueshape
 python -m thirdangle.gates data/demo        # model-free validation + fault injection
 thirdangle eval --data data/v4 --models agy:gemini-4-hydrogen-medium,codex:gpt-6-luna,claude:opus
 thirdangle report --runs runs/v4.jsonl
 thirdangle breakpoint --family routing --model codex:gpt-6-luna
 thirdangle harbor --data data/v4 --out out/harbor   # export as Harbor tasks
-pytest -q                                   # 62 tests
+pytest -q                                   # 146 tests
 ```
 
 Models run through their logged-in command-line tools (`claude`, `codex`, `agy`) in empty temporary
@@ -200,6 +200,11 @@ Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.
 | Spot the error (4 levels) | Which view is drawn wrongly? | Checking views against a part | Exact line-set diff: only the answer view differs; every cube visible in the picture |
 | Scale (4 levels) | Drawn to scale, one dimension given: how long is "?" | Metric reading | Generator length = re-measured from the drawn extension lines |
 | Impossible (4 levels) | Could these cubes exist in 3D? | Global consistency (Penrose-style) | Possible iff the "drawn in front of" relation has no cycle: the cycle, or a full depth order |
+| Depth order (4 levels, F11) | Which lettered post is nearest to (or farthest from) the camera? Size says one thing, the floor another | Depth from the ground plane against the size cue | Base rows of the posts read back from the pixels give the same depths as the generator (floor model z = f*h/(y - horizon)); the "bigger is closer" answer is computed and must differ |
+| Shadow match (4 levels, F12) | Which picture shows the shadow this stack of cubes casts (sun 45 degrees up, direction on the arrow)? | Projecting a 3D solid onto the ground | Two independent solvers (swept convex hulls and a ray-march toward the sun) agree on the true shadow; two pixel readers pick the same panel as the generator; every distractor differs by at least 250 px |
+| Laser and mirrors (4 levels, F13) | Which port does the beam leave by? | Following a reflected path | Grid trace, exact rational ray trace and a read of the drawn mirrors agree; the beam never goes straight across; decoy mirrors are off the path |
+| Row shift (4 levels, F14) | Each row of the pixel picture was slid sideways with wrap-around: which pictures could result? (select all) | Pixel-level reasoning | Two row-equivalence solvers (brute-force slides, canonical rotation) and a pixel re-read give the same valid set; every other option is invalid under both |
+| Unique shapes (4 levels, F15) | How many different shapes are on the sheet (copies are only turned)? | Dense counting with a visual equivalence rule | The generator's count equals a recount from the pixels alone (outline overlap at the best rotation); different shapes differ by at least the level's gap, mirror images included; copies match their shape within 8% |
 
 ### Why these families
 
@@ -286,7 +291,7 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 | Path | Contents |
 | --- | --- |
 | `thirdangle/` | generator, renderer, certificates, families, gates, eval backends, report, Harbor export |
-| `tests/` | 62 tests |
+| `tests/` | 146 tests |
 | `data/v4`, `data/v4m`, `data/v2`, `data/v3` | frozen datasets with SHA-256 manifests (v4m: photocopy and phone-photo twins) |
 | `data/trial*` | the three hardening rounds (made with earlier dial settings; they rebuild at their own commits, not at HEAD) |
 | `runs/` | every model response (JSONL), gate reports, breaking-point search |

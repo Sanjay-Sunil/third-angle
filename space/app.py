@@ -26,6 +26,7 @@ from fastapi.responses import Response
 
 from thirdangle import degrade
 from thirdangle.families import count, match, mirror
+from thirdangle import gates
 from thirdangle.gates import balance, check_item, diversity
 from thirdangle.generate import FAMILIES, SIMPLE, build, make_twin
 from thirdangle.items import Item
@@ -115,12 +116,7 @@ def faults(family: str = "boltcircle", level: int = 2, seed: int = 1, medium: st
             bad = copy.deepcopy(it)
             if kind == "wrong_answer":
                 old = bad.answer
-                if bad.answer_type == "int":
-                    bad.answer = str(int(bad.answer) + 1)
-                elif bad.options and bad.answer in bad.options:
-                    bad.answer = bad.options[(bad.options.index(bad.answer) + 1) % len(bad.options)]
-                else:
-                    bad.answer = "ABCD"[("ABCD".index(bad.answer) + 1) % 4]
+                bad.answer = gates.corrupt_answer(bad)
                 change = f"answer {old!r} -> {bad.answer!r}"
             elif kind == "swapped_image":
                 shutil.copy(Path(d) / "other" / other.image, base / bad.image)

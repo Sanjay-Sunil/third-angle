@@ -45,6 +45,11 @@ Every certificate shows that the image alone decides the answer, which is the or
 | Spot the error (4) | Which view is drawn wrongly? | Exact line-set diff: only the answer view differs; every cube visible in the picture; picture side stated |
 | Scale (4) | Drawn to scale, one dimension given: which option is "?" | Re-measured from drawn coordinates; distractors at least the level's gap (8/5/3/2%) away |
 | Impossible (4) | Could these cubes exist in 3D? | Possible iff the "drawn in front of" relation has no cycle; certificate is the cycle or a full depth order |
+| Depth order (4) | Which post is nearest / farthest? The size cue is made to disagree | Base rows re-read from pixels and converted to depth (z = f*h/(y - horizon)) give the generator's order; "bigger is closer" is computed and must be wrong; neighbouring depths at least the level's ratio apart |
+| Shadow match (4) | Which panel shows the ground shadow of the stack (45 degree sun, arrow gives direction)? | Swept-hull solver and ray-march solver agree (< 1% of the area); two pixel readers pick the generator's panel; correct IoU >= 0.85, closest distractor <= 0.80, every distractor >= 250 px away |
+| Laser and mirrors (4) | Which port does the beam exit by? | Grid trace, exact rational trace and pixel read of the mirrors agree; same number of mirror hits; not the straight-across port; decoys off the path |
+| Row shift (4, select all) | Which pictures could come from the original by sliding each row with wrap-around? | Brute-force slide solver, canonical-rotation solver and pixel re-read give the same set; each distractor invalid under both |
+| Unique shapes (4) | How many different shapes (copies only turned)? | Count = pixel recount by best-rotation overlap; between-shape gap >= level gap, mirror images included; within-shape gap <= 0.08; outlines never touch; every shape drawn at least twice |
 
 The impossible-figure proof: isometric drawing hides depth, so each cube can slide along the line of sight
 without changing the picture. With floating cubes allowed, any order without a cycle can be realised (place
@@ -153,3 +158,11 @@ helpers (`space/app.py`), and adds nothing to the deployed site. The 3D view nee
 splitting them risks changing frozen items), each voxel family's `make()` takes an optional `scene_out` dict and
 fills it from variables it already built; a test checks items and image bytes are identical with and without it.
 Frozen-item replay covers v2, v3 and v4: the voxel families live in v2/v3, v4 is the five 2D families.
+
+## 13. Status of the five newest families (F11-F15)
+
+Pipeline only: generation, certificates, gates G1-G5, fault injection, Harbor export and the breaking-point dials
+(laser, depth, uniqueshape) are implemented and tested, and a 200-item set (`data/v5`, seed 11, 10 items per level
+and family) passes every gate with all injected faults caught (`runs/gates_v5.json`). No model has been evaluated
+on them yet, so nothing here claims that models fail these tasks; that evidence is still to be collected.
+The first ten families keep their positions in `FAMILIES`, so data/v2-v4 seeds and hashes are unchanged.

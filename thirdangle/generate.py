@@ -8,13 +8,17 @@ import copy
 import shutil
 
 from . import degrade
-from .families import assembly, boltcircle, count, impossible, match, mirror, routing, scale, section, spot
+from .families import (assembly, boltcircle, count, depth, impossible, laser, match, mirror, routing, rowshift, scale,
+                       section, shadow, spot, uniqueshape)
 from .items import Item, sha256_file, write_dataset
 
+# The first ten are frozen (data/v2-v4 seeds depend on their positions): new families are only ever appended.
+NEW_FAMILIES = ("depth", "shadow", "laser", "rowshift", "uniqueshape")
 FAMILIES = ("mirror", "match", "count", "section", "assembly", "boltcircle", "routing", "spot", "scale",
-            "impossible")
+            "impossible") + NEW_FAMILIES
 SIMPLE = {"section": section, "assembly": assembly, "boltcircle": boltcircle, "routing": routing, "spot": spot,
-          "scale": scale, "impossible": impossible}
+          "scale": scale, "impossible": impossible, "depth": depth, "shadow": shadow, "laser": laser,
+          "rowshift": rowshift, "uniqueshape": uniqueshape}
 
 
 def item_seed(master: int, family: str, level: int, idx: int) -> int:

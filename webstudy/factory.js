@@ -14,6 +14,11 @@ const FAMILIES = {
   count:      ["Count hidden cubes", "How many cubes make up the part shown in three views? A constraint solver proves only one count fits."],
   section:    ["Section view", "Which picture is the slice along line A–A? A constraint solver proves the views force one part, so one slice."],
   assembly:   ["Assembly fit", "Which piece completes the block? Exhaustive search proves exactly one piece fits."],
+  depth:      ["Depth order — which post is nearest?", "Posts on a checkered floor where size and floor position disagree. Proved by reading the post bases back from the pixels and converting them to depth."],
+  shadow:     ["Shadow match — which shadow is right?", "Which picture shows the shadow a stack of cubes casts (sun 45° up, direction on the arrow)? Proved by two independent shadow solvers and two pixel readers."],
+  laser:      ["Laser and mirrors — where does the beam exit?", "Follow a laser bouncing off diagonal mirrors to a lettered port. Proved by three independent traces: grid, exact geometry and a read of the drawn mirrors."],
+  rowshift:   ["Row shift — which pictures could result?", "Every row of a pixel picture was slid sideways with wrap-around. Select all pictures that could be the result. Proved by two solvers and a pixel re-read."],
+  uniqueshape:["Unique shapes — how many different?", "Count the different shapes on a sheet where copies are only turned, never flipped. Proved by a recount from the pixels by best-rotation overlap."],
 };
 const CAPTIONS = {
   boltcircle: "What am I looking at? A flange seen from the front. Count the small holes on the ring the question names. Hard for AI: big counts pull models toward round numbers.",
@@ -26,6 +31,11 @@ const CAPTIONS = {
   count: "What am I looking at? Three flat views (front, top, side) of a part made of cubes. Dashed lines are hidden edges. How many cubes?",
   section: "What am I looking at? Three flat views with a cutting line A–A. Which picture shows the part sliced along that line?",
   assembly: "What am I looking at? A given piece and four candidates. Exactly one joins it to make a solid block.",
+  depth: "What am I looking at? Lettered posts standing on a checkered floor. Posts that look big may be tall and far away: use where each post meets the floor.",
+  shadow: "What am I looking at? A stack of cubes (scene) and lettered copies with a candidate shadow on the ground. The red arrow gives the direction shadows fall; the sun is 45° above the horizon.",
+  laser: "What am I looking at? A top view of an optical bench. A laser enters from the arrow and reflects off diagonal mirrors. Which lettered port does it leave by?",
+  rowshift: "What am I looking at? An original pixel picture and lettered candidates. A candidate is possible if every row is the original row slid left or right with wrap-around. Select every possible one.",
+  uniqueshape: "What am I looking at? A sheet of outlined blobs. Some are the same shape turned to another angle. No shape has been flipped over. How many different shapes?",
 };
 const CERT_WHY = {
   generator_count: "count the generator placed", pixel_recount: "independent recount from the rendered pixels",
@@ -41,6 +51,22 @@ const CERT_WHY = {
   generator_mm: "length the generator drew", remeasured_mm: "length re-measured from the geometry", option_mm: "length of the answer option",
   min_distractor_gap: "smallest relative gap to a wrong option", occlusion_cycle: "cubes that hide each other in a cycle",
   depth_order_exists: "a consistent front-to-back order exists",
+  generator_answer: "answer the generator built the scene for", pixel_answer: "answer re-read from the rendered pixels",
+  size_cue_answer: "what \"bigger means closer\" would answer", size_cue_conflicts: "the size cue gives a different answer",
+  pixel_depth_error_max: "largest depth error when re-read from pixels", pixel_order_matches: "pixel depth order equals the true order",
+  min_depth_ratio: "smallest ratio between neighbouring depths", ask: "what was asked",
+  pixel_answer_raymarch: "pixel reader 1: expected shadow by ray-march", pixel_answer_hull: "pixel reader 2: expected shadow by swept hulls",
+  ground_solver_mismatch: "share of the shadow where the two solvers disagree", correct_iou: "overlap of the right panel with the true shadow",
+  best_distractor_iou: "overlap of the closest wrong panel with the true shadow", min_visible_diff_px: "fewest pixels by which a wrong panel differs",
+  distractor_kinds: "how each wrong panel was made",
+  grid_exit: "port from the grid trace", geometric_exit: "port from the exact geometric trace", pixel_exit: "port read from the drawn mirrors",
+  mirror_hits: "mirror bounces (grid trace)", geometric_hits: "mirror bounces (geometric trace)", straight_across_port: "port straight across, which is never the answer",
+  decoys_off_path: "decoy mirrors are all off the beam path",
+  valid_set: "pictures the generator made as valid", valid_set_pixels: "valid pictures found by re-reading the pixels",
+  distractors_invalid_both_solvers: "both solvers reject every wrong picture", all_options_distinct: "all pictures are different", min_changed_rows: "fewest rows a wrong picture changes",
+  generator_classes: "different shapes the generator drew", pixel_classes: "different shapes recounted from the pixels", shapes_drawn: "outlines drawn",
+  shapes_found: "outlines found in the pixels", min_between_class_gap: "closest two different shapes", max_within_class_gap: "most a copy differs from its shape",
+  no_mirror_pairs: "no shape is the mirror image of another",
 };
 function proofLine(fam, c){
   const v = k => esc(JSON.stringify(c[k]));
@@ -56,6 +82,11 @@ function proofLine(fam, c){
     case "match": return "every wrong picture draws differently and none is a rotation of the answer ✓";
     case "section": return "CP-SAT proves the three views force one part, so exactly one slice ✓";
     case "assembly": return "exhaustive search: the answer piece fits and no other piece can ✓";
+    case "depth": return `generator <b>${esc(c.generator_answer)}</b> · re-read from the floor in the pixels <b>${esc(c.pixel_answer)}</b> · "bigger is closer" would say <b>${esc(c.size_cue_answer)}</b>, which is wrong ✓`;
+    case "shadow": return `two shadow solvers agree · both pixel readers pick <b>${esc(c.pixel_answer_raymarch)}</b> · the right panel overlaps the true shadow ${Math.round((c.correct_iou || 0) * 100)}%, the closest wrong one ${Math.round((c.best_distractor_iou || 0) * 100)}% ✓`;
+    case "laser": return `grid trace <b>${esc(c.grid_exit)}</b> · exact geometry <b>${esc(c.geometric_exit)}</b> · read from the drawn mirrors <b>${esc(c.pixel_exit)}</b> · ${v("mirror_hits")} bounces ✓`;
+    case "rowshift": return `solvers and pixel re-read agree: the possible pictures are <b>${esc((c.valid_set || []).join(", "))}</b>; every other one is impossible under both ✓`;
+    case "uniqueshape": return `the generator drew <b>${v("generator_classes")}</b> different shapes · a recount from the pixels found <b>${v("pixel_classes")}</b> · they agree ✓`;
   }
   return "";
 }
@@ -65,6 +96,11 @@ const TAKEAWAY = {
   spot: "Vendors differ sharply here — see the bars below.",
   scale: "Options are close together; reading proportion precisely is the whole task.",
   impossible: "Near coin-flip for every model we tested.",
+  depth: "New type: certified, but not yet run against any AI model.",
+  shadow: "New type: certified, but not yet run against any AI model.",
+  laser: "New type: certified, but not yet run against any AI model.",
+  rowshift: "New type: certified, but not yet run against any AI model.",
+  uniqueshape: "New type: certified, but not yet run against any AI model.",
 };
 const GLOSSARY = {
   seed: ["Seed", "A number that fixes every random choice. Same seed → exactly the same drawing and answer, byte for byte. That's how anyone can re-check our work."],
@@ -102,12 +138,14 @@ function expectedMs(fam, level, medium){
   if (level === 4 && fam === "spot") ms = 18000;
   else if (level === 4 && fam === "assembly") ms = 16000;
   else if (level === 3 && (fam === "spot" || fam === "assembly")) ms = 6000;
+  else if (fam === "shadow") ms = level === 4 ? 8000 : 3000;
   if (medium !== "clean") ms += 2500;
   return ms;
 }
 const SLOW_WHY = {
   spot: "renders the true part and the faulty one and compares every view to prove exactly one differs",
   assembly: "tries every rotation of every piece to prove exactly one fits",
+  shadow: "computes the shadow two independent ways and checks every panel pixel by pixel",
 };
 function updateExpect(){
   const ms = expectedMs(famSel.value, level, $("f-medium").value);
@@ -267,7 +305,8 @@ famSel.innerHTML = Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}
 // picture tiles: one square per puzzle type, single select (the hidden <select> stays the source of truth)
 const SHORT = { boltcircle: "Bolt circle", routing: "Pipe routing", spot: "Spot the error", scale: "Scale reading",
   impossible: "Impossible figure", mirror: "Mirror or rotation", match: "Match drawing to part", count: "Count hidden cubes",
-  section: "Section view", assembly: "Assembly fit" };
+  section: "Section view", assembly: "Assembly fit", depth: "Depth order", shadow: "Shadow match", laser: "Laser and mirrors",
+  rowshift: "Row shift", uniqueshape: "Unique shapes" };
 $("f-tiles").innerHTML = Object.keys(FAMILIES).map(k => `<button type="button" class="tile" role="radio" aria-checked="false" data-f="${k}"
   title="${esc(FAMILIES[k][0])}"><img src="factory_data/tiles/${k}.png" alt="" loading="lazy"><span>${SHORT[k]}</span></button>`).join("");
 const tileEls = [...document.querySelectorAll("#f-tiles .tile")];
@@ -363,14 +402,17 @@ function renderItem(d, ms, premade){
   $("f-q").textContent = it.question;
   const opts = $("f-opts"); opts.innerHTML = ""; $("f-ans").style.display = "none"; $("f-int").value = "";
   let pick = null;
+  const multi = it.answer_type === "multi", picks = new Set();
   const choice = it.options && it.options.length;
   $("f-intwrap").style.display = choice ? "none" : "block";
   (it.options || []).forEach(o => {
     const b = document.createElement("button"); b.textContent = o;
-    b.onclick = () => { pick = o; opts.querySelectorAll("button").forEach(x => x.classList.toggle("pick", x === b)); };
+    b.onclick = multi
+      ? () => { picks.has(o) ? picks.delete(o) : picks.add(o); b.classList.toggle("pick", picks.has(o)); }
+      : () => { pick = o; opts.querySelectorAll("button").forEach(x => x.classList.toggle("pick", x === b)); };
     opts.appendChild(b);
   });
-  $("f-reveal").onclick = () => reveal(it, choice ? pick : ($("f-int").value.trim() || null));
+  $("f-reveal").onclick = () => reveal(it, multi ? ([...picks].sort().join(",") || null) : choice ? pick : ($("f-int").value.trim() || null));
   if (d.gates){
     $("f-gates").innerHTML = d.gates.map(g => `<li><span class="tick ${g.passed ? "ok" : "no"}">${g.passed ? "✓ PASS" : "✗ FAIL"}</span>
       <span><b>${g.gate}</b> ${esc(g.what)}${g.detail ? `<br><span class="err">${esc(g.detail)}</span>` : ""}</span></li>`).join("");
@@ -388,8 +430,10 @@ function renderItem(d, ms, premade){
 function reveal(it, yours){
   const opts = $("f-opts");
   opts.querySelectorAll("button").forEach(x => {
-    x.classList.toggle("gold", x.textContent === it.answer);
-    x.classList.toggle("wrongpick", x.textContent === yours && yours !== it.answer);
+    const right = it.answer.split(",");                          // select-all answers look like "A,C"
+    const mine = yours === null || yours === undefined ? [] : String(yours).split(",");
+    x.classList.toggle("gold", right.includes(x.textContent));
+    x.classList.toggle("wrongpick", mine.includes(x.textContent) && !right.includes(x.textContent));
   });
   let you = "";
   if (yours !== null && yours !== undefined){

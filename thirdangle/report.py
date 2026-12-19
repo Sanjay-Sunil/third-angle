@@ -20,11 +20,14 @@ SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a
 INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e6e5e1", "#fcfcfb"
 MODEL_ORDER = ["claude:haiku", "claude:sonnet", "claude:opus", "codex:default", "gemini:default"]
 CHANCE = {"mirror": 0.5, "match": 0.25, "count": None, "section": 0.25, "assembly": 0.25, "boltcircle": None,
-          "routing": None, "spot": 1 / 3, "scale": 0.25, "impossible": 0.5}
+          "routing": None, "spot": 1 / 3, "scale": 0.25, "impossible": 0.5,
+          # chance changes with the level (options or ports vary), select-all or integer answers: no single line
+          "depth": None, "shadow": None, "laser": None, "rowshift": None, "uniqueshape": None}
 FAMILY_TITLE = {"mirror": "Mirror or rotation (F3)", "match": "Views to isometric (F2)", "count": "Count from three views (F1)",
                 "section": "Section view A-A (F4)", "assembly": "Assembly fit (F5)", "boltcircle": "Bolt circle (F6)",
                 "routing": "Pipe routing (F7)", "spot": "Spot the error (F8)", "scale": "Scale reading (F9)",
-                "impossible": "Impossible figure (F10)"}
+                "impossible": "Impossible figure (F10)", "depth": "Depth order (F11)", "shadow": "Shadow match (F12)",
+                "laser": "Laser and mirrors (F13)", "rowshift": "Row shift (F14)", "uniqueshape": "Unique shapes (F15)"}
 
 
 NICE = {"agy:gemini-4-hydrogen-medium": "Gemini 4 Hydrogen", "codex:gpt-6-luna": "GPT-6 Luna",
