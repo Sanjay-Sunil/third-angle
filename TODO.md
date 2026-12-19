@@ -15,7 +15,7 @@ Tags: **[LAPTOP]** can be done on this laptop. **[KAGGLE]** needs a GPU (free Ka
 
 ## 1. Study the model (the main work)
 
-Plan lives in `finetuning/` (one file per person). `finetuning/00_SHARED_PROTOCOL.md` wins if anything disagrees.
+Plan lives in `finetuning/` (one self-contained file per person; the shared rules are identical in all four).
 
 ### 1a. Check the model really looks at the picture
 - [ ] Blank-image test on the base model (white 960x960 picture, same question). **[KAGGLE]** (a small model on CPU is possible but slow)

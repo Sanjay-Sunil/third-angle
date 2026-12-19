@@ -1,23 +1,56 @@
-# Fine-tune + layer-inspection study: shared protocol (source of truth)
+# Fine-tune + layer study: hand-out for Nevil (Qwen2.5-VL-3B)
 
-Four people fine-tune four different open-weight vision models on **the same data**, then look inside
-each model to find **where in the network the bolt-circle error happens**. If any personal file
-disagrees with this file, **this file wins**.
-
-| File | Person | Model |
-|---|---|---|
-| `01_Sanjay_Qwen2.5-VL-3B.md` | Sanjay | Qwen2.5-VL-3B-Instruct |
-| `02_Nevil_Qwen3.5-4B.md` | Nevil | Qwen3.5-4B |
-| `03_Abhijit_SmolVLM2-2.2B.md` | Abhijit | SmolVLM2-2.2B-Instruct |
-| `04_Johnston_Gemma3-4B.md` | Johnston | Gemma-3-4B-it |
-
-(The person-to-model mapping is a placeholder in the order we discussed. Swap freely, but keep the
-file names and the owner line in sync.)
-
-All work runs on **Kaggle** (free T4). Nothing here has been run yet: model IDs, memory sizes and
-Kaggle limits are written from the model cards and memory, so check them first (section 9).
+**How to use this file:** open it in Claude Code (or any coding agent) in a clone of the
+`third-angle` repo and say: *"Read this file fully and do everything in it. Ask me before guessing."*
+Everything you need is in this one file. You do not need the other three.
 
 ---
+
+## 0. Instructions for the AI agent reading this
+
+You are helping **Nevil** fine-tune **Qwen2.5-VL-3B** and inspect its layers. Follow this file as written.
+
+**Ask the human, do not guess.** Stop and ask Nevil (one short question at a time, with your
+suggested answer) when:
+- a value is missing in this file (for example access to the private Kaggle dataset, which Nevil grants). There is no fixed deadline and the success rule is already frozen (section 5), so do not ask about those;
+- a model ID, package, API name or Kaggle limit does not match what you see (this file was written
+  from model cards and memory, nothing in it has been run);
+- a check in section 9 fails, or a result looks too good or too bad (for example accuracy jumps
+  20+ points, loss is NaN, blank-image accuracy is high);
+- you would change anything in the **frozen** parts: seeds, test sets, target format, prompts,
+  success rule, training settings. If a change is forced (memory), change only that one setting,
+  say so, and record it in `notes.md`.
+
+**Work order:** (1) read all of this file, (2) tell Nevil the plan and your open questions,
+(3) section 9 checks, (4) data step (section 2; the data is built and uploaded to Kaggle (link and hashes in section 2.2); everyone else attaches it and verifies the hashes),
+(5) baseline G0-G2 and G6, (6) train, (7) G3-G5, (8) layer work in section 7, (9) hand-in files
+(section 8). There is no fixed deadline: respect the priority order in section 10 (P0 first) and report whatever is finished.
+
+**Where code runs:** training needs a GPU. If you cannot run Kaggle yourself, write a ready-to-run
+Kaggle notebook or script, say exactly what Nevil must click and paste, and wait for the outputs
+before going on. Never invent results. Mark anything not run as "not run".
+
+**Safety:** never print, paste or commit API keys, Hugging Face or Kaggle tokens. Never commit
+images or adapters (small files only). Work on a branch, never on `main`. Ask Nevil before every
+`git commit` and every `git push`. Do not force-push.
+
+**Hand-in folder:** `finetuning/results/nevil_qwen2.5-vl-3b/` (files listed in section 8).
+
+### Who is doing what (same data and rules for all four)
+
+| Person | Model |
+|---|---|
+| Nevil | Qwen2.5-VL-3B |
+| Sanjay | Qwen3.5-4B |
+| Abhijit | SmolVLM2-2.2B |
+| Johnston | Gemma3-4B |
+
+If any statement below disagrees with itself, the **shared protocol parts (sections 1-11) win over
+the "Your model" part**, except for model-specific facts.
+
+---
+
+# PART A. SHARED PROTOCOL (the same text is in all four hand-outs)
 
 ## 1. The claim we want to be able to make
 
@@ -60,7 +93,7 @@ Level meaning for boltcircle: L1 = 61-89 holes, L2 = middle of three close rings
 
 Pixel output is only guaranteed identical in Docker, "pixel-identical elsewhere" (our own caveat).
 So **one person builds the data and publishes it as a Kaggle Dataset; the other three attach it.**
-Owner of this step: **Sanjay**. Deadline: before anyone trains.
+Owner of this step: **Nevil**. The data is built and already uploaded to Kaggle (see the records below). Deadline: before anyone trains.
 
 ```bash
 # in the third-angle repo, venv with the project installed (needs opencv: pip install opencv-python-headless)
@@ -96,6 +129,22 @@ seeds, no shared images, level counts exact, `text_only` filled for every item. 
 Another machine may draw slightly different pixels (see above), so its hashes will differ. The Kaggle Dataset
 built from these folders is the single source of truth: everyone checks the hashes inside that Dataset.
 Re-run the leak check any time with `python scripts/build_ft_data.py --check`.
+
+**Uploaded to Kaggle (19 Dec 2026, by Nevil): `https://www.kaggle.com/datasets/anonymousguy011/thirdangle-ft-v1`** (slug `anonymousguy011/thirdangle-ft-v1`,
+private: Nevil must share it with your Kaggle username, or make it public). Folders: `train`, `val`, `t1`, `t2`, `t3`, `t4_blank`,
+each with `images/`, `items.jsonl`, `manifest.sha256`. In a Kaggle notebook it is mounted at `/kaggle/input/thirdangle-ft-v1/`.
+SHA-256 of each `manifest.sha256` as downloaded back from Kaggle (matches the local build for all six):
+
+| Set | Items | SHA-256 of its `manifest.sha256` |
+|---|---|---|
+| `train` | 3000 | `803882c2bca95025e30a3ee8bf48cdd5e35c1459556377765bd915045a6920ef` |
+| `val` | 200 | `1abbde447d08c47219eb917bec774ba7ae033b1d7d1d52f09dfc192d6fbea6dd` |
+| `t1` | 40 | `03c9c5535d61238268a3e36fd4332ee5e400e530117751ec7938f39f39688cf1` |
+| `t2` | 100 | `47482ddd7c9a17ea0ed89f79b1cdfb73e933e6f51856da8391d5d05c1be304d5` |
+| `t3` | 40 | `0a7aef4bf7f3dd1e847611f349c9debde3d6ec179f55a753a69b12bb6c902846` |
+| `t4_blank` | 140 | `383df5daf0ba48c2d4e75701d26d4f59f9034c9b0a0a49074581a5a799242149` |
+
+Your first step is to attach this dataset and check these six hashes with `sha256sum <folder>/manifest.sha256`, then check each image against its manifest line.
 
 ### 2.3 Blank-image test set (T4)
 
@@ -334,7 +383,7 @@ If any check fails, tell the team early and use the fallback written in your per
 
 ## 10. Priority order (time is short)
 
-The earlier notes put the finale at **20 Dec**. Confirm the real deadline with the team and write it here: ______.
+The earlier notes put the finale at **20 Dec**. **No fixed deadline has been set.** Work in the priority order below and report whatever is finished.
 
 | Priority | Work | If we run out of time |
 |---|---|---|
@@ -352,3 +401,105 @@ The earlier notes put the finale at **20 Dec**. Confirm the real deadline with t
 - Do not paste API keys, Hugging Face or Kaggle tokens into notebooks that are public or into the repo.
 - Gemma is a gated model (you must accept the licence on Hugging Face). Whoever accepts it does it with their own account.
 - Work on a branch, not on `main`. Ask the team before any force-push.
+
+---
+
+# PART B. YOUR MODEL: Nevil · Qwen2.5-VL-3B
+
+## Why you have this model
+
+- It is our **baseline**. The team already built attention and logit-lens scripts for it
+  (`scripts/qwen_attention_case_study.py`, `scripts/qwen_logit_lens.py`, notes in `docs/OPEN_WEIGHTS_README.md`),
+  so your layer analysis can start from working code.
+- Earlier finding to keep in mind: on the `count` family it gave the **same answer on 13 of 16 items with a blank image**.
+  So run the blank check (G1) before you trust any gain.
+
+## You also own the shared data step
+
+You are the one who builds and publishes the data (protocol section 2.2). Nobody else can start training until this is done, so **do it first**.
+
+The data is **built, leak-checked and uploaded** (done 19 Dec 2026; link and hashes in section 2.2). What is left for you:
+
+- [x] Leak check re-run (`python scripts/build_ft_data.py --check`): passed.
+- [x] T1 and T3 added, `thirdangle-ft-v1` uploaded to Kaggle (private), manifest hashes match the local build.
+- [ ] Share the dataset with Sanjay, Abhijit and Johnston (Kaggle: dataset page, Settings, Sharing) or make it public, and tell them the link.
+- [ ] Keep the master seeds (5001 train, 5002 val, 5003 t2) in case a rebuild is ever needed.
+
+## Model facts (check against the model card)
+
+| Item | Value |
+|---|---|
+| Layers (language model) | 36 (the repo's logit-lens notes say 36) |
+| Weights | about 7.5 GB in bf16 |
+| Class | `Qwen2_5_VLForConditionalGeneration` + `AutoProcessor` (+ `qwen_vl_utils`) |
+| Attention for maps | `attn_implementation="eager"`, `use_kernels=False` (already in the repo scripts) |
+| Language model path | `model.model.language_model` (`.layers`, `.norm`), `model.lm_head` |
+| Image resolution | controlled by processor `min_pixels` / `max_pixels`. The drawing is 960 x 960. Write your setting down |
+
+## Kaggle plan
+
+- 3B at fp16 is about 7.5 GB, so it should fit a 16 GB T4 with LoRA and gradient checkpointing. Not yet tested by us.
+- The T4 has **no bf16**. The repo scripts load `torch.bfloat16` and `device_map="cuda"`. Change to `torch.float16` for the T4.
+  Qwen2-VL-style models are known to sometimes produce NaN in fp16. If you see NaN loss, use 4-bit base weights with fp16 compute (QLoRA).
+- Keep LoRA weights in fp32 (as EkaYantra did).
+
+```python
+import torch
+from transformers import Qwen2_5_VLForConditionalGeneration, AutoProcessor
+model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+    "Qwen/Qwen2.5-VL-3B-Instruct", torch_dtype=torch.float16, device_map="cuda",
+    attn_implementation="eager")
+processor = AutoProcessor.from_pretrained("Qwen/Qwen2.5-VL-3B-Instruct", min_pixels=256*28*28, max_pixels=1280*28*28)
+```
+
+(Check the keyword names against your installed `transformers`. Writing from memory.)
+
+## Hook points for the layer work
+
+- Hidden states: `out = model(**inputs, output_hidden_states=True)`. `out.hidden_states` has 37 entries: index 0 is the embeddings, 1..36 are layer outputs.
+- LoRA target modules: `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj` inside `model.model.language_model.layers`. Exclude the vision tower.
+- All 36 layers are full attention, so **attention maps work on every layer**. You are the only one who can show the complete layer-by-layer attention picture, so do 7.3 well.
+
+## Your checklist
+
+### A. Before training
+- [ ] Data step above is done and shared.
+- [ ] Model loads on Kaggle, one image + chain prompt gives a sensible reply (protocol section 9).
+- [ ] **G0:** evaluate the base model on T1, T2, T3, and T4 blank (chain prompt). Save per-item rows.
+- [ ] **G1:** compare base T4 blank accuracy to base T2. Write the sentence "the model does / does not use the picture".
+- [ ] **G2:** most-common-answer baseline on T2.
+- [ ] **G6:** noise floor, base model asked twice on 50 T2 items.
+- [ ] Build the training file: prompt (chain mode) + target from `text_only` (section 3.2). Print 3 examples and read them.
+- [ ] Confirm the loss is on target tokens only.
+
+### B. Training
+- [ ] Train `run_chain` with the settings in section 4. Log the loss curve.
+- [ ] Save an adapter every 250 steps.
+- [ ] Pick the checkpoint using **VAL** only.
+- [ ] (Optional) `run_answer_only` ablation.
+
+### C. After training: make sure the gain is real
+- [ ] **G3:** evaluate on T1, T2, T3, T4 (chain prompt) and T1, T2 (direct prompt).
+- [ ] **G4:** apply the success rule S1-S5, write the outcome label (Real gain / Shortcut / No gain / Partial).
+- [ ] **G5:** run `diagnose.py` on the chain output, base vs tuned.
+
+### D. Find which layer causes the error
+- [ ] **7.1** probes at P1..P4 and PT for all 36 layers, base and tuned, fit on VAL, report on T2. Add the blank control.
+- [ ] **7.2** weight change per layer and module type.
+- [ ] **7.3** attention maps on all 36 layers for up to 10 wrong T2 items, base vs tuned. Bucket by drawing quadrant.
+- [ ] **7.5** per-wrong-task records.
+- [ ] (Optional) **7.4** logit lens (reuse your teammate's script), **7.6** patching.
+
+### E. Hand in
+- [ ] Files in `finetuning/results/nevil_qwen2.5-vl-3b/` as listed in section 8.
+- [ ] `notes.md` with 5-10 lines.
+
+## Known risks
+
+- fp16 NaN on this family (see above). Have the 4-bit route ready.
+- The repo scripts are hardcoded for `cuda` and bf16 and only handle the `count` family. For bolt circle, the quadrant bucketing is different: the drawing is one circle, so bucket by angle from the centre, not by three views.
+- Image token count grows fast with `max_pixels`. Too low and holes disappear, too high and memory runs out. Try 3 values on 10 items before committing.
+
+## Fallback
+
+If the 3B does not fit even in 4-bit: use `Qwen/Qwen2.5-VL-3B-Instruct` with a smaller `max_pixels`, and say so in `notes.md`. Do not change to a different model without telling the team.

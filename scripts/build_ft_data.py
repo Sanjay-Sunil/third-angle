@@ -1,4 +1,4 @@
-"""Build the fine-tune data once, exactly as finetuning/00_SHARED_PROTOCOL.md section 2 says.
+"""Build the fine-tune data once, exactly as section 2 of the finetuning/0*.md hand-outs says.
 
     python scripts/build_ft_data.py            # builds data/ft/{train,val,t2,t4_blank}, runs the leak check
     python scripts/build_ft_data.py --check    # only re-run the leak check on what is already built
