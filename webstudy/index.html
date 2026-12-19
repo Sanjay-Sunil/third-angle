@@ -756,7 +756,9 @@ html{scroll-behavior:smooth}
   <h2>Accuracy by family</h2>
   <p class="muted">The starting point: where each tier is weak. Opus isn't uniformly best — it scores
     <em>below</em> Haiku on <code>count</code> (6.3% vs 9.4%) and on <code>match</code> (24.0% vs 29.8%),
-    so "bigger model" doesn't mean "wins every family."</p>
+    so "bigger model" doesn't mean "wins every family." A fourth, independent vendor — NVIDIA's
+    Nemotron-3.5-Super-VL (120B) — is added for comparison; it shows the same <code>boltcircle</code>
+    near-total failure every other model shows, independent of vendor or scale.</p>
   <div id="explain-family-table"></div>
 </div>
 
@@ -1240,8 +1242,9 @@ async function loadExplain(){
     return;
   }
   document.getElementById("explain-family-table").innerHTML = tableHTML(
-    ["Family", "Haiku 4.5", "Sonnet 5", "Opus 5.5"],
-    data.by_family.map(r => [r.family, pctOrDash(r.haiku_acc), pctOrDash(r.sonnet_acc), pctOrDash(r.opus_acc)]));
+    ["Family", "Haiku 4.5", "Sonnet 5", "Opus 5.5", "Nemotron 3.5 (120B)"],
+    data.by_family.map(r => [r.family, pctOrDash(r.haiku_acc), pctOrDash(r.sonnet_acc), pctOrDash(r.opus_acc),
+      pctOrDash(r.nemotron_acc)]));
 
   document.getElementById("explain-blank-table").innerHTML = tableHTML(
     ["Family", "Haiku: real image", "Haiku: blank image", "Sonnet: real image", "Sonnet: blank image"],

@@ -24,6 +24,10 @@
   {
    "id": "claude-api:claude-opus-4-5",
    "label": "Claude Opus 4.5"
+  },
+  {
+   "id": "nvidia-api:nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "label": "Nemotron 3.5 Super VL (120B)"
   }
  ],
  "families": [
@@ -46,7 +50,9 @@
    "sonnet_acc": 0.0,
    "sonnet_n": 40,
    "opus_acc": 0.75,
-   "opus_n": 40
+   "opus_n": 40,
+   "nemotron_acc": 0.0,
+   "nemotron_n": 40
   },
   {
    "family": "routing",
@@ -55,7 +61,9 @@
    "sonnet_acc": 0.1,
    "sonnet_n": 40,
    "opus_acc": 0.675,
-   "opus_n": 40
+   "opus_n": 40,
+   "nemotron_acc": 0.05,
+   "nemotron_n": 40
   },
   {
    "family": "count",
@@ -64,7 +72,9 @@
    "sonnet_acc": 0.15625,
    "sonnet_n": 32,
    "opus_acc": 0.0625,
-   "opus_n": 32
+   "opus_n": 32,
+   "nemotron_acc": 0.125,
+   "nemotron_n": 32
   },
   {
    "family": "section",
@@ -73,7 +83,9 @@
    "sonnet_acc": 0.3181818181818182,
    "sonnet_n": 22,
    "opus_acc": 0.25,
-   "opus_n": 24
+   "opus_n": 24,
+   "nemotron_acc": 0.375,
+   "nemotron_n": 24
   },
   {
    "family": "assembly",
@@ -82,7 +94,9 @@
    "sonnet_acc": 0.2916666666666667,
    "sonnet_n": 24,
    "opus_acc": 0.4166666666666667,
-   "opus_n": 24
+   "opus_n": 24,
+   "nemotron_acc": 0.375,
+   "nemotron_n": 24
   },
   {
    "family": "scale",
@@ -91,7 +105,9 @@
    "sonnet_acc": 0.38461538461538464,
    "sonnet_n": 39,
    "opus_acc": 0.925,
-   "opus_n": 40
+   "opus_n": 40,
+   "nemotron_acc": 0.2,
+   "nemotron_n": 40
   },
   {
    "family": "match",
@@ -100,7 +116,9 @@
    "sonnet_acc": 0.2692307692307692,
    "sonnet_n": 104,
    "opus_acc": 0.2403846153846154,
-   "opus_n": 104
+   "opus_n": 104,
+   "nemotron_acc": 0.3557692307692308,
+   "nemotron_n": 104
   },
   {
    "family": "mirror",
@@ -109,7 +127,9 @@
    "sonnet_acc": 0.3055555555555556,
    "sonnet_n": 36,
    "opus_acc": 0.4166666666666667,
-   "opus_n": 36
+   "opus_n": 36,
+   "nemotron_acc": 0.4722222222222222,
+   "nemotron_n": 36
   },
   {
    "family": "spot",
@@ -118,7 +138,9 @@
    "sonnet_acc": 0.34285714285714286,
    "sonnet_n": 35,
    "opus_acc": 0.725,
-   "opus_n": 40
+   "opus_n": 40,
+   "nemotron_acc": 0.325,
+   "nemotron_n": 40
   },
   {
    "family": "impossible",
@@ -127,7 +149,9 @@
    "sonnet_acc": 0.625,
    "sonnet_n": 40,
    "opus_acc": 0.575,
-   "opus_n": 40
+   "opus_n": 40,
+   "nemotron_acc": 0.41025641025641024,
+   "nemotron_n": 39
   }
  ],
  "blank_vs_real": [

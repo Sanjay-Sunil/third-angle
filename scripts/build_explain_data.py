@@ -25,6 +25,7 @@ MODEL_META = {
     "claude-api:claude-sonnet-5": {"label": "Claude Sonnet 5"},
     "claude:opus": {"label": "Claude Opus 5.5"},
     "claude-api:claude-opus-4-5": {"label": "Claude Opus 4.5"},
+    "nvidia-api:nvidia/nemotron-3.5-super-vl-120b-a12b": {"label": "Nemotron 3.5 Super VL (120B)"},
 }
 BREAKDOWN_SOURCES = {
     "claude-api:claude-haiku-4-5-20251001": "runs/breakdown_haiku.jsonl",
@@ -47,9 +48,14 @@ def family_table():
     h = {r["family"]: r for r in summarize(haiku, keys=("model", "family"))}
     s = {r["family"]: r for r in summarize(sonnet, keys=("model", "family"))}
     o = {r["family"]: r for r in summarize(opus, keys=("model", "family"))}
+    n = {}
+    if (ROOT / "runs/full_nemotron.jsonl").exists():
+        nemotron = load(ROOT / "runs/full_nemotron.jsonl")
+        n = {r["family"]: r for r in summarize(nemotron, keys=("model", "family"))}
     return [{"family": f, "haiku_acc": (h[f]["acc"] if f in h else None), "haiku_n": h.get(f, {}).get("n", 0),
               "sonnet_acc": (s[f]["acc"] if f in s else None), "sonnet_n": s.get(f, {}).get("n", 0),
-              "opus_acc": (o[f]["acc"] if f in o else None), "opus_n": o.get(f, {}).get("n", 0)}
+              "opus_acc": (o[f]["acc"] if f in o else None), "opus_n": o.get(f, {}).get("n", 0),
+              "nemotron_acc": (n[f]["acc"] if f in n else None), "nemotron_n": n.get(f, {}).get("n", 0)}
              for f in FAMILIES]
 
 
