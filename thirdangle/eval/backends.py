@@ -514,10 +514,17 @@ class OllamaLocal(Backend):
         return Response(text=text, raw={"eval_count": d.get("eval_count"), "total_duration": d.get("total_duration")})
 
 
+def _hf_local(model: str) -> Backend:
+    from thirdangle.interp.hf_backend import HFLocal
+    return HFLocal(model)
+
+
 def make_backend(spec: str) -> Backend:
     """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro', or a CLI-free
     'claude-api:claude-opus-4-5' / 'openai-api:gpt-5' / 'gemini-api:gemini-2.5-pro' ..."""
     name, _, model = spec.partition(":")
+    if name == "hf":
+        return _hf_local(model)
     cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "agy": AgyCLI, "omnirush": OmnirushCLI,
            "claude-api": ClaudeAPI, "openai-api": OpenAIAPI, "gemini-api": GeminiAPI, "nvidia-api": NvidiaAPI, "ollama": OllamaLocal}[name]
     return cls(model or "default")

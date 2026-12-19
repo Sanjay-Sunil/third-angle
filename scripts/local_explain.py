@@ -1,0 +1,56 @@
+"""Behavioural stages of the failure explanation for the open-weight model, in one process (model loads once).
+
+  1. direct + blank image, all families          -> blank gate (is the picture used?)
+  2. text mode on boltcircle/scale (v4_chains)   -> causal fix: does the true intermediate, given as text, fix it?
+  3. decompose on boltcircle/scale (v4_chains)   -> chain grading: which step is misread?
+
+    .venv/bin/python scripts/local_explain.py --n 20 --dn 10      # resumes; appends to runs/local_hf/*.jsonl
+Reads HF weights via the `hf:` backend (thirdangle/interp/hf_backend.py); GPU must be free of Ollama.
+"""
+import argparse
+import os
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, ".")
+from thirdangle.eval.run import run  # noqa: E402
+from thirdangle.items import read_dataset  # noqa: E402
+
+MODEL = "hf:Qwen/Qwen3.5-4B"
+OUT = Path("runs/local_hf")
+
+
+def spread(items, n):
+    by = defaultdict(list)
+    for it in items:
+        by[it.family].append(it)
+    keep = set()
+    for fam, xs in by.items():
+        step = max(1, len(xs) // n)
+        keep.update(i.id for i in xs[::step][:n])
+    return keep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--dn", type=int, default=10)
+    a = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    v4 = read_dataset(Path("data/v4"))
+    keep = spread(v4, a.n)
+    os.environ["HF_MAX_NEW"] = "48"
+    run(Path("data/v4"), [MODEL], ["direct", "blank"], OUT / "direct_blank.jsonl", workers=1,
+        filter_fn=lambda i: i.id in keep)
+    ch = read_dataset(Path("data/v4_chains"))
+    keepc = spread(ch, a.n)
+    run(Path("data/v4_chains"), [MODEL], ["text"], OUT / "text.jsonl", workers=1, filter_fn=lambda i: i.id in keepc)
+    os.environ["HF_MAX_NEW"] = "700"
+    keepd = spread(ch, a.dn)
+    run(Path("data/v4_chains"), [MODEL], ["decompose"], OUT / "decompose.jsonl", workers=1,
+        filter_fn=lambda i: i.id in keepd)
+
+
+if __name__ == "__main__":
+    main()
