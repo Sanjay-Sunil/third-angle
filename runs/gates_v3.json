@@ -2,21 +2,67 @@
  "gates": {
   "items": 48,
   "passed": 48,
+  "byte_identical": 0,
+  "render_drift_only": 48,
+  "max_drift": 0.0,
   "failed": {},
-  "dataset_failures": []
+  "dataset_failures": [],
+  "diversity": {
+   "items": 48,
+   "identical_images": 0,
+   "min_ink_difference_by_family": {
+    "assembly": 0.58,
+    "section": 0.446
+   },
+   "near_duplicate_pairs": 0,
+   "examples": []
+  }
  },
  "fault_injection": {
   "wrong_answer": {
    "caught": 5,
-   "total": 5
+   "total": 5,
+   "caught_by_expected_gate": 5
   },
   "swapped_image": {
    "caught": 5,
-   "total": 5
+   "total": 5,
+   "caught_by_expected_gate": 5
   },
   "tampered_certificate": {
    "caught": 5,
-   "total": 5
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "emptied_certificate": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "hash_edited": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "missing_image": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "blank_image": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "truncated_image": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "seed_changed": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
   }
  }
 }

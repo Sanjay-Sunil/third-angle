@@ -27,8 +27,8 @@ Claude Opus 5.5, Gemini 4 Hydrogen and GPT-6 Luna against them without ever usin
 the answer. Every certificate is a CP-SAT solve, a pixel recount, or a segment walk.
 
 In this video: the problem, how the factory works, a live end-to-end run (fresh clone, docker build,
-docker run: 80 new items certified, 15/15 planted faults caught, 62 tests, 120 frozen items rebuilt
-byte-identically), why five of the ten task families come straight
+docker run; current repo figures: 120 new items certified, 45/45 planted faults caught, 257 tests, 420 frozen
+items pass every gate. The recording itself shows the earlier run: 80 items, 15/15 faults, 62 tests), why five of the ten task families come straight
 out of 2026 failure-mode research, how we caught an evaluator secretly running code instead of
 looking at the image, the headline results (and how overconfident these models are when they're
 wrong), the difficulty dials that break models on demand, and an honest attempt at teaching a model

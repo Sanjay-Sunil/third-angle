@@ -1,0 +1,72 @@
+[
+  {
+    "family": "boltcircle",
+    "model": "agy:gemini-4-hydrogen-medium",
+    "wrong": 39,
+    "no_cause_share": 0.38461538461538464,
+    "unparsed": 0,
+    "causes": {
+      "over_by_1_to_4": 0.2564102564102564,
+      "standard_count": 0.1794871794871795,
+      "under_by_1_to_4": 0.1282051282051282,
+      "rounded_to_nearest_10": 0.05128205128205128
+    }
+  },
+  {
+    "family": "boltcircle",
+    "model": "claude:opus",
+    "wrong": 10,
+    "no_cause_share": 0.3,
+    "unparsed": 0,
+    "causes": {
+      "rounded_to_nearest_10": 0.3,
+      "over_by_1_to_4": 0.2,
+      "under_by_1_to_4": 0.2
+    }
+  },
+  {
+    "family": "boltcircle",
+    "model": "codex:gpt-6-luna",
+    "wrong": 37,
+    "no_cause_share": 0.2972972972972973,
+    "unparsed": 0,
+    "causes": {
+      "over_by_1_to_4": 0.21621621621621623,
+      "rounded_to_nearest_10": 0.16216216216216217,
+      "under_by_1_to_4": 0.13513513513513514,
+      "ignored_omissions": 0.10810810810810811,
+      "standard_count": 0.05405405405405406,
+      "took_wrong_ring": 0.02702702702702703
+    }
+  },
+  {
+    "family": "routing",
+    "model": "agy:gemini-4-hydrogen-medium",
+    "wrong": 32,
+    "no_cause_share": 0.8125,
+    "unparsed": 1,
+    "causes": {
+      "neighbouring_outlet": 0.15625
+    }
+  },
+  {
+    "family": "routing",
+    "model": "claude:opus",
+    "wrong": 13,
+    "no_cause_share": 0.5384615384615384,
+    "unparsed": 0,
+    "causes": {
+      "neighbouring_outlet": 0.46153846153846156
+    }
+  },
+  {
+    "family": "routing",
+    "model": "codex:gpt-6-luna",
+    "wrong": 37,
+    "no_cause_share": 0.918918918918919,
+    "unparsed": 0,
+    "causes": {
+      "neighbouring_outlet": 0.08108108108108109
+    }
+  }
+]

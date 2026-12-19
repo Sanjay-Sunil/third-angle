@@ -9,9 +9,9 @@ Factory · Innodata AI Hackathon 2026.
 
 ## 2. Problem
 - Frontier models read clean charts and gauges at 90-100%. GPT-6 Astra is advertised at 95.9% on BenchCAD.
-- Yet on real engineering drawings the best model reaches 73% (CAD Bench V3), and 2026 papers keep finding
-  simple visual tasks where models fail: counting against expectation, tracing lines, fine differences,
-  metric reading, impossible figures.
+- Yet 2026 papers keep finding simple visual tasks where models fail: counting against expectation, tracing
+  lines, fine differences, metric reading, impossible figures. On our certified bolt circles Gemini 4 Hydrogen
+  is right 1 time in 40.
 - Drawings run manufacturing. A misread hole count or mirror-image part means a wrong part gets made.
 
 ## 3. What we built
@@ -29,7 +29,7 @@ and humans → report. One command makes hundreds of fresh certified items in se
 | Bolt circle | counting against expectation | pixel recount along the pitch circle |
 | Pipe routing | path tracing | segment walk + unambiguous-geometry check |
 | Spot the error | view vs part, rotated picture | exact line-set diff |
-| Scale | metric reading, options 2-8% apart | re-measured from the drawing |
+| Scale | metric reading, options 2-8% apart | recomputed from the generator's coordinates |
 | Impossible figure | global consistency (Penrose) | occlusion cycle, or a full depth order |
 
 ## 5. Research-driven: we turned published failure modes into factories
@@ -39,7 +39,7 @@ Each dial was pushed until frontier accuracy fell toward chance (three hardening
 
 ## 6. Validity: every item carries a proof
 - Gates rebuild every item byte-for-byte from its seed and re-check its certificate: {V4} items pass;
-  fault injection catches 15/15 corrupted items (wrong answer, swapped image, tampered certificate).
+  fault injection catches 594/594 corrupted items (9 kinds x 66 on v4: wrong answer, swapped, blank or truncated image, edited hash, missing image, tampered or emptied certificate, changed seed).
 - Impossible figures: possible iff the "drawn in front of" relation has no cycle (isometric hides depth, so
   any cycle-free order can be built by sliding cubes along the line of sight).
 

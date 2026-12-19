@@ -373,8 +373,8 @@ def slide_teach(slide):
 def slide_cost(slide):
     base(slide)
     badge(slide, 11, "Cost and reuse")
-    stat(slide, 0.5, 1.6, 3.3, "$7.85", "total spend\n0 API keys")
-    stat(slide, 4.15, 1.6, 3.3, "1,189", "uncached calls\nevery model via its own CLI")
+    stat(slide, 0.5, 1.6, 3.3, "$25.40", "total spend\n0 API keys")
+    stat(slide, 4.15, 1.6, 3.3, "1,188", "uncached calls\nevery model via its own CLI")
     rule(slide, 0.5, 4.0, 10.0, color=LINE, weight=1.0)
     text(slide, 0.5, 4.2, 10.0, 0.9,
          "Harbor export means any certified item can drop straight into an existing eval pipeline, not just ours.",

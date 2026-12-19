@@ -318,7 +318,7 @@ def build(dataset: Path, runs: list[Path], out_dir: Path, gates: dict | None = N
     from .eval.score import prior_pull
     pull = prior_pull(records)
     pull_rows = [{"model": m, **v} for m, v in pull.items()]
-    pct = {"acc": lambda v: f"{v:.0%}", "ci_lo": lambda v: f"{v:.0%}", "ci_hi": lambda v: f"{v:.0%}",
+    pct = {"acc": lambda v: f"{v:.0%}", "baseline_acc": lambda v: f"{v:.0%}", "ci_lo": lambda v: f"{v:.0%}", "ci_hi": lambda v: f"{v:.0%}",
            "ece": lambda v: f"{v:.2f}", "cost_usd": lambda v: f"${v:.2f}"}
     # failure gallery: items most models got wrong in image mode
     wrong = defaultdict(list)
@@ -342,6 +342,9 @@ def build(dataset: Path, runs: list[Path], out_dir: Path, gates: dict | None = N
         gate_html = (f"<p>{g['passed']} of {g['items']} items pass every model-free gate; dataset-level failures: "
                      f"{len(g['dataset_failures'])}. Fault injection: " +
                      ", ".join(f"{k.replace('_', ' ')} caught {v['caught']}/{v['total']}" for k, v in fi.items()) + ".</p>")
+    ns = sorted({r["n"] for r in overall if r["n"]})
+    span = f"{ns[0]}" if len(ns) == 1 else f"{ns[0]} to {ns[-1]}" if ns else "few"
+    n_sentence = f"each bar rests on {span} items, and fewer items means a wider whisker"
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Third Angle results</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{{font:15px/1.5 system-ui,sans-serif;color:{INK};background:#f9f9f7;margin:0}}main{{max-width:1000px;margin:auto;padding:16px}}
@@ -352,9 +355,9 @@ img{{max-width:100%;background:white;border-radius:6px}}figure{{margin:16px 0}}f
 <h2>Validity</h2>{gate_html}
 <h2>Accuracy by family</h2>{_img_tag(out_dir / 'accuracy_by_family.png', 'accuracy by family')}
 <p>The whisker on each bar is the 95% Wilson confidence interval: the range the true accuracy is likely in, given
-the number of items run. It is wide for Claude Opus (4-8 items per family) and narrow for the others (24).</p>
+the number of items run: {n_sentence}.</p>
 <h2>Accuracy by difficulty</h2>{_img_tag(out_dir / 'accuracy_by_level.png', 'accuracy by level')}
-{_table(overall, ['model', 'family', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece', 'cost_usd'], pct)}
+{_table(overall, ['model', 'family', 'n', 'acc', 'baseline_acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece', 'cost_usd'], pct)}
 {('<h2>Seeing vs reasoning</h2>' + _img_tag(out_dir / 'modes.png', 'modes')) if has_modes else ''}
 {('<h2>Breaking point: accuracy as the dial rises</h2>' + _img_tag(out_dir / 'breakpoints.png', 'breakpoints', '600px')) if has_bp else ''}
 {('<h2>Medium dial: clean vs. photocopy vs. phone photo</h2>' + _img_tag(out_dir / 'medium.png', 'medium dial', '640px')) if has_medium else ''}
@@ -363,7 +366,7 @@ the number of items run. It is wide for Claude Opus (4-8 items per family) and n
 {('<p>Answer consistency across repeats: ' + ', '.join(f'{k}: {v:.0%}' for k, v in cons.items()) + '</p>') if cons else ''}
 {('<h2>Humans</h2>' + _table(human, ['family', 'level', 'n', 'acc', 'ci_lo', 'ci_hi', 'median_seconds'], pct)) if human else ''}
 <h2>Where models fail</h2>{''.join(gallery)}
-<h2>All cells</h2>{_table(rows, ['model', 'mode', 'family', 'level', 'n', 'acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece'], pct)}
+<h2>All cells</h2>{_table(rows, ['model', 'mode', 'family', 'level', 'n', 'acc', 'baseline_acc', 'ci_lo', 'ci_hi', 'confident_wrong', 'ece'], pct)}
 </main></body></html>"""
     path = out_dir / "index.html"
     path.write_text(page)

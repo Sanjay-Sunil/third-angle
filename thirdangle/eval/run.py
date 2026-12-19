@@ -129,6 +129,23 @@ _ANS = re.compile(r"ANSWER\s*[:：]\s*\**\s*([^|\n*]+?)\s*\**\s*(?:\||\n|$)", re
 _CONF = re.compile(r"CONFIDENCE\s*[:：]\s*\**\s*(\d{1,3})", re.I)
 
 
+_NUM = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def _parse_int(raw: str) -> str | None:
+    """The one whole number in an int answer, or None when it is ambiguous or not whole.
+
+    "75", "75.0", "about 75", "~75 holes" -> "75". "1,200" -> "1200". Two different numbers
+    ("75 or 76", "75-80"), a fraction ("7.5") or no number give None, so a hedge is never
+    scored as if its first number were the answer.
+    """
+    nums = {float(x) for x in _NUM.findall(re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", raw))}
+    if len(nums) != 1:
+        return None
+    v = nums.pop()
+    return str(int(v)) if v == int(v) else None
+
+
 def parse(text: str, item: Item) -> tuple[str | None, int | None]:
     """Extract (answer, confidence). Uses the LAST ANSWER line."""
     answers = _ANS.findall(text or "")
@@ -136,10 +153,9 @@ def parse(text: str, item: Item) -> tuple[str | None, int | None]:
     conf = min(100, int(confs[-1])) if confs else None
     if not answers:
         return None, conf
-    raw = answers[-1].strip().strip(".`'\"").strip()
+    raw = re.split(r"CONFIDENCE", answers[-1], maxsplit=1, flags=re.I)[0].strip().strip(".`'\"").strip()
     if item.answer_type == "int":
-        m = re.search(r"-?\d+", raw)
-        return (m.group(0) if m else None), conf
+        return _parse_int(raw), conf
     if item.answer_type == "multi":
         # select-all: the distinct option letters named, sorted and comma-joined; words like "none" name nothing
         found = sorted(set(re.findall(r"\b([A-Z])\b", raw.upper())) & set(item.options))

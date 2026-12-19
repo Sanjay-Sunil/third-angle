@@ -439,8 +439,8 @@ html{scroll-behavior:smooth}
     <summary>For evaluators — where each judging criterion is evidenced</summary>
     <table><thead><tr><th>Criterion</th><th>Where to see it</th></tr></thead><tbody>
       <tr><td class="name">Implementation 25%</td><td class="why">Factory tab: every button runs the repo's Python pipeline on a live server (API docs linked above). Same code ships as a one-command Docker run for judges.</td></tr>
-      <tr><td class="name">Validity 25%</td><td class="why">Every answer comes from the geometry and is re-derived by an independent solver (CP-SAT, pixel recount, geometry walk). Gates G1–G3 run live on each item; "Try to break it" shows corrupted copies rejected. Frozen v4: all 200 items rebuild from their seeds, 15/15 injected faults caught, every model call checked for tool use.</td></tr>
-      <tr><td class="name">Variation 20%</td><td class="why">10 task families × 4 difficulty levels × 3 media (clean, photocopy, phone photo), unlimited seeds. "Run the factory at scale" builds and gates a fresh 10–40 item set in one click.</td></tr>
+      <tr><td class="name">Validity 25%</td><td class="why">Every answer comes from the geometry and is re-derived by an independent solver (CP-SAT, pixel recount, geometry walk). Gates G1–G3 run live on each item; "Try to break it" shows corrupted copies rejected. Frozen v4: all 200 items rebuild from their seeds, 594/594 injected faults caught (9 kinds), every model call checked for tool use.</td></tr>
+      <tr><td class="name">Variation 20%</td><td class="why">15 task families × 4 difficulty levels × 3 media (clean, photocopy, phone photo), unlimited seeds. "Run the factory at scale" builds and gates a fresh 10–40 item set in one click.</td></tr>
       <tr><td class="name">Originality 15%</td><td class="why">Engineering drawings: orthographic views, mental rotation, mirror-image parts, hidden cubes, with proofs rather than model-checked labels.</td></tr>
       <tr><td class="name">Impact 15%</td><td class="why">Failure gallery and leaderboard: on bolt circles Gemini 4 Hydrogen scores 1/40 and GPT-6 Luna 3/40; 130 of 297 wrong answers came with 80%+ confidence. Sets download as JSONL + images for any eval or training pipeline.</td></tr>
     </tbody></table>
@@ -604,17 +604,17 @@ html{scroll-behavior:smooth}
     <div class="stattile"><div class="big">$0</div><div class="lbl">Model spend to make or check an item</div></div>
     <div class="stattile"><div class="big">~83/min</div><div class="lbl">Certified items per CPU core</div></div>
     <div class="stattile"><div class="big">0.72 s</div><div class="lbl">CPU time per item, all gates included</div></div>
-    <div class="stattile"><div class="big">$0.015</div><div class="lbl">Avg. cost per model call evaluated</div></div>
+    <div class="stattile"><div class="big">$0.021</div><div class="lbl">Avg. cost per model call evaluated</div></div>
   </div>
   <table class="usetable"><tbody>
     <tr><td class="name">Scale</td><td class="why">Every item is independent and seeded, so throughput grows linearly with cores. Benchmark: 200 items built and fully gated in 144 s on one laptop core, 200/200 passed.</td></tr>
     <tr><td class="name">Add a new skill</td><td class="why">One Python module in <code>thirdangle/families/</code> (existing ones are 65–228 lines) that draws the image and returns the answer with its proof, plus one gate rule. The gates, eval harness and reports work unchanged.</td></tr>
     <tr><td class="name">Export</td><td class="why"><code>items.jsonl</code> + PNGs + <code>manifest.sha256</code> (the zip above), loads directly as a Hugging Face dataset; <code>thirdangle harbor</code> exports Harbor task directories (tested: 200 tasks).</td></tr>
     <tr><td class="name">Held-out sets</td><td class="why">Items are generated fresh from a seed on every run. Keep the seeds private and a test set doesn't exist until you build it; the manifest proves exactly which images were used.</td></tr>
-    <tr><td class="name">Human check</td><td class="why">The <a href="/quiz">human quiz</a> gives a human baseline on the same certified items.</td></tr>
+    <tr><td class="name">Human check</td><td class="why">The <a href="/quiz">human quiz</a> gives a human baseline on the v2 certified items (v3 and v4 have no human baseline yet).</td></tr>
     <tr><td class="name">Closing the loop</td><td class="why">We tested whether generated worked examples fix the bolt-circle failure: GPT-6 Luna stayed at 2/24 and Gemini moved 1/24 → 3/24, inside the noise. Honest result: the factory finds the gap and makes the data; showing a training gain needs fine-tuning, the next stage.</td></tr>
   </tbody></table>
-  <p class="muted" style="margin-top:8px">Model-call cost: $25.41 across 1,746 calls for the whole project, every call checked for tool use.</p>
+  <p class="muted" style="margin-top:8px">Model-call cost: $25.40 across 1,188 uncached calls for the runs behind every reported number, every call checked for tool use.</p>
 </div>
 
 <div class="glossary" id="glossary" style="display:none"><div class="gbox"><button class="gclose" id="gclose" aria-label="Close">×</button><div id="gtext"></div></div></div>

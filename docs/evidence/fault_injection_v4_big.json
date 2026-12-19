@@ -1,0 +1,47 @@
+{
+ "wrong_answer": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "swapped_image": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "tampered_certificate": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "emptied_certificate": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "hash_edited": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "missing_image": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "blank_image": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "truncated_image": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ },
+ "seed_changed": {
+  "caught": 66,
+  "total": 66,
+  "caught_by_expected_gate": 66
+ }
+}

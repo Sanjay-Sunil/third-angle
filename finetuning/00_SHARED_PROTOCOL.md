@@ -83,6 +83,20 @@ Then:
 
 Do not commit images to git (about 35 KB each, 3000+ files). Commit the seeds, commands and manifest hashes only.
 
+**Build record (19 Dec 2026, Linux laptop, not Docker, `python scripts/build_ft_data.py`).** Leak check passed: no shared
+seeds, no shared images, level counts exact, `text_only` filled for every item. SHA-256 of each `manifest.sha256`:
+
+| Set | Items | SHA-256 of its `manifest.sha256` |
+|---|---|---|
+| `data/ft/train` | 3000 | `803882c2bca95025e30a3ee8bf48cdd5e35c1459556377765bd915045a6920ef` |
+| `data/ft/val` | 200 | `1abbde447d08c47219eb917bec774ba7ae033b1d7d1d52f09dfc192d6fbea6dd` |
+| `data/ft/t2` | 100 | `47482ddd7c9a17ea0ed89f79b1cdfb73e933e6f51856da8391d5d05c1be304d5` |
+| `data/ft/t4_blank` | 140 | `383df5daf0ba48c2d4e75701d26d4f59f9034c9b0a0a49074581a5a799242149` |
+
+Another machine may draw slightly different pixels (see above), so its hashes will differ. The Kaggle Dataset
+built from these folders is the single source of truth: everyone checks the hashes inside that Dataset.
+Re-run the leak check any time with `python scripts/build_ft_data.py --check`.
+
 ### 2.3 Blank-image test set (T4)
 
 For each T1 and T2 item: same question and same id, but the image is a plain white image of the
@@ -168,7 +182,9 @@ If a setting must change to fit memory, change only that, and write it in `notes
 
 ## 5. Success rule (written BEFORE training, edit only until the freeze time)
 
-> **Freeze time: ______ (agree it in the team chat, then do not edit this section.)**
+> **FROZEN: 19 Dec 2026, 20:15 IST.** Written down before any model was trained or scored. Do not edit the rule
+> below. `tests/test_success_rule_frozen.py` fails if it changes; a change needs a reason in `notes.md` and a new hash
+> in `finetuning/success_rule.sha256`. (Frozen from this laptop session; the team can veto it before training starts.)
 
 The run counts as a **real gain** only if ALL of these hold, on **T2 fresh, chain prompt**:
 

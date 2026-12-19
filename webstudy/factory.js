@@ -48,7 +48,7 @@ const CERT_WHY = {
   distractors_distinct: "wrong sections are all different", answer_fits_exhaustive: "exhaustive search: the answer piece fits",
   distractors_cannot_fit: "exhaustive search: no wrong piece fits", geometry_unambiguous: "no crossing or near-touch is ambiguous",
   walk_outlet: "outlet reached by walking the pipe geometry", differing_views: "views that differ after rendering both parts",
-  generator_mm: "length the generator drew", remeasured_mm: "length re-measured from the geometry", option_mm: "length of the answer option",
+  generator_mm: "length the generator drew", remeasured_mm: "length recomputed from the generator's coordinates", option_mm: "length of the answer option",
   min_distractor_gap: "smallest relative gap to a wrong option", occlusion_cycle: "cubes that hide each other in a cycle",
   depth_order_exists: "a consistent front-to-back order exists",
   generator_answer: "answer the generator built the scene for", pixel_answer: "answer re-read from the rendered pixels",
@@ -493,7 +493,7 @@ $("f-fault").onclick = async () => {
       <table><thead><tr><th>Corruption</th><th>What we changed</th><th>Result</th></tr></thead><tbody>${d.faults.map(f =>
       `<tr><td class="name">${KIND[f.kind][0]}</td><td>${esc(f.change)}</td><td class="${f.caught ? "ok" : "bad"}">${f.caught
         ? "REJECTED by " + esc(f.by[0].split(":")[0]) : "NOT caught"}<br><span class="muted" style="font-family:'IBM Plex Sans',sans-serif">${f.caught ? esc(KIND[f.kind][1]) : ""}</span></td></tr>`).join("")}</tbody></table>
-      <p class="muted" style="margin-top:8px">Across the frozen 200-task v4 set the same check catches 15 / 15 injected faults (<code>runs/gates_v4.json</code>).</p>`;
+      <p class="muted" style="margin-top:8px">Across the frozen 200-task v4 set the same check catches 594 / 594 injected faults (9 kinds) (<code>runs/gates_v4.json</code>).</p>`;
     markStep(3);
   } catch(e){
     $("f-faults").innerHTML = `<p class="err">${esc(e.message)} <button class="retry" id="fault-retry">Retry</button></p>`;

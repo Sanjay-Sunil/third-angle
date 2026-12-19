@@ -5,7 +5,7 @@ millimetre lengths (no unit grid to count). One step length is dimensioned; anot
 or diameter is marked "?". Four options sit a fixed relative gap apart (8%, 5%, 3%, 2% at
 L1-L4), so careful measurement decides the answer. L1: "?" is another step length. L2: a
 diameter. L3: the overall length. L4: a diameter, with the given dimension a short step at the
-far end. Certificate: the answer re-measured from the drawn coordinates, and every distractor
+far end. Certificate: the answer recomputed from the generator's drawn coordinates (not read back from the picture), and every distractor
 at least the level's gap away from it.
 """
 from __future__ import annotations

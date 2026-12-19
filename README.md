@@ -13,8 +13,8 @@ certifies each one without any model, and measures where models break.
 
 **Demo video:** https://youtu.be/0AGB5gMMv7U
 
-**Why trust the numbers below:** every certified item passes every gate byte-identically, on this machine
-and in the Docker image; fault injection catches every corrupted item we throw at it (wrong answer, swapped
+**Why trust the numbers below:** every certified item passes every gate (byte-identical rebuilds in the Docker image, pixel-identical
+elsewhere: other machines draw the same lines with tiny font and anti-aliasing differences); fault injection catches every corrupted item we throw at it (wrong answer, swapped
 image, tampered certificate — see [`runs/gates_v4.json`](runs/gates_v4.json)); and the evaluator itself is
 checked — we caught Gemini's agent CLI writing Python to solve a task with tools nominally off, and every
 reported call since is tool-use-checked (details below).
@@ -26,13 +26,18 @@ reported call since is tool-use-checked (details below).
 
 ![Accuracy by family](docs/results/v4/accuracy_by_family.png)
 
-| Family | Claude Opus 5.5 | Gemini 4 Hydrogen | GPT-6 Luna | Chance |
-| --- | --- | --- | --- | --- |
-| Bolt circle (61-140 holes or teeth) | 30/40 | **1/40** | **3/40** | ~0% |
-| Pipe routing (10-16 pipes) | 27/40 | **8/40** | **3/40** | 6-10% |
-| Spot the error | 29/40 | 36/40 | 20/40 | 33% |
-| Scale reading (options 2-8% apart) | 37/40 | **9/40** | 39/40 | 25% |
-| Impossible figure | 23/40 | 19/40 | 19/40 | 50% |
+| Family | Claude Opus 5.5 | Gemini 4 Hydrogen | GPT-6 Luna | Chance | Most-common answer |
+| --- | --- | --- | --- | --- | --- |
+| Bolt circle (61-140 holes or teeth) | 30/40 | **1/40** | **3/40** | ~0% | 2/40 (5%) |
+| Pipe routing (10-16 pipes) | 27/40 | **8/40** | **3/40** | 6-10% | 5/40 (12.5%) |
+| Spot the error | 29/40 | 36/40 | 20/40 | 33% | 20/40 (50%) |
+| Scale reading (options 2-8% apart) | 37/40 | **9/40** | 39/40 | 25% | 12/40 (30%) |
+| Impossible figure | 23/40 | 19/40 | 19/40 | 50% | 20/40 (50%) |
+
+*Most-common answer* is the score of a "model" that always gives the single most common correct answer in
+that family (computed from the answer keys in `data/v4`; the report tables now show it beside every score as
+`baseline_acc`). On spot the error the floor is 50%, not 33%, so GPT-6 Luna's 20/40 is exactly at that floor,
+and on impossible figures both Gemini and Luna (19/40) sit just under it.
 
 What the numbers show:
 - **Counting against expectation fails.** On bolt circles, Gemini and GPT-6 Luna are right 1 and 3 times in
@@ -154,7 +159,7 @@ thirdangle eval --data data/v4 --models agy:gemini-4-hydrogen-medium,codex:gpt-6
 thirdangle report --runs runs/v4.jsonl
 thirdangle breakpoint --family routing --model codex:gpt-6-luna
 thirdangle harbor --data data/v4 --out out/harbor   # export as Harbor tasks
-pytest -q                                   # 146 tests
+pytest -q                                   # 257 tests
 ```
 
 Models run through their logged-in command-line tools (`claude`, `codex`, `agy`) in empty temporary
@@ -182,8 +187,8 @@ Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.
    dashed from 3D feature edges, first- or third-angle layout with the ISO symbol) and shaded or
    line-only isometrics.
 3. **Ask and certify.** Each family writes a question and proves its answer without any model.
-4. **Validate.** Gates rebuild every item byte-for-byte from its seed and check every certificate.
-5. **Measure.** Models answer the frozen items (people can take the same items in the hosted study); the report shows accuracy by
+4. **Validate.** Gates rebuild every item from its seed (byte-for-byte in Docker) and re-check the certificate each family defines. Section and assembly have the rebuild gate but no family-specific third check.
+5. **Measure.** Models answer the frozen items (people can take the v2 items in the hosted study; v3 and v4 have no human baseline); the report shows accuracy by
    difficulty with 95% Wilson intervals.
 
 ### Task families
@@ -198,7 +203,7 @@ Design decisions, assumptions, model choices and manual fixes: [`docs/TECHNICAL.
 | Bolt circle (4 levels) | How many holes / teeth? (61-140, three close rings, gears, holes left out) | Counting against expectation | Generator count = independent pixel recount along the pitch circle |
 | Pipe routing (4 levels) | Inlet k reaches which outlet? (10-16 pipes, 12-20 bends per pipe) | Path tracing | Geometry check (no shared tracks, crossings only at right angles) + walk over unlabelled segments |
 | Spot the error (4 levels) | Which view is drawn wrongly? | Checking views against a part | Exact line-set diff: only the answer view differs; every cube visible in the picture |
-| Scale (4 levels) | Drawn to scale, one dimension given: how long is "?" | Metric reading | Generator length = re-measured from the drawn extension lines |
+| Scale (4 levels) | Drawn to scale, one dimension given: how long is "?" | Metric reading | Generator length = recomputed from the generator's own drawn coordinates (not read back from the picture) |
 | Impossible (4 levels) | Could these cubes exist in 3D? | Global consistency (Penrose-style) | Possible iff the "drawn in front of" relation has no cycle: the cycle, or a full depth order |
 | Depth order (4 levels, F11) | Which lettered post is nearest to (or farthest from) the camera? Size says one thing, the floor another | Depth from the ground plane against the size cue | Base rows of the posts read back from the pixels give the same depths as the generator (floor model z = f*h/(y - horizon)); the "bigger is closer" answer is computed and must differ |
 | Shadow match (4 levels, F12) | Which picture shows the shadow this stack of cubes casts (sun 45 degrees up, direction on the arrow)? | Projecting a 3D solid onto the ground | Two independent solvers (swept convex hulls and a ray-march toward the sun) agree on the true shadow; two pixel readers pick the same panel as the generator; every distractor differs by at least 250 px |
@@ -239,16 +244,23 @@ first angle as in the Indian standard SP 46) · medium (clean, photocopy, phone 
 
 ### Validity evidence
 
-- 420/420 frozen items (v2, v3, v4) pass every gate, byte-identically, on this machine and in the Docker
-  image ([`runs/gates_v4.json`](runs/gates_v4.json)); fault injection (mutation testing) catches 15/15
-  corrupted items (wrong answer, swapped image, tampered certificate); G5 found and now prevents duplicates.
+- 420/420 frozen items (v2, v3, v4) pass every gate (re-run 19 Dec 2026; reports in
+  [`runs/gates_v4.json`](runs/gates_v4.json) and [`docs/evidence/`](docs/evidence/)). Rebuilds are byte-identical in the
+  Docker image (checked 6 Dec 2026) and pixel-identical elsewhere: on the 19 Dec laptop run v4 was 0/200 byte-identical
+  and 200/200 within renderer drift (under 0.1% of ink pixels). The newer v4m (60) and v5 (200, not yet evaluated by any
+  model) sets also pass 60/60 and 200/200.
+- Fault injection (mutation testing): 594/594 injected faults caught (9 kinds x 66 items on the frozen v4 set). The kinds are wrong answer, swapped image, tampered
+  certificate, emptied certificate, edited hash, missing image, blank image, truncated image and changed seed; every
+  one was caught by the gate meant for it. G5 found and now prevents duplicates.
+- Known gap: the bolt-circle hole recount shares our own render, so a finished picture with one hole erased and its
+  hash edited to match is not caught (an independent pixel counter would close it; not built yet).
 - **Controls, with real numbers, not just a list of what we ran:**
   - *No image at all* (scale, blind): GPT-6 Luna scores 7/24 (29%) — barely above the 25% chance rate,
     confirming the task needs the drawing and isn't solvable from the question text alone.
   - *Circular evaluation* (MMBench-style: a match item counts only if every one of its 4 option rotations
     is answered correctly): Gemini 4 Hydrogen 75% of 24, GPT-6 Luna 0% of 12 — a much harder bar than plain
     accuracy, and it separates the two vendors further than the headline number does.
-  - *Position-bias-adjusted accuracy* (PIA, Tan et al. 2024, down-weights an answer in proportion to how
+  - *Position-Invariant Accuracy* (PIA, Tan et al. 2024, [arXiv:2410.16983](https://arxiv.org/abs/2410.16983), down-weights an answer in proportion to how
     often a model picks that option generally): Gemini 0.21, GPT-6 Luna 0.02 on the same match items where
     Luna's plain per-question accuracy was 31% — PIA and circular evaluation agree that Luna's correct
     answers aren't landing consistently on the same underlying part, just on a letter that happens to match
@@ -262,6 +274,31 @@ first angle as in the Indian standard SP 46) · medium (clean, photocopy, phone 
   (`runs/trial*.jsonl`) — including the contaminated `trial2_tooluse.jsonl` that caught the evaluator
   cheating (above). Scale itself was rebuilt mid-project from a flat dimension line to a measured shaft
   after models turned out to be counting cube edges in the drawing instead of reading the given length.
+
+### Judging rule next to its proof
+
+| Judging criterion | Proof in this repo |
+| --- | --- |
+| Implementation (25%) | 257 tests and CI on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); one command, `docker run --rm thirdangle`; 15 families, each one Python module |
+| Validity (25%) | Two derivations per item; 420/420 frozen items pass every gate; 594/594 injected faults caught (9 kinds); evaluator checked for tool use; `scripts/collect_evidence.sh` rebuilds all of this into [`docs/evidence/`](docs/evidence/) |
+| Variation (20%) | 15 families x 4 levels x 3 media (clean, photocopy, phone photo), unlimited seeds; v5 adds five more families (certified, not yet evaluated) |
+| Originality (15%) | Answers proved by geometry, not labelled by a model; each wrong answer is matched to the mistake that would give it (below) |
+| Impact (15%) | Bolt circle: Gemini 1/40, Luna 3/40; 130 of 297 wrong answers at 80%+ confidence; the always-answer-the-commonest floor shown beside every score |
+
+### Why each answer was wrong (cause labels)
+
+[`thirdangle/eval/attribution.py`](thirdangle/eval/attribution.py) asks, for every wrong answer, which mistake would give
+exactly that answer (`python -m thirdangle.eval.attribution data/v4 runs/v4.jsonl`, no model calls). The first mistake
+that fits gives the label; a label is a fit, not proof the model made that mistake. Bolt circle, frozen v4:
+
+| Model | Wrong | Off by 1-4 (over / under) | Rounded to nearest 10 | A standard count | Ignored the holes left out | Wrong ring | Matches no cause |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Gemini 4 Hydrogen | 39 | 26% / 13% | 5% | 18% | 0% | 0% | 38% |
+| GPT-6 Luna | 37 | 22% / 14% | 16% | 5% | 11% | 3% | 30% |
+| Claude Opus 5.5 | 10 | 20% / 20% | 30% | 0% | 0% | 0% | 30% |
+
+For pipe routing the only testable cause is landing on the next-door outlet: 16% of Gemini's, 8% of Luna's and 46% of Opus's
+wrong answers; the rest (54-92%) match nothing we can test. Full tables: [`docs/evidence/cause_labels_v4.md`](docs/evidence/cause_labels_v4.md).
 
 ### Mistakes we caught ourselves
 
@@ -291,7 +328,7 @@ solve independently, record a certificate. See [`thirdangle/families/count.py`](
 | Path | Contents |
 | --- | --- |
 | `thirdangle/` | generator, renderer, certificates, families, gates, eval backends, report, Harbor export |
-| `tests/` | 146 tests |
+| `tests/` | 257 tests |
 | `data/v4`, `data/v4m`, `data/v2`, `data/v3` | frozen datasets with SHA-256 manifests (v4m: photocopy and phone-photo twins) |
 | `data/trial*` | the three hardening rounds (made with earlier dial settings; they rebuild at their own commits, not at HEAD) |
 | `runs/` | every model response (JSONL), gate reports, breaking-point search |

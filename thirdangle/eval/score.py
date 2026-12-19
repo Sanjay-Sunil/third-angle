@@ -56,7 +56,10 @@ def summarize(records: list[dict], keys=("model", "mode", "family", "level")) ->
         confident_wrong = sum(1 for r in valid if not r["correct"] and (r.get("confidence") or 0) >= 80)
         preds = [r["pred"] for r in valid if r["pred"] is not None]
         bias = (max(preds.count(x) for x in set(preds)) / len(preds)) if preds else None
-        rows.append({**dict(zip(keys, g)), "n": n, "top_answer_share": bias, "correct": k, "acc": k / n if n else None,
+        golds = [r["gold"] for r in valid if r.get("gold") is not None]
+        # the score of a "model" that always gives the single most common correct answer in this cell
+        baseline = (max(golds.count(x) for x in set(golds)) / len(golds)) if golds else None
+        rows.append({**dict(zip(keys, g)), "n": n, "top_answer_share": bias, "baseline_acc": baseline, "correct": k, "acc": k / n if n else None,
                      "ci_lo": lo, "ci_hi": hi, "unparsed": sum(1 for r in valid if r["pred"] is None),
                      "errors": len(rs) - n, "confident_wrong": confident_wrong,
                      "ece": ece(valid), "cost_usd": sum(r.get("cost_usd") or 0 for r in rs)})
@@ -79,7 +82,7 @@ def consistency(records: list[dict]) -> dict:
 
 
 def table(rows: list[dict], cols=None) -> str:
-    cols = cols or ["model", "mode", "family", "level", "n", "acc", "ci_lo", "ci_hi", "confident_wrong", "ece"]
+    cols = cols or ["model", "mode", "family", "level", "n", "acc", "baseline_acc", "ci_lo", "ci_hi", "confident_wrong", "ece"]
     out = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     for r in rows:
         cells = []
@@ -101,7 +104,7 @@ def agreement(records: list[dict], mode_a: str = "image", mode_b: str = "reworde
 
 
 def pia(records: list[dict], options=("A", "B", "C", "D")) -> float | None:
-    """Position-bias-adjusted accuracy (Tan et al. 2024): (1/M) sum_i (C_i/Pr_i)(C_i/N)."""
+    """Position-Invariant Accuracy (PIA, Tan et al. 2024, arXiv:2410.16983): (1/M) sum_i (C_i/Pr_i)(C_i/N)."""
     rs = [r for r in records if r.get("gold") in options and not r.get("error")]
     if not rs:
         return None

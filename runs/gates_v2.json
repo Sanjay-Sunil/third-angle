@@ -2,21 +2,76 @@
  "gates": {
   "items": 172,
   "passed": 172,
+  "byte_identical": 8,
+  "render_drift_only": 164,
+  "max_drift": 0.0,
   "failed": {},
-  "dataset_failures": []
+  "dataset_failures": [
+   "G5: 1 identical images"
+  ],
+  "diversity": {
+   "items": 156,
+   "identical_images": 1,
+   "min_ink_difference_by_family": {
+    "count": 0.0,
+    "match": 0.335,
+    "mirror": 0.71
+   },
+   "near_duplicate_pairs": 1,
+   "examples": [
+    [
+     "count-L1-0000",
+     "count-L1-0002",
+     0.0
+    ]
+   ]
+  }
  },
  "fault_injection": {
   "wrong_answer": {
    "caught": 5,
-   "total": 5
+   "total": 5,
+   "caught_by_expected_gate": 5
   },
   "swapped_image": {
    "caught": 5,
-   "total": 5
+   "total": 5,
+   "caught_by_expected_gate": 5
   },
   "tampered_certificate": {
    "caught": 5,
-   "total": 5
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "emptied_certificate": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "hash_edited": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "missing_image": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "blank_image": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "truncated_image": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
+  },
+  "seed_changed": {
+   "caught": 5,
+   "total": 5,
+   "caught_by_expected_gate": 5
   }
  }
 }

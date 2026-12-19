@@ -82,14 +82,14 @@ def check_item(item: Item, base: Path, tmp: Path, notes: list | None = None) -> 
         r = rebuild(item, tmp)
         if r.image_sha256 != item.image_sha256:
             d = render_drift(img, tmp / r.image)
-            if d <= DRIFT and r.answer == item.answer and r.certificate == item.certificate:
+            if d <= DRIFT and r.answer == item.answer and certificate_matches(item.certificate, r.certificate):
                 if notes is not None:
                     notes.append((item.id, round(d, 4)))
             else:
                 fails.append(f"G2: rebuild image differs (ink drift {d:.3f})")
         if r.answer != item.answer:
             fails.append("G2: rebuild answer differs")
-        if r.certificate != item.certificate:
+        if not certificate_matches(item.certificate, r.certificate):
             fails.append("G3: certificate differs from rebuild")
     except Exception as e:  # noqa: BLE001
         fails.append(f"G2: rebuild failed: {e}")
@@ -97,7 +97,39 @@ def check_item(item: Item, base: Path, tmp: Path, notes: list | None = None) -> 
         fails += _certificate_fails(item)
     except (TypeError, ValueError, KeyError, AttributeError):  # a tampered or malformed certificate is a rejection
         fails.append("G3: certificate malformed")
+    fails += _stray_fails(item, img)
     return fails
+
+
+# Certificate fields added to a family's generator after data/v3-v4 were frozen. A frozen item may
+# lack them; every other field must be present and equal, and no field may be invented.
+LATE_CERT_FIELDS = frozenset({"quadrant_counts", "measured_ratio"})
+
+
+def certificate_matches(stored: dict, rebuilt: dict) -> bool:
+    """Stored certificate equals the rebuilt one, except it may omit fields in LATE_CERT_FIELDS."""
+    if set(stored) - set(rebuilt):
+        return False
+    if set(rebuilt) - set(stored) - LATE_CERT_FIELDS:
+        return False
+    return all(stored[k] == rebuilt[k] for k in stored)
+
+
+STRAY_INK_MAX = 20  # ink pixels outside every declared part (anti-aliasing leaves a few at most)
+
+
+def _stray_fails(item: Item, img: Path) -> list[str]:
+    """G3b: a bolt-circle picture must have no ink outside its declared parts (see thirdangle.pixelcheck).
+    Skipped for pictures that are not 960 px (older sets), unreadable pictures (G1/G2 already reject
+    those) and degraded twins, whose noise is added on purpose."""
+    if item.family != "boltcircle" or item.dials.get("twin_of"):
+        return []
+    from . import pixelcheck
+    try:
+        stray = pixelcheck.stray_ink(item.level, img)
+    except (ValueError, OSError):
+        return []
+    return [f"G3b: {stray} stray ink pixels outside every declared part"] if stray > STRAY_INK_MAX else []
 
 
 def _certificate_fails(item: Item) -> list[str]:
@@ -249,38 +281,86 @@ def run_gates(dataset: Path) -> dict:
             "dataset_failures": ds, "diversity": div}
 
 
-def fault_injection(dataset: Path, n_per_kind: int = 5) -> dict:
-    """Corrupt copies of items and count how many the gates catch."""
+# Each fault kind and the gate(s) that should be the one to reject it.
+FAULT_KINDS = {
+    "wrong_answer": ("G2", "G3"),          # answer key changed
+    "swapped_image": ("G1", "G2"),         # picture of a different item
+    "tampered_certificate": ("G3",),       # one proof field changed
+    "emptied_certificate": ("G3",),        # proof removed
+    "hash_edited": ("G1",),                # stored image hash changed
+    "missing_image": ("G1",),              # image file gone
+    "blank_image": ("G1",),                # image replaced by a white page
+    "truncated_image": ("G1",),            # image file cut short
+    "seed_changed": ("G2", "G3"),          # seed no longer rebuilds this item
+}
+
+
+def _inject(kind: str, bad: Item, it: Item, items: list[Item], base: Path) -> None:
+    """Corrupt `bad` (a copy of `it`) in place; kinds that touch the picture edit the copy under `base`."""
+    if kind == "wrong_answer":
+        bad.answer = corrupt_answer(bad)
+    elif kind == "swapped_image":
+        other = items[(items.index(it) + 1) % len(items)]
+        shutil.copy(base / other.image, base / bad.image)
+    elif kind == "tampered_certificate":
+        key = next(iter(bad.certificate))
+        v = bad.certificate[key]
+        bad.certificate[key] = (not v) if isinstance(v, bool) else (v + 1 if isinstance(v, int) else "x")
+    elif kind == "emptied_certificate":
+        bad.certificate = {}
+    elif kind == "hash_edited":
+        bad.image_sha256 = "0" * 64
+    elif kind == "missing_image":
+        (base / bad.image).unlink()
+    elif kind == "blank_image":
+        from PIL import Image
+        w, h = Image.open(base / bad.image).size
+        Image.new("RGB", (w, h), "white").save(base / bad.image)
+    elif kind == "truncated_image":
+        data = (base / bad.image).read_bytes()
+        (base / bad.image).write_bytes(data[: len(data) // 2])
+    elif kind == "seed_changed":
+        bad.seed += 1
+    else:
+        raise ValueError(kind)
+
+
+def fault_injection(dataset: Path, n_per_kind: int = 5, kinds: tuple | None = None) -> dict:
+    """Corrupt copies of items and count how many the gates catch, and how many by the gate meant to.
+
+    Every `kinds` entry (default: all of FAULT_KINDS) is tried on up to n_per_kind items, taken
+    every third item so the sample spans the dataset. `caught` = any gate rejected the copy;
+    `caught_by_expected_gate` = a gate in FAULT_KINDS[kind] rejected it."""
     dataset = Path(dataset)
     items = read_dataset(dataset)
-    kinds = ("wrong_answer", "swapped_image", "tampered_certificate")
-    caught = Counter()
-    total = Counter()
+    kinds = tuple(kinds or FAULT_KINDS)
+    caught, right_gate, total = Counter(), Counter(), Counter()
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         base = t / "ds"
         shutil.copytree(dataset, base)
         for kind in kinds:
-            for i, it in enumerate(items[:n_per_kind * 3:3]):
+            for it in items[:n_per_kind * 3:3]:
                 bad = copy.deepcopy(it)
-                if kind == "wrong_answer":
-                    bad.answer = corrupt_answer(bad)
-                elif kind == "swapped_image":
-                    other = items[(items.index(it) + 1) % len(items)]
-                    shutil.copy(base / other.image, base / bad.image)
-                elif kind == "tampered_certificate":
-                    key = next(iter(bad.certificate))
-                    v = bad.certificate[key]
-                    bad.certificate[key] = (not v) if isinstance(v, bool) else (v + 1 if isinstance(v, int) else "x")
+                _inject(kind, bad, it, items, base)
                 total[kind] += 1
-                if check_item(bad, base, t / "rb"):
+                fails = check_item(bad, base, t / "rb")
+                if fails:
                     caught[kind] += 1
-                if kind == "swapped_image":
-                    shutil.copy(dataset / it.image, base / it.image)
-    return {k: {"caught": caught[k], "total": total[k]} for k in kinds}
+                    if any(f.split(":")[0] in FAULT_KINDS[kind] for f in fails):
+                        right_gate[kind] += 1
+                shutil.copy(dataset / it.image, base / it.image)  # restore the picture
+    return {k: {"caught": caught[k], "total": total[k], "caught_by_expected_gate": right_gate[k]} for k in kinds}
 
 
 if __name__ == "__main__":
     import sys
-    d = Path(sys.argv[1] if len(sys.argv) > 1 else "data/pilot")
-    print(json.dumps({"gates": run_gates(d), "fault_injection": fault_injection(d)}, indent=1))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    strict = "--strict" in sys.argv  # exit 1 if any gate fails or any injected fault gets through (for CI)
+    d = Path(args[0] if args else "data/pilot")
+    out = {"gates": run_gates(d), "fault_injection": fault_injection(d)}
+    print(json.dumps(out, indent=1))
+    if strict:
+        g = out["gates"]
+        missed = [k for k, v in out["fault_injection"].items() if v["caught"] != v["total"]]
+        sys.exit(1 if (g["failed"] or g["dataset_failures"] or missed) else 0)

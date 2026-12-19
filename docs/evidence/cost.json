@@ -1,0 +1,27 @@
+{
+ "main": {
+  "files": [
+   "v2",
+   "v3",
+   "v4",
+   "v4m",
+   "teach_boltcircle",
+   "trial",
+   "trial2",
+   "trial2_tooluse",
+   "trial3"
+  ],
+  "records": 1986,
+  "uncached_calls": 1188,
+  "spend_usd": 25.4
+ },
+ "extra_count_diagnosis": {
+  "files": [
+   "count_decompose",
+   "count_text"
+  ],
+  "records": 118,
+  "uncached_calls": 92,
+  "spend_usd": 8.23
+ }
+}

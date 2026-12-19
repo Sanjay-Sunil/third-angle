@@ -150,7 +150,7 @@ def s2_brief(slide, rows, a):
         [("Third Angle is a factory, not a dataset. ", {"bold": True}),
          ("From a seed it builds a part, draws it exactly like a drafting textbook, asks the question a machinist "
           "must get right, and proves the answer without any model.", {})],
-        [("10 task families, 4-6 difficulty levels each, ", {"bold": True}),
+        [("15 task families, 4-6 difficulty levels each, ", {"bold": True}),
          ("five of them built from failure modes published in 2026 research.", {})],
         [("Result: ", {"bold": True, "color": ORANGE}),
          (f"Gemini 4 Hydrogen counts bolt-circle holes right {g1['correct']}/{g1['n']} times and GPT-6 Luna "
@@ -309,10 +309,10 @@ def s6_wireframes(slide, a):
     clear_body(slide)
     heading(slide, "Wireframes / screens of the working solution")
     box(slide, 0.45, 1.3, 4.3, 3.7, fill=INK)
-    term = [("$ docker run --rm thirdangle", BLUE), ("== 1. generate: 2 items per level, all 10 families", WHITE),
+    term = [("$ docker run --rm thirdangle", BLUE), ("== 1. generate: 2 items per level, all 15 families", WHITE),
             ("[generate] impossible L4: 2 items (38.9s)", WHITE), ("== 2. gates + fault injection on the fresh set", WHITE),
-            ("passed 80 / 80 | faults caught 5/5 5/5 5/5", ORANGE), ("== 3. unit tests", WHITE), ("62 passed in 10.99s", ORANGE),
-            ("== 4. frozen v4 set: rebuild + re-check", WHITE), ("v4 passed 200 / 200 | byte-identical 200", ORANGE),
+            ("passed 120 / 120 | faults caught 45/45 (9 kinds)", ORANGE), ("== 3. unit tests", WHITE), ("257 passed in 4 min 25 s", ORANGE),
+            ("== 4. frozen v4 set: rebuild + re-check", WHITE), ("v4 passed 200 / 200 (Docker: byte-identical)", ORANGE),
             ("== 5. report from recorded model answers", WHITE), ("out/demo/report/index.html", WHITE)]
     text(slide, 0.6, 1.45, 4.0, 3.4, [[(t, {"color": c, "font": "Courier New"})] for t, c in term], size=9.5)
     box(slide, 4.95, 1.3, 4.6, 3.7, fill=WHITE, line=RGBColor(0xD9, 0xDC, 0xE1))
@@ -329,7 +329,7 @@ def s7_architecture(slide):
         ("Certify", BLUE, "certify.py (OR-Tools CP-SAT) · twin mirror solvers · pixel recount · segment walk · "
                           "occlusion-cycle check"),
         ("Validate", INK, "gates.py: G1 hashes · G2 byte rebuild · G3 certificate · G4 balance · G5 diversity · "
-                          "fault injection · 54 pytest tests"),
+                          "fault injection · 257 pytest tests"),
         ("Evaluate", ORANGE, "eval/backends.py: claude / codex / agy CLIs in empty sandboxes · tool-use detection · "
                              "response cache · controls"),
         ("Analyse", ORANGE, "score.py (Wilson CI, ECE, PIA, prior pull) · report.py · breakpoint.py"),
@@ -369,9 +369,9 @@ def s8_tech(slide):
 def s9_cost(slide):
     clear_body(slide)
     heading(slide, "Estimated implementation cost")
-    stats = [("$25.41", "total model spend for every run in the project (1,746 uncached calls)", ORANGE),
+    stats = [("$25.40", "total model spend for the runs behind every reported number (1,188 uncached calls)", ORANGE),
              ("0", "API keys: models run through logged-in subscription CLIs", BLUE),
-             ("~40 s", "to generate and certify 80 fresh items across all 10 families on a laptop", BLUE),
+             ("~80 s", "to generate and certify 120 fresh items across all 15 families on a laptop", BLUE),
              ("420/420", "frozen items rebuild byte-identically inside the Docker image", INK)]
     for i, (big, small, c) in enumerate(stats):
         x, y = 0.45 + (i % 2) * 4.6, 1.3 + (i // 2) * 1.85
@@ -386,7 +386,7 @@ def s10_requirements(slide):
     rows = [("Runnable source code", "README quick start · Dockerfile · scripts/demo.sh (one command, no model calls)"),
             ("Sample outputs", "data/v4 (200 items) + data/v2, data/v3 · runs/*.jsonl (every model answer) · "
                                "docs/results/v4/index.html · live BYOK site + leaderboard + human quiz"),
-            ("Validation evidence", "runs/gates_v*.json · fault injection 15/15 (mutation testing) · 62 tests · "
+            ("Validation evidence", "runs/gates_v*.json · fault injection 594/594 (9 kinds) · 257 tests · "
                                     "tool-use exclusions · no-image controls"),
             ("Technical explanation", "docs/TECHNICAL.md: design decisions, assumptions, reused components, model "
                                       "choices, variation strategy, manual fixes"),
@@ -450,7 +450,7 @@ def s12_validity(slide):
                                       "min = max. Mirror: two solvers agree. Routing: unlabelled segment walk. "
                                       "Impossible: the cycle, or a full depth order. Scale: re-measured."),
              ("Gates + mutation", BLUE, "G1 hash, G2 byte rebuild, G3 proof, G4 balance, G5 diversity. Fault injection "
-                                        "catches 15/15 broken items. 420/420 rebuild byte-identically in Docker."),
+                                        "catches 594/594 broken items (9 kinds). 420/420 rebuild byte-identically in Docker."),
              ("Controls", INK, "No image (scale: 7/24, chance), wrong image, geometry as text, reworded question, "
                                "circular option order, photocopy and phone-photo twins."),
              ("We caught the evaluator", ORANGE, "Gemini via its agent CLI wrote Python to count gear teeth. Tools "

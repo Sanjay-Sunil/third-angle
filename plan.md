@@ -160,7 +160,7 @@ any change.
 
 | Test | Result | File |
 | --- | --- | --- |
-| Gates on frozen v4 | 200/200 pass, 200 byte-identical; 15/15 injected faults caught | `runs/gates_v4.json` |
+| Gates on frozen v4 | 200/200 pass (byte-identical in Docker, pixel-identical elsewhere); 594/594 injected faults caught (9 kinds) | `runs/gates_v4.json` |
 | Throughput benchmark: 200 items (10 families × 4 levels × 5), generated + fully gated, one laptop core | 144 s, 200/200 passed: **about 83 items/min, 0.72 CPU-s per item** | run on 8 Dec |
 | Harbor export of those 200 | 200 task directories (instruction.md, task.toml, environment/, solution/, tests/) | `thirdangle harbor` |
 
@@ -358,7 +358,7 @@ After Reveal, a short result card:
 - For each of the three corruptions, show a small **before → after** pair. Wrong answer key: "73 → 74".
   Swapped image: two thumbnails. Tampered proof: the field and its value change.
 - Then a red **"REJECTED by G2"** stamp, with one line on why that gate catches it.
-- End with: "A bad task can't sneak into the dataset. Across the frozen v4 set: 15/15 caught."
+- End with: "A bad task can't sneak into the dataset. Across the frozen v4 set: 594/594 caught."
 - The `/api/faults` response already has `change` and `by`. For the swapped-image thumbnail, call
   `/api/generate` again with `seed+1` (same family, level and medium) to get the image that was swapped in.
 
@@ -401,11 +401,11 @@ factory at scale" card, before `</div><!-- /view-factory -->`. Reuse the existin
 | --- | --- | --- |
 | Cost per certified item | **$0 model spend**: no model is called to make or check an item. About **0.72 CPU-seconds per item**, including the full gate rebuild | Benchmark on 8 Dec: 200 items built and fully gated in 144 s on one laptop core, 200/200 passed |
 | Throughput | About **83 certified items/min per CPU core**, generation plus every gate. It scales linearly with cores, since every item is independent and seeded. The live free server does about 40-65/min | Same benchmark; live batch timing |
-| Cost of evaluating models | The whole project used **$25.41 across 1,746 model calls (about $0.015 per call)**, every call checked for tool use | `docs/TECHNICAL.md` line 96 |
+| Cost of evaluating models | The whole project used **$25.40 across 1,188 uncached model calls (about $0.021 per call)**, every call checked for tool use | `docs/TECHNICAL.md` line 96 |
 | Adding a new family / domain | One Python module in `thirdangle/families/` (existing ones are 65-228 lines). It has a `make(seed, level, out_dir, idx)` that draws the image and returns an `Item` with its certificate. Then add one G3 branch in `thirdangle/gates.py::check_item` and register the family in `thirdangle/generate.py` (`FAMILIES`, `SIMPLE`) | Code |
 | Export formats | `items.jsonl` + PNGs + `manifest.sha256` (zip from the Factory tab or `/api/download`). **Harbor task directories** come from `thirdangle harbor --data <set> --out <dir>` (verified on 8 Dec: 200 tasks exported). The JSONL loads directly as a Hugging Face dataset | Code; tested |
 | Keeping test items out of training data | Items are made **fresh from a seed on every run**; keep the seeds private and the held-out set never exists until you build it. `manifest.sha256` proves which exact images were used. Say "freshly generated per run", **not** "contamination-free" | Research recommendation |
-| Human check | The hosted human quiz/study (`/quiz`) gives a human baseline on the same certified items | `webstudy/quiz.html` |
+| Human check | The hosted human quiz/study (`/quiz`) gives a human baseline on the v2 certified items | `webstudy/quiz.html` |
 | Closing the loop (honest) | We tested whether generated worked examples fix the failure. On bolt circles, GPT-6 Luna stayed at 2/24 and Gemini went from 1/24 to 3/24, inside the noise. Both partly copied the examples' numbers. So: **the factory finds the gap and makes the data; showing a training gain is the next stage (fine-tuning, which we could not run)**. Do not invent a before/after number | README "Closing the loop" |
 
 **Done when:** the card renders in light, dark and mobile widths (390 px); `git push`; the live site
@@ -461,7 +461,7 @@ half-restyled.
 | Buttons | Small **uppercase monospace** labels with "→". Primary is white with black text; secondary is dark with a 1 px light border; ~4 px radius | Hero CTAs: `GENERATE A TASK →` (scrolls to the Factory) and `WATCH THE DEMO` (YouTube). Every card gets one primary CTA |
 | Feature cards | 2-column grid; each card has a subtle top-light gradient, a 1 px `rgba(255,255,255,.08)` border and ~12 px radius. Inside sits an inset "screen" panel (darker, faint grain or grid), then a serif title with one *italic* word, a small grey paragraph and a CTA | Four cards replace the tab bar: ***Live* Factory**, ***Failure* gallery**, ***Model* leaderboard**, ***Your* model**. Each preview panel shows a real mini-view: the latest generated drawing, one gallery item, the overall-accuracy bars, the provider picker |
 | Loop diagram | A diamond with four nodes (INIT, DEVELOP, EVAL, PUSH), each labelled with its CLI command in green monospace (`$ prime env init`) | Our pipeline as the same diamond: **GENERATE** `$ thirdangle generate`, **CERTIFY** `CP-SAT / pixel recount`, **GATE** `$ python -m thirdangle.gates`, **EVAL** `$ thirdangle eval`, with **EXPORT** `$ thirdangle harbor` as an optional fifth label. Use inline SVG (it fits the "factory" card) |
-| Card copy | Short sentences with inline running numbers ("11. Built on the open-source Verifiers library. 12. One CLI loop…") | Use it for proof points: "1. Answers derived from geometry, never from a model. 2. Re-derived by an independent solver. 3. 15/15 injected faults caught. 4. 200 items × 3 frontier models." (numbers from section 7 only) |
+| Card copy | Short sentences with inline running numbers ("11. Built on the open-source Verifiers library. 12. One CLI loop…") | Use it for proof points: "1. Answers derived from geometry, never from a model. 2. Re-derived by an independent solver. 3. 594/594 injected faults caught. 4. 200 items × 3 frontier models." (numbers from section 7 only) |
 | Colour | Almost monochrome; colour only for small accents (green CLI text) | Keep it monochrome. Colour only for PASS green, FAIL/accent orange-red and the three model colours in charts |
 
 **Layout plan:**
@@ -560,7 +560,7 @@ and `runs/v3.jsonl` plus `data/v4`.
 | v4 accuracy, 200 items | Opus 5.5 146 · GPT-6 Luna 84 · Gemini 4 Hydrogen 73 | `runs/v4.jsonl`, `webstudy/metrics_data/summary.json` |
 | Bolt circle | Gemini 1/40 · Luna 3/40 · Opus 30/40 | same |
 | Overconfidence | 130 of 297 wrong answers at 80%+ confidence | README |
-| Gates on frozen v4 | 200/200 byte-identical rebuilds; 15/15 injected faults caught | `runs/gates_v4.json` |
+| Gates on frozen v4 | 200/200 rebuilds pass (byte-identical in Docker); 594/594 injected faults caught (9 kinds) | `runs/gates_v4.json` |
 | Degradation dial (Luna) | 45% clean → 25% photocopy → 15% phone photo | `runs/v4m.jsonl` |
-| Total model spend | $25.41 / 1,746 calls | `docs/TECHNICAL.md` |
+| Total model spend | $25.40 / 1,188 uncached calls | `docs/TECHNICAL.md` |
 | Factory throughput | ~83 certified items/min/core; 0.72 CPU-s/item | Benchmark, 8 Dec |

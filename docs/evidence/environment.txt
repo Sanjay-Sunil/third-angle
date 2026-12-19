@@ -1,0 +1,11 @@
+collected: 2026-12-19T14:34:11Z
+git: 000da87 28 uncommitted paths
+python: Python 3.11.17
+host: Linux 7.3.8-1-cachyos x86_64
+pytest_seconds 266
+gates_v2_seconds 24
+gates_v3_seconds 27
+gates_v4_seconds 58
+gates_v4m_seconds 23
+gates_v5_seconds 121
+total_seconds 648

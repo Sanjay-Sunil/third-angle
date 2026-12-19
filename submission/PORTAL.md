@@ -9,10 +9,10 @@
 **Prototype brief (paste, max 1024 characters -- this version is 1021):**
 Third Angle is a visual task factory for engineering drawings, the documents that run manufacturing. From a
 seed it builds a part, draws it like a drafting textbook, and asks the questions a machinist must get right --
-ten families, five built from 2026 published failure modes (counting against expectation, path tracing, fine
+fifteen families (ten frozen and evaluated), five built from 2026 published failure modes (counting against expectation, path tracing, fine
 discrimination, metric reading, impossible figures). Every answer is proved without any model (CP-SAT, twin
-solvers, pixel recounts, occlusion-cycle proofs); gates rebuild all 420 frozen items byte-for-byte in Docker,
-catching 15/15 faults. We evaluated Claude Opus 5.5, Gemini 4 Hydrogen and GPT-6 Luna via their own CLIs -- and
+solvers, pixel recounts, occlusion-cycle proofs); gates rebuild all 420 frozen items (byte-for-byte in Docker),
+catching 594/594 injected faults across 9 kinds. We evaluated Claude Opus 5.5, Gemini 4 Hydrogen and GPT-6 Luna via their own CLIs -- and
 caught the agent CLIs running Python on images; every call is tool-free. Gemini and Luna count bolt-circle
 holes right 1 and 3 times in 40, usually 80%+ confident; vendors fail on different skills. We also tested
 whether worked examples could close this gap: mostly not -- a third of wrong coached answers copied an
@@ -23,12 +23,12 @@ example's number, reported honestly either way.
 Third Angle is a visual task factory for engineering drawings, the documents that run manufacturing. From a
 seed it builds a part, draws it exactly as a drafting textbook would (orthographic views with hidden lines,
 first- or third-angle projection, isometric pictures, piping layouts, flanges, shafts) and asks the questions
-a machinist must get right. Ten task families cover mental rotation and mirror parts, views to 3D, counting,
+a machinist must get right. Fifteen task families (ten frozen and evaluated) cover mental rotation and mirror parts, views to 3D, counting,
 section views, assembly fit, and five families built from failure modes published in 2026 research: bolt
 circles (counting against expectation), pipe routing (path tracing), spotting a wrong view, scale reading and
 Penrose-style impossible figures. Every answer is proved without any model (CP-SAT, twin solvers, pixel
 recounts, segment walks, occlusion-cycle proofs), so the image alone decides it. Gates rebuild all 420 frozen
-items byte-for-byte, also inside Docker, and catch 15/15 injected faults. We evaluated Claude Opus 5.5,
+items (byte-for-byte inside Docker), and catch 594/594 injected faults across 9 kinds. We evaluated Claude Opus 5.5,
 Gemini 4 Hydrogen and GPT-6 Luna through their own CLIs and caught the agent CLIs running Python on the images;
 every reported call is tool-free. Gemini and GPT-6 Luna count bolt-circle holes right 1 and 3 times in 40,
 usually at 80%+ confidence; the vendors fail on different skills, and difficulty dials (pipes, photo medium,
@@ -60,4 +60,4 @@ and explained inline; the key is forwarded to the provider for one request and n
 first" toggle shows the model four worked counting examples before a bolt-circle question, live, with your
 own key. A leaderboard
 tab compares every model we've tested, with charts by family, by level and by calibration. The original
-human quiz (same items, no key needed) is still at https://thirdangle-study.vercel.app/quiz.
+human quiz (the v2 items, no key needed) is still at https://thirdangle-study.vercel.app/quiz.

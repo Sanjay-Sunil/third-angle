@@ -9,9 +9,11 @@ quick start; `docs/results/v4/index.html` has the full results.
 Engineering drawings are the contract between design and manufacturing. Reading one means combining 2D
 views into a 3D part, telling a part from its mirror image, counting features, following lines and judging
 whether a drawing is even consistent. A misread drawing produces a wrong part, so errors are expensive and
-often silent. Frontier models are marketed as CAD-capable (GPT-6 Astra: 95.9% on BenchCAD, with tools), yet
-on real engineering drawings the best model reaches 73% (CAD Bench V3). Third Angle measures the specific
-visual skills behind that gap with tasks whose answers are proved, not labelled.
+often silent. Frontier models are marketed as CAD-capable (GPT-6 Astra: 95.9% on BenchCAD, with tools), yet on our
+certified bolt circles Gemini 4 Hydrogen is right 1 time in 40. Third Angle measures the specific visual
+skills behind that gap with tasks whose answers are proved, not labelled. (An earlier draft quoted "73% on
+CAD Bench V3"; we could not verify it. The paper, arXiv:2611.02659, reports 61.03% overall and 84.66% on its
+drawing-to-CAD tasks for the best system, which is a different task, so the claim was removed.)
 
 ## 2. Pipeline
 
@@ -73,7 +75,8 @@ Penrose and Reutersvard figures are exactly such cycles.
 - **Controls.** No image, wrong image, geometry as text, reworded question, circular option order,
   photocopy and phone-photo twins.
 - **Reproducibility.** Every item rebuilds byte-for-byte from its seed; the Docker image reproduces all
-  420 frozen items byte-identically (fonts pinned to Liberation Sans).
+  420 frozen items byte-identically (fonts pinned to Liberation Sans; checked 6 Dec 2026). Outside Docker the same
+  items are pixel-identical: 0/200 byte-identical on the 19 Dec laptop run, 200/200 within renderer drift.
 
 ## 5. Assumptions
 
@@ -87,7 +90,7 @@ Penrose and Reutersvard figures are exactly such cycles.
 
 OR-Tools CP-SAT (proofs), cairosvg (rasterising), NumPy, Pillow, OpenCV (photo and photocopy media),
 matplotlib (charts), pytest. Evaluation ideas reused from the literature: circular evaluation (MMBench),
-position-bias-adjusted accuracy (PIA), Wilson intervals, expected calibration error. Items export to the
+position-invariant accuracy (PIA), Wilson intervals, expected calibration error. Items export to the
 Harbor task format (`thirdangle harbor`).
 
 ## 7. Model choices
@@ -98,8 +101,10 @@ Harbor task format (`thirdangle harbor`).
 | Gemini 4 Hydrogen | Antigravity CLI (`agy`), sandboxed, tool use detected | Second vendor; full v4 set |
 | GPT-6 Luna | Codex CLI, read-only sandbox, `--json` tool check | Third vendor; full v4 set, medium twins, breaking-point search |
 
-Total model spend for every run in the project: $25.41 (1,746 uncached calls, including the bolt-circle
-coaching experiment). No API keys -- every reported number came from logged-in CLIs. `thirdangle/eval/backends.py`
+Total model spend for the runs behind every reported number: $25.40 (1,188 uncached calls, including the bolt-circle
+coaching experiment). Recomputed on 19 Dec 2026 by `scripts/cost_summary.py` (`docs/evidence/cost.json`); the two
+count-diagnosis runs (`count_decompose`, `count_text`) add $8.23 and 92 calls and are not in that total. Earlier
+drafts said $25.41 and 1,746 calls; the call count could not be reproduced from the run files. No API keys -- every reported number came from logged-in CLIs. `thirdangle/eval/backends.py`
 also has `claude-api`/`openai-api`/`gemini-api` twins of each backend for anyone who would rather test with a
 plain API key than set up a CLI; they are not what the numbers above are based on.
 
@@ -112,7 +117,7 @@ label any task: every answer is proved by the certificates in section 3.
 
 ## 8. Variation strategy
 
-Variation is structural, not cosmetic: 10 families test different skills; each has 4-6 levels on its own
+Variation is structural, not cosmetic: 15 families test different skills; each has 4-6 levels on its own
 dial (cubes, rotation type, viewpoint, hole count, pipes and bends, line spacing, option gap, loop length);
 cross-cutting dials apply to every family (first- or third-angle projection; clean, photocopy, phone
 photo). G5 checks that no two items share an image and reports how different the most similar pair in each
@@ -124,8 +129,8 @@ a target accuracy.
 | Evidence | Where |
 | --- | --- |
 | Gate reports (per item and dataset) | `runs/gates_v2.json`, `runs/gates_v3.json`, `runs/gates_v4.json` |
-| Mutation testing: fault injection catches 15/15 broken items (wrong answer, swapped image, tampered certificate) | same files, `fault_injection` |
-| 62 unit tests | `tests/`, `pytest -q` |
+| Mutation testing: fault injection catches 594/594 broken items, 9 kinds x 66 items on v4 (wrong answer, swapped or blank or truncated image, edited hash, missing image, tampered or emptied certificate, changed seed) | same files, `fault_injection`; `docs/evidence/fault_injection_v4_big.json` |
+| 257 unit tests | `tests/`, `pytest -q`; CI runs them on every push (`.github/workflows/ci.yml`) |
 | Every model response | `runs/*.jsonl` (trial runs kept, including the contaminated `trial2_tooluse.jsonl`) |
 | No-image control on scale (GPT-6 Luna 7/24, chance 25%) | `runs/v4.jsonl`, mode `blind` |
 | Docker reproduction | `Dockerfile`, `scripts/demo.sh` |

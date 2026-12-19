@@ -1,0 +1,29 @@
+# Runs on every push and pull request: unit tests, then the model-free gates and fault injection
+# on the frozen v4 set. No model calls, no secrets.
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: System libraries (cairo draws the SVGs, Liberation Sans is the drawing font)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libcairo2 fonts-liberation fontconfig
+      - run: pip install -e ".[dev,demo]"
+      - name: Unit tests
+        run: pytest -q
+      - name: Gates and fault injection on the frozen v4 set
+        run: python -m thirdangle.gates data/v4 --strict > gates_v4.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gates-v4
+          path: gates_v4.json
