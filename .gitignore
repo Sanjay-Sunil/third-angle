@@ -17,3 +17,5 @@ runs/v2x.jsonl
 human/
 submission/Video/
 data/ft/
+data/probe/
+runs/probe/*.npz

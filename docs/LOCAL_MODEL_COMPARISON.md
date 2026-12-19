@@ -16,3 +16,5 @@ Picture used on: Qwen3.5-4B: spot; Qwen3.5-2B: none
 Errored calls: Qwen3.5-4B 0, Qwen3.5-2B 0
 
 Caveats: 20 items per family means each cell moves 5 points per item; a 'most common answer' guess already scores well on impossible and spot, so compare against that baseline before reading a score as skill.
+
+Gemma-4-E2B was not run: its 4.4 GiB per-layer embedding table does not fit beside the model on the 6 GB laptop GPU, and offloading it to the CPU failed with a device-placement error. The 9B and Gemma are candidates for a Kaggle (16 GB) run.

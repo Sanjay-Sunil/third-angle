@@ -24,7 +24,7 @@ def _load(model_id: str):
                                llm_int8_skip_modules=["lm_head", "visual"])
         m = AutoModelForImageTextToText.from_pretrained(model_id, quantization_config=q, device_map="cuda")
         m.eval()
-        p = AutoProcessor.from_pretrained(model_id, max_pixels=700 * 28 * 28)
+        p = AutoProcessor.from_pretrained(model_id, max_pixels=int(os.environ.get("HF_MAX_IMAGE_TOKENS", "700")) * 28 * 28)
         _STATE[model_id] = (m, p)
     return _STATE[model_id]
 
@@ -34,7 +34,7 @@ class HFLocal(Backend):
 
     def __init__(self, model: str, timeout: int = 600):
         super().__init__(model, timeout)
-        self.key_salt = f"v1-max{os.environ.get('HF_MAX_NEW', '48')}"  # reply budget is part of the cache key
+        self.key_salt = f"v1-max{os.environ.get('HF_MAX_NEW', '48')}-img{os.environ.get('HF_MAX_IMAGE_TOKENS', '700')}"  # reply budget is part of the cache key
 
     def _call(self, prompt, image, extra_images=()):
         import torch
