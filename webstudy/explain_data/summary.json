@@ -20,6 +20,10 @@
   {
    "id": "claude:opus",
    "label": "Claude Opus 5.5"
+  },
+  {
+   "id": "claude-api:claude-opus-4-5",
+   "label": "Claude Opus 4.5"
   }
  ],
  "families": [
@@ -445,7 +449,7 @@
  "chain_grading": [
   {
    "family": "boltcircle",
-   "model": "claude-api:claude-haiku-4-5-20251001",
+   "model": "Claude Haiku 4.5",
    "n": 40,
    "acc": 0.0,
    "perception_failure_share": 0.925,
@@ -454,7 +458,7 @@
   },
   {
    "family": "boltcircle",
-   "model": "claude-api:claude-opus-4-5",
+   "model": "Claude Opus 4.5",
    "n": 40,
    "acc": 0.05,
    "perception_failure_share": 0.95,
@@ -463,7 +467,7 @@
   },
   {
    "family": "boltcircle",
-   "model": "claude-api:claude-sonnet-5",
+   "model": "Claude Sonnet 5",
    "n": 40,
    "acc": 0.0,
    "perception_failure_share": 0.975,
@@ -472,7 +476,7 @@
   },
   {
    "family": "scale",
-   "model": "claude-api:claude-haiku-4-5-20251001",
+   "model": "Claude Haiku 4.5",
    "n": 40,
    "acc": 0.2,
    "perception_failure_share": 0.625,
@@ -481,7 +485,7 @@
   },
   {
    "family": "scale",
-   "model": "claude-api:claude-opus-4-5",
+   "model": "Claude Opus 4.5",
    "n": 40,
    "acc": 0.175,
    "perception_failure_share": 0.7,
@@ -490,7 +494,7 @@
   },
   {
    "family": "scale",
-   "model": "claude-api:claude-sonnet-5",
+   "model": "Claude Sonnet 5",
    "n": 40,
    "acc": 0.475,
    "perception_failure_share": 0.525,
@@ -512,6 +516,12 @@
    "given_correct_steps_acc": 0.9230769230769231
   },
   {
+   "model": "Claude Opus 4.5",
+   "family": "boltcircle",
+   "own_perception_acc": 0.75,
+   "given_correct_steps_acc": 1.0
+  },
+  {
    "model": "Claude Haiku 4.5",
    "family": "scale",
    "own_perception_acc": 0.2857142857142857,
@@ -521,6 +531,12 @@
    "model": "Claude Sonnet 5",
    "family": "scale",
    "own_perception_acc": 0.38461538461538464,
+   "given_correct_steps_acc": 1.0
+  },
+  {
+   "model": "Claude Opus 4.5",
+   "family": "scale",
+   "own_perception_acc": 0.925,
    "given_correct_steps_acc": 1.0
   }
  ]

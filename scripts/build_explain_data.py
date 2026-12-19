@@ -24,6 +24,7 @@ MODEL_META = {
     "claude-api:claude-haiku-4-5-20251001": {"label": "Claude Haiku 4.5"},
     "claude-api:claude-sonnet-5": {"label": "Claude Sonnet 5"},
     "claude:opus": {"label": "Claude Opus 5.5"},
+    "claude-api:claude-opus-4-5": {"label": "Claude Opus 4.5"},
 }
 BREAKDOWN_SOURCES = {
     "claude-api:claude-haiku-4-5-20251001": "runs/breakdown_haiku.jsonl",
@@ -111,6 +112,7 @@ def chain_grading():
                 continue
             grades.append(diagnose.grade_record(it.text_only, r, chain))
         for row in diagnose.summarize_chain(grades):
+            row["model"] = MODEL_META.get(row["model"], {}).get("label", row["model"])
             out.append({"family": family, **row})
     return out
 
