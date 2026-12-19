@@ -767,9 +767,12 @@ html{scroll-behavior:smooth}
 
 <div class="card">
   <h2>Not just "did it fail" — why</h2>
-  <p class="muted">A separate study on top of the main benchmark: Claude Haiku 4.5 and Sonnet 5, run over all 10
-    task families (not just the five in the frozen v4 report), plus three follow-up tests built to find the actual
-    cause of each failure, not just measure its rate.</p>
+  <p class="muted">A separate study on top of the main benchmark: Claude Haiku 4.5, Sonnet 5 and Opus 5.5, plus a
+    fourth independent vendor (NVIDIA's Nemotron-3.5-Super-VL) for the baseline, run over all 10 task families
+    (not just the five in the frozen v4 report) — plus follow-up tests built to find the actual cause of each
+    failure, not just measure its rate. Each card below states exactly which models and families it covers; the
+    pipeline covers all 10 families cheaply (stages 1 and 4) and three families fully (stages 2-3, proven with a
+    causal fix, not just measured).</p>
   <div class="xpipeline">
     <div class="pstep done"><div class="pnum">Stage 1 · all 10 families</div><div class="ptitle">Blank-image gate</div>
       <small>Swap the real drawing for a plain white image. Barely moves accuracy → it wasn't looking; skip the
