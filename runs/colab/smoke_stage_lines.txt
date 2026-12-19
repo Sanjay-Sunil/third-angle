@@ -1,0 +1,30 @@
+[18:29:51][RESUME] state dir /content/state_smoke; imported 0 files from a previous session; already present: []
+[18:29:51][SETUP] start. SMOKE=True TRAIN_N=1000 MAXNEW=320
+[18:30:15][SETUP] fla install: ok
+[18:30:29][SETUP] torch 2.14.1+cu130 transformers 5.27.1 peft 0.22.0 cuda True
+[18:33:05][BASE] == base: T2 chain
+[18:33:05][SETUP] model loaded in fp16 (32 text layers), GPU mem 9.1 GB
+[18:35:34][RESUME] state dir /content/state_smoke; imported 0 files from a previous session; already present: []
+[18:35:34][SETUP] start. SMOKE=True TRAIN_N=1000 MAXNEW=320
+[18:35:37][SETUP] fla install: ok
+[18:35:44][SETUP] torch 2.14.1+cu130 transformers 5.27.1 peft 0.22.0 cuda True
+[18:36:31][BASE] == base: T2 chain
+[18:36:31][SETUP] model loaded in fp16 (32 text layers), GPU mem 9.1 GB
+[18:37:07][BASE] chain 8/8 acc so far 0.00 (36s)
+[18:37:37][BASE] chain blank 8/8 acc so far 0.00 (30s)
+[18:38:05][BASE] chain 4/4 acc so far 0.00 (28s)
+[18:38:31][BASE] chain 4/4 acc so far 0.00 (26s)
+[18:38:32][TRAIN] LoRA r16/a32/d0.05 on 128 modules, trainable params 21.2M, adapter dtype torch.float32
+[18:43:39][TRAIN] step 1/2 loss 0.2741 gnorm nan lr 1.00e-04 elapsed 5.1m eta 5.1m mem 11.9GB
+[18:44:25][TRAIN] step 2/2 loss 0.2781 gnorm nan lr 1.00e-04 elapsed 5.9m eta 0.0m mem 11.9GB
+[18:44:33][TRAIN]   val loss 0.2837
+[18:44:34][TRAIN]   saved adapter_step2 in /content
+[18:44:34][TUNED] == tuned: T2 chain
+[18:45:12][TUNED] chain 8/8 acc so far 0.00 (39s)
+[18:45:51][TUNED] chain blank 8/8 acc so far 0.00 (39s)
+[18:46:26][TUNED] chain 4/4 acc so far 0.00 (35s)
+[18:47:01][TUNED] chain 4/4 acc so far 0.00 (35s)
+[18:47:09][TUNED] direct 8/8 acc so far 0.00 (8s)
+[18:47:14][LAYERS] 7.2 weight change per layer/module
+[18:47:14][SCORE] T2 chain: base 0.0 -> tuned 0.0 (gain +0.0 pts, McNemar p 1.000)
+[18:47:14][TUNED] direct 4/4 acc so far 0.00 (5s)

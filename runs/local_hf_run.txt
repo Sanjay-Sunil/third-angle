@@ -1,0 +1,43 @@
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<02:53,  4.16it/s]Loading weights:   6%|▌         | 41/723 [00:00<00:04, 151.45it/s]Loading weights:  11%|█         | 78/723 [00:00<00:03, 188.99it/s]Loading weights:  14%|█▍        | 102/723 [00:00<00:03, 197.31it/s]Loading weights:  18%|█▊        | 129/723 [00:00<00:02, 217.21it/s]Loading weights:  21%|██▏       | 154/723 [00:00<00:03, 178.50it/s]Loading weights:  28%|██▊       | 199/723 [00:01<00:02, 243.58it/s]Loading weights:  34%|███▍      | 248/723 [00:01<00:01, 305.37it/s]Loading weights:  40%|███▉      | 288/723 [00:01<00:01, 329.05it/s]Loading weights:  45%|████▍     | 324/723 [00:01<00:01, 218.48it/s]Loading weights:  49%|████▉     | 353/723 [00:01<00:02, 168.23it/s]Loading weights:  52%|█████▏    | 376/723 [00:02<00:04, 77.37it/s] Loading weights:  54%|█████▍    | 393/723 [00:02<00:04, 82.40it/s]Loading weights:  57%|█████▋    | 409/723 [00:02<00:03, 89.91it/s]Loading weights:  59%|█████▊    | 424/723 [00:03<00:03, 88.83it/s]Loading weights:  68%|██████▊   | 494/723 [00:03<00:01, 182.68it/s]Loading weights:  81%|████████▏ | 588/723 [00:03<00:00, 317.17it/s]Loading weights:  93%|█████████▎| 672/723 [00:03<00:00, 422.68it/s]Loading weights: 100%|██████████| 723/723 [00:03<00:00, 206.50it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1784.62it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1752.18it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  91%|█████████ | 305/335 [00:00<00:00, 3037.59it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 3108.53it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1834.66it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 3389.08it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1894.73it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 2281.04it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1691.84it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 2703.69it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1655.96it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 3362.15it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1491.77it/s]
+/home/jxhhhnnnnyyyyy/Downloads/third-angle/.venv/lib/python3.12/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+/home/jxhhhnnnnyyyyy/Downloads/third-angle/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[run] 10/200
+[run] 20/200
+[run] 30/200
+[run] 40/200
+[run] 50/200
+[run] 60/200
+[run] 70/200
+[run] 80/200
+[run] 90/200
+[run] 100/200
+[run] 110/200
+[run] 120/200
+[run] 130/200
+[run] 140/200
+[run] 150/200
+[run] 160/200
+[run] 170/200
+[run] 180/200
+[run] 190/200
+[run] 200/200
+[run] 10/40
+[run] 20/40
+[run] 30/40
+[run] 40/40
+[run] 10/20
+[run] 20/20

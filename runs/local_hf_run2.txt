@@ -1,0 +1,21 @@
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:58,  6.07it/s]Loading weights:   5%|▌         | 37/723 [00:00<00:04, 170.22it/s]Loading weights:  11%|█         | 80/723 [00:00<00:02, 273.41it/s]Loading weights:  18%|█▊        | 131/723 [00:00<00:01, 357.92it/s]Loading weights:  25%|██▌       | 182/723 [00:00<00:01, 407.18it/s]Loading weights:  33%|███▎      | 235/723 [00:00<00:01, 445.55it/s]Loading weights:  40%|███▉      | 288/723 [00:00<00:00, 470.07it/s]Loading weights:  47%|████▋     | 340/723 [00:00<00:00, 479.60it/s]Loading weights:  54%|█████▍    | 389/723 [00:00<00:00, 469.63it/s]Loading weights:  60%|██████    | 437/723 [00:01<00:00, 344.01it/s]Loading weights:  72%|███████▏  | 518/723 [00:01<00:00, 451.48it/s]Loading weights:  83%|████████▎ | 603/723 [00:01<00:00, 551.50it/s]Loading weights:  95%|█████████▌| 687/723 [00:01<00:00, 627.49it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 451.81it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1804.10it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1718.71it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  84%|████████▍ | 281/335 [00:00<00:00, 2793.12it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 2893.18it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1745.10it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  93%|█████████▎| 310/335 [00:00<00:00, 3097.95it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 3170.18it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1760.02it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 2123.97it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2413.62it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 4443.88it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2992.57it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 4232.89it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 2433.77it/s]
+/home/jxhhhnnnnyyyyy/Downloads/third-angle/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[run] 10/20
+[run] 20/20
+/home/jxhhhnnnnyyyyy/Downloads/third-angle/.venv/lib/python3.12/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+[run] 10/20
+[run] 20/20
