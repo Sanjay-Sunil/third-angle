@@ -114,9 +114,10 @@ each failure happened, with each stage independently checkable, not just read fr
    diagnosis from stage 2 (`scripts/qwen_attention_case_study.py`, `scripts/qwen_logit_lens.py`).
 
 Coverage today: stage 1 and stage 4 already run on all 10 families; stage 2/3 are fully evidenced for `count`
-(Haiku 0%→81%, Sonnet 25%→100% once given the correct views) and the chain is built and unit-tested for
-`boltcircle`/`scale`, awaiting a model run to populate it — see [`docs/EXPLAINABILITY.md`](docs/EXPLAINABILITY.md)
-for the open items and what each additional family would cost to run.
+(Haiku 0%→81%, Sonnet 25%→100% once given the correct views) and now also for `boltcircle`/`scale`
+(`boltcircle`: 92.5-97.5% perception failure across Haiku/Sonnet/Opus, ~0% combination failure, every tier back
+to ~100% once given the correct quadrant counts) — see [`docs/EXPLAINABILITY.md`](docs/EXPLAINABILITY.md) for the
+full tables, the remaining open items, and what each additional family would cost to run.
 
 ## Quick start
 
