@@ -1,0 +1,631 @@
+{
+ "boltcircle-L1-0000": {
+  "family": "boltcircle",
+  "gold": "87",
+  "pred": "48",
+  "correct": false,
+  "blank_pred": "8",
+  "summary": {
+   "commit_layer": null,
+   "best_gold_layer": 31,
+   "best_gold_rank": 6,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.30682,
+   "divergence_peak_layer": 29,
+   "final_p_pred": 0.25904,
+   "final_p_gold": 0.03973
+  }
+ },
+ "boltcircle-L1-0001": {
+  "family": "boltcircle",
+  "gold": "63",
+  "pred": "48",
+  "correct": false,
+  "blank_pred": "8",
+  "summary": {
+   "commit_layer": 30,
+   "best_gold_layer": 31,
+   "best_gold_rank": 3,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.28328,
+   "divergence_peak_layer": 30,
+   "final_p_pred": 0.47665,
+   "final_p_gold": 0.10635
+  }
+ },
+ "boltcircle-L1-0002": {
+  "family": "boltcircle",
+  "gold": "78",
+  "pred": "48",
+  "correct": false,
+  "blank_pred": "8",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 32,
+   "best_gold_rank": 4,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.2959,
+   "divergence_peak_layer": 29,
+   "final_p_pred": 0.28614,
+   "final_p_gold": 0.07235
+  }
+ },
+ "boltcircle-L1-0003": {
+  "family": "boltcircle",
+  "gold": "79",
+  "pred": "48",
+  "correct": false,
+  "blank_pred": "8",
+  "summary": {
+   "commit_layer": 31,
+   "best_gold_layer": 32,
+   "best_gold_rank": 4,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.3151,
+   "divergence_peak_layer": 29,
+   "final_p_pred": 0.31489,
+   "final_p_gold": 0.06201
+  }
+ },
+ "boltcircle-L1-0004": {
+  "family": "boltcircle",
+  "gold": "64",
+  "pred": "48",
+  "correct": false,
+  "blank_pred": "8",
+  "summary": {
+   "commit_layer": 30,
+   "best_gold_layer": 31,
+   "best_gold_rank": 3,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.2803,
+   "divergence_peak_layer": 30,
+   "final_p_pred": 0.49845,
+   "final_p_gold": 0.09815
+  }
+ },
+ "boltcircle-L1-0005": {
+  "family": "boltcircle",
+  "gold": "65",
+  "pred": "48",
+  "correct": false,
+  "blank_pred": "8",
+  "summary": {
+   "commit_layer": 30,
+   "best_gold_layer": 31,
+   "best_gold_rank": 2,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.29171,
+   "divergence_peak_layer": 29,
+   "final_p_pred": 0.46512,
+   "final_p_gold": 0.13326
+  }
+ },
+ "boltcircle-L2-0000": {
+  "family": "boltcircle",
+  "gold": "76",
+  "pred": "108",
+  "correct": false,
+  "blank_pred": "6",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 31,
+   "best_gold_rank": 2,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.35468,
+   "divergence_peak_layer": 26,
+   "final_p_pred": 0.18477,
+   "final_p_gold": 0.11207
+  }
+ },
+ "boltcircle-L2-0001": {
+  "family": "boltcircle",
+  "gold": "93",
+  "pred": "108",
+  "correct": false,
+  "blank_pred": "6",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 31,
+   "best_gold_rank": 4,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.30907,
+   "divergence_peak_layer": 26,
+   "final_p_pred": 0.20551,
+   "final_p_gold": 0.06672
+  }
+ },
+ "spot-L1-0000": {
+  "family": "spot",
+  "gold": "right",
+  "pred": "right",
+  "correct": true,
+  "blank_pred": "front",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 32,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    27,
+    32
+   ],
+   "max_blank_divergence": 0.06751,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.45106,
+   "final_p_gold": 0.45106
+  }
+ },
+ "spot-L1-0001": {
+  "family": "spot",
+  "gold": "right",
+  "pred": "right",
+  "correct": true,
+  "blank_pred": "front",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 32,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    27,
+    32
+   ],
+   "max_blank_divergence": 0.07925,
+   "divergence_peak_layer": 20,
+   "final_p_pred": 0.52433,
+   "final_p_gold": 0.52433
+  }
+ },
+ "spot-L1-0002": {
+  "family": "spot",
+  "gold": "right",
+  "pred": "right",
+  "correct": true,
+  "blank_pred": "front",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 32,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    27,
+    32
+   ],
+   "max_blank_divergence": 0.07835,
+   "divergence_peak_layer": 20,
+   "final_p_pred": 0.52621,
+   "final_p_gold": 0.52621
+  }
+ },
+ "spot-L1-0003": {
+  "family": "spot",
+  "gold": "front",
+  "pred": "right",
+  "correct": false,
+  "blank_pred": "right",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 30,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "max_blank_divergence": 0.06893,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.44744,
+   "final_p_gold": 0.44744
+  }
+ },
+ "spot-L1-0004": {
+  "family": "spot",
+  "gold": "right",
+  "pred": "right",
+  "correct": true,
+  "blank_pred": "front",
+  "summary": {
+   "commit_layer": 31,
+   "best_gold_layer": 32,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    26,
+    27,
+    28,
+    31,
+    32
+   ],
+   "max_blank_divergence": 0.08789,
+   "divergence_peak_layer": 20,
+   "final_p_pred": 0.63307,
+   "final_p_gold": 0.63307
+  }
+ },
+ "spot-L1-0005": {
+  "family": "spot",
+  "gold": "right",
+  "pred": "right",
+  "correct": true,
+  "blank_pred": "right",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 32,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    32
+   ],
+   "max_blank_divergence": 0.07203,
+   "divergence_peak_layer": 20,
+   "final_p_pred": 0.50151,
+   "final_p_gold": 0.50151
+  }
+ },
+ "spot-L2-0000": {
+  "family": "spot",
+  "gold": "right",
+  "pred": "right",
+  "correct": true,
+  "blank_pred": "right",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 32,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    32
+   ],
+   "max_blank_divergence": 0.03451,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.36667,
+   "final_p_gold": 0.36667
+  }
+ },
+ "spot-L2-0001": {
+  "family": "spot",
+  "gold": "top",
+  "pred": "front",
+  "correct": false,
+  "blank_pred": "right",
+  "summary": {
+   "commit_layer": 27,
+   "best_gold_layer": 32,
+   "best_gold_rank": 3,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.03662,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.45849,
+   "final_p_gold": 0.16867
+  }
+ },
+ "scale-L1-0000": {
+  "family": "scale",
+  "gold": "B",
+  "pred": "B",
+  "correct": true,
+  "blank_pred": "B",
+  "summary": {
+   "commit_layer": 31,
+   "best_gold_layer": 31,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    31,
+    32
+   ],
+   "max_blank_divergence": 0.01544,
+   "divergence_peak_layer": 17,
+   "final_p_pred": 0.31661,
+   "final_p_gold": 0.31661
+  }
+ },
+ "scale-L1-0001": {
+  "family": "scale",
+  "gold": "A",
+  "pred": "B",
+  "correct": false,
+  "blank_pred": "B",
+  "summary": {
+   "commit_layer": 30,
+   "best_gold_layer": 32,
+   "best_gold_rank": 2,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.01735,
+   "divergence_peak_layer": 17,
+   "final_p_pred": 0.39195,
+   "final_p_gold": 0.26938
+  }
+ },
+ "scale-L1-0002": {
+  "family": "scale",
+  "gold": "C",
+  "pred": "B",
+  "correct": false,
+  "blank_pred": "C",
+  "summary": {
+   "commit_layer": 31,
+   "best_gold_layer": 30,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    30
+   ],
+   "max_blank_divergence": 0.0147,
+   "divergence_peak_layer": 9,
+   "final_p_pred": 0.32288,
+   "final_p_gold": 0.25146
+  }
+ },
+ "scale-L1-0003": {
+  "family": "scale",
+  "gold": "C",
+  "pred": "B",
+  "correct": false,
+  "blank_pred": "B",
+  "summary": {
+   "commit_layer": 28,
+   "best_gold_layer": 30,
+   "best_gold_rank": 2,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.01445,
+   "divergence_peak_layer": 17,
+   "final_p_pred": 0.33422,
+   "final_p_gold": 0.13932
+  }
+ },
+ "scale-L1-0004": {
+  "family": "scale",
+  "gold": "C",
+  "pred": "B",
+  "correct": false,
+  "blank_pred": "B",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 30,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    30,
+    31
+   ],
+   "max_blank_divergence": 0.01685,
+   "divergence_peak_layer": 7,
+   "final_p_pred": 0.32167,
+   "final_p_gold": 0.28387
+  }
+ },
+ "scale-L1-0005": {
+  "family": "scale",
+  "gold": "D",
+  "pred": "A",
+  "correct": false,
+  "blank_pred": "B",
+  "summary": {
+   "commit_layer": 32,
+   "best_gold_layer": 32,
+   "best_gold_rank": 4,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.01437,
+   "divergence_peak_layer": 17,
+   "final_p_pred": 0.3407,
+   "final_p_gold": 0.11061
+  }
+ },
+ "scale-L2-0000": {
+  "family": "scale",
+  "gold": "C",
+  "pred": "A",
+  "correct": false,
+  "blank_pred": "A",
+  "summary": {
+   "commit_layer": 30,
+   "best_gold_layer": 30,
+   "best_gold_rank": 3,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.01963,
+   "divergence_peak_layer": 7,
+   "final_p_pred": 0.45713,
+   "final_p_gold": 0.14841
+  }
+ },
+ "scale-L2-0001": {
+  "family": "scale",
+  "gold": "D",
+  "pred": "C",
+  "correct": false,
+  "blank_pred": "C",
+  "summary": {
+   "commit_layer": 28,
+   "best_gold_layer": 32,
+   "best_gold_rank": 4,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.01379,
+   "divergence_peak_layer": 7,
+   "final_p_pred": 0.36408,
+   "final_p_gold": 0.1182
+  }
+ },
+ "impossible-L1-0000": {
+  "family": "impossible",
+  "gold": "possible",
+  "pred": "possible",
+  "correct": true,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 29,
+   "best_gold_layer": 31,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    24,
+    29,
+    30,
+    31,
+    32
+   ],
+   "max_blank_divergence": 0.02081,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.61932,
+   "final_p_gold": 0.61932
+  }
+ },
+ "impossible-L1-0001": {
+  "family": "impossible",
+  "gold": "impossible",
+  "pred": "possible",
+  "correct": false,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 24,
+   "best_gold_layer": 26,
+   "best_gold_rank": 2,
+   "gold_top1_layers": [],
+   "max_blank_divergence": 0.01882,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.86225,
+   "final_p_gold": 0.13223
+  }
+ },
+ "impossible-L1-0002": {
+  "family": "impossible",
+  "gold": "possible",
+  "pred": "possible",
+  "correct": true,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 24,
+   "best_gold_layer": 31,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "max_blank_divergence": 0.01879,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.88913,
+   "final_p_gold": 0.88913
+  }
+ },
+ "impossible-L1-0003": {
+  "family": "impossible",
+  "gold": "impossible",
+  "pred": "possible",
+  "correct": false,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 28,
+   "best_gold_layer": 26,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    26,
+    27
+   ],
+   "max_blank_divergence": 0.01852,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.77257,
+   "final_p_gold": 0.22135
+  }
+ },
+ "impossible-L1-0004": {
+  "family": "impossible",
+  "gold": "possible",
+  "pred": "possible",
+  "correct": true,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 24,
+   "best_gold_layer": 31,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "max_blank_divergence": 0.01799,
+   "divergence_peak_layer": 7,
+   "final_p_pred": 0.8311,
+   "final_p_gold": 0.8311
+  }
+ },
+ "impossible-L1-0005": {
+  "family": "impossible",
+  "gold": "impossible",
+  "pred": "possible",
+  "correct": false,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 27,
+   "best_gold_layer": 26,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    26
+   ],
+   "max_blank_divergence": 0.01873,
+   "divergence_peak_layer": 7,
+   "final_p_pred": 0.79321,
+   "final_p_gold": 0.20055
+  }
+ },
+ "impossible-L2-0000": {
+  "family": "impossible",
+  "gold": "possible",
+  "pred": "possible",
+  "correct": true,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 27,
+   "best_gold_layer": 31,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    24,
+    25,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "max_blank_divergence": 0.01979,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.84859,
+   "final_p_gold": 0.84859
+  }
+ },
+ "impossible-L2-0001": {
+  "family": "impossible",
+  "gold": "impossible",
+  "pred": "possible",
+  "correct": false,
+  "blank_pred": "possible",
+  "summary": {
+   "commit_layer": 28,
+   "best_gold_layer": 26,
+   "best_gold_rank": 1,
+   "gold_top1_layers": [
+    26,
+    27
+   ],
+   "max_blank_divergence": 0.01867,
+   "divergence_peak_layer": 19,
+   "final_p_pred": 0.774,
+   "final_p_gold": 0.22176
+  }
+ }
+}

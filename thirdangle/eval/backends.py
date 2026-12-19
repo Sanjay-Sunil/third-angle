@@ -480,10 +480,44 @@ class GeminiAPI(Backend):
         return Response(text=text, raw={"usage": d.get("usageMetadata")})
 
 
+class OllamaLocal(Backend):
+    """A local Ollama server (default 127.0.0.1:11435; override with OLLAMA_URL). Native /api/chat so
+    thinking can be switched off (Qwen3.5 otherwise spends the whole budget on hidden reasoning) and
+    sampling is greedy. Set OLLAMA_THINK=1 to let the model reason."""
+    name = "ollama"
+    max_tokens = 400
+    key_salt = "v1"
+
+    def _call(self, prompt, image, extra_images=()):
+        import os
+        import urllib.request
+        think = os.environ.get("OLLAMA_THINK") == "1"
+        images = [base64.b64encode(Path(e).read_bytes()).decode() for e, _ in extra_images]
+        if image is not None:
+            images.append(base64.b64encode(Path(image).read_bytes()).decode())
+        msg = {"role": "user", "content": prompt}
+        if images:
+            msg["images"] = images
+        body = json.dumps({"model": self.model, "stream": False, "think": think, "messages": [msg],
+                           "options": {"temperature": 0, "num_predict": 4000 if think else self.max_tokens,
+                                       "num_ctx": 8192}}).encode()
+        url = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11435").rstrip("/")
+        req = urllib.request.Request(f"{url}/api/chat", data=body, headers={"content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                d = json.loads(r.read())
+        except Exception as e:  # noqa: BLE001
+            return Response(text="", error=f"ollama: {e!r}"[:300])
+        text = (d.get("message") or {}).get("content", "")
+        if not text:
+            return Response(text="", error=f"empty response: {str(d)[:200]}")
+        return Response(text=text, raw={"eval_count": d.get("eval_count"), "total_duration": d.get("total_duration")})
+
+
 def make_backend(spec: str) -> Backend:
     """'claude:sonnet', 'codex:default', 'gemini:gemini-2.5-pro', or a CLI-free
     'claude-api:claude-opus-4-5' / 'openai-api:gpt-5' / 'gemini-api:gemini-2.5-pro' ..."""
     name, _, model = spec.partition(":")
     cls = {"claude": ClaudeCLI, "codex": CodexCLI, "gemini": GeminiCLI, "agy": AgyCLI, "omnirush": OmnirushCLI,
-           "claude-api": ClaudeAPI, "openai-api": OpenAIAPI, "gemini-api": GeminiAPI, "nvidia-api": NvidiaAPI}[name]
+           "claude-api": ClaudeAPI, "openai-api": OpenAIAPI, "gemini-api": GeminiAPI, "nvidia-api": NvidiaAPI, "ollama": OllamaLocal}[name]
     return cls(model or "default")
