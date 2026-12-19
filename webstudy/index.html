@@ -101,7 +101,7 @@ svg.chart{width:100%;display:block;overflow:visible}
 @media (max-width:620px){.qwenshots{grid-template-columns:1fr}}
 
 /* explainability pipeline diagram */
-.pipeline{display:flex;align-items:stretch;gap:4px;margin-top:12px;flex-wrap:wrap}
+.xpipeline{display:flex;align-items:stretch;gap:4px;margin-top:12px;flex-wrap:wrap}
 .pstep{flex:1;min-width:150px;padding:11px 12px;background:var(--paper);border:1px solid var(--line-strong);border-top:3px solid var(--ink-soft)}
 .pstep .pnum{font:600 .68rem "IBM Plex Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .pstep .ptitle{font-weight:600;font-size:.92rem;margin:3px 0 4px;color:var(--ink)}
@@ -770,7 +770,7 @@ html{scroll-behavior:smooth}
   <p class="muted">A separate study on top of the main benchmark: Claude Haiku 4.5 and Sonnet 5, run over all 10
     task families (not just the five in the frozen v4 report), plus three follow-up tests built to find the actual
     cause of each failure, not just measure its rate.</p>
-  <div class="pipeline">
+  <div class="xpipeline">
     <div class="pstep done"><div class="pnum">Stage 1 · all 10 families</div><div class="ptitle">Blank-image gate</div>
       <small>Swap the real drawing for a plain white image. Barely moves accuracy → it wasn't looking; skip the
       rest for that family.</small></div>
