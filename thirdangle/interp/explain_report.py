@@ -47,7 +47,7 @@ def main():
              "| Family | Real image | Blank image | Picture used? (gate, 5-pt drop) | True intermediate as text, no image |",
              "| --- | --- | --- | --- | --- |"]
     for f in sorted(fam):
-        d, b, t = acc(fam[f]["direct"]), acc(fam[f]["blank"]), acc(fam[f]["text"])
+        d, b, t = acc(fam[f]["direct"]), acc(fam[f]["blank_direct"]), acc(fam[f]["text"])
         gate = diagnose.blank_gate(d[0] / d[1] if d[1] else None, b[0] / b[1] if b[1] else None)
         report["families"][f] = {"direct": d, "blank": b, "text": t, "picture_used": gate}
         lines.append(f"| {f} | {frac(d)} | {frac(b)} | {'yes' if gate else 'no'} | {frac(t)} |")

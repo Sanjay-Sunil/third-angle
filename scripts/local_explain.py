@@ -9,6 +9,7 @@ Reads HF weights via the `hf:` backend (thirdangle/interp/hf_backend.py); GPU mu
 """
 import argparse
 import os
+import random
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -27,8 +28,7 @@ def spread(items, n):
         by[it.family].append(it)
     keep = set()
     for fam, xs in by.items():
-        step = max(1, len(xs) // n)
-        keep.update(i.id for i in xs[::step][:n])
+        keep.update(i.id for i in random.Random(0).sample(xs, min(n, len(xs))))
     return keep
 
 
@@ -36,17 +36,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--dn", type=int, default=10)
+    ap.add_argument("--skip-direct", action="store_true")
+    ap.add_argument("--skip-decompose", action="store_true")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     v4 = read_dataset(Path("data/v4"))
     keep = spread(v4, a.n)
     os.environ["HF_MAX_NEW"] = "48"
-    run(Path("data/v4"), [MODEL], ["direct", "blank"], OUT / "direct_blank.jsonl", workers=1,
-        filter_fn=lambda i: i.id in keep)
+    if "--skip-direct" not in sys.argv:
+        run(Path("data/v4"), [MODEL], ["direct", "blank_direct"], OUT / "direct_blank.jsonl", workers=1,
+            filter_fn=lambda i: i.id in keep)
     ch = read_dataset(Path("data/v4_chains"))
     keepc = spread(ch, a.n)
+    os.environ["HF_MAX_NEW"] = "700"  # text/decompose modes ask it to think first
     run(Path("data/v4_chains"), [MODEL], ["text"], OUT / "text.jsonl", workers=1, filter_fn=lambda i: i.id in keepc)
-    os.environ["HF_MAX_NEW"] = "700"
+    if "--skip-decompose" in sys.argv:
+        return
     keepd = spread(ch, a.dn)
     run(Path("data/v4_chains"), [MODEL], ["decompose"], OUT / "decompose.jsonl", workers=1,
         filter_fn=lambda i: i.id in keepd)

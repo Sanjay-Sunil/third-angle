@@ -30,7 +30,29 @@ cd docs/results/layers && python3 -m http.server 8765 --bind 127.0.0.1
 Needs `torchvision` (installed with `uv pip install --python .venv/bin/python torchvision`; torch stays 2.16.0)
 and `bitsandbytes` (present). Extra items: `--ids spot-L1-0003,impossible-L1-0003`, other families: `--families`.
 
-## Results so far
+## CORRECTION (19 Dec, later): the picture is not used on any family
+
+The first table below (Ollama run, "real vs blank") compared **different prompts**: direct used the no-reasoning
+prompt, `blank` used the reasoning prompt, and blank answers were often cut off. That made "impossible 19 vs 8" look
+like image use. It is an artifact. Use the matched result instead (new mode `blank_direct` in `thirdangle/eval/run.py`,
+HF model in-process via `hf:Qwen/Qwen3.5-4B`, 20 random items per family, seeded; `runs/local_hf/direct_blank.jsonl`):
+
+| Family | Direct | Blank (same prompt, white image) |
+| --- | --- | --- |
+| boltcircle | 0/20 | 0/20 |
+| impossible | 12/20 | 12/20 (it says "possible" for **every** item; 12/20 is the base rate) |
+| routing | 0/20 | 2/20 |
+| scale | 3/20 | 5/20 |
+| spot | 12/20 | 10/20 |
+
+So the final answers do not depend on the drawing, yet the hidden state does change with the picture (blank
+divergence 0.3 on boltcircle): the model sees it and then answers from a prior. That is the headline.
+Also: stride sampling (every 2nd item) aliases with the item order (gold alternates), use random sampling
+(`scripts/local_explain.py` does). The Ollama models are gone from disk (server ran from a temp dir); use the `hf:` backend.
+`scripts/local_explain.py` text-mode results from the first pass are invalid (48-token cap truncated the reasoning);
+rerun with `--skip-direct --skip-decompose` (budget now 700 tokens and part of the cache key).
+
+## Results so far (first, partly superseded pass: see the correction above)
 
 Full v4 evaluation, Qwen3.5-4B (Ollama GGUF), correct / 40:
 
@@ -58,9 +80,11 @@ the heatmap scale at the 97th percentile for that reason).
 
 ## What is left (in order)
 
-1. Run the five-stage failure explanation (`docs/EXPLAINABILITY.md`) on the failing items and cross-reference per item
-   with the layer trace (blank gate, chain grading for boltcircle/scale, causal-fix text, then the layer evidence).
-2. Look at the 33 errored calls in `runs/local_full/qwen3_5_4b.jsonl` (`error` field).
+1. `scripts/local_explain.py --n 20 --dn 10` runs the behavioural stages (direct/blank_direct, text, decompose) and
+   `scripts/local_explain_report.py` joins them with the layer traces into `docs/LOCAL_MODEL_EXPLANATION.md`
+   and `runs/local_hf/report.json`. Check which stages are finished in `runs/local_hf/` (text.jsonl must be redone,
+   decompose.jsonl is long: 700 tokens per item) and rerun the report.
+2. (done) The 33 errored Ollama calls were "connection refused" while the server was down; Ollama results are superseded.
 3. Optional: full runs for `gemma4:e2b` and `qwen3.5:2b` (`scripts/local_pilot.py <model> 40 direct,blank <out>`) for the
    "which model" slide; they were held back to keep the GPU free.
 4. Optional: more traces (`--per-family 20`), a GIF/screen recording of the replay for the slides, an "answer

@@ -31,7 +31,10 @@ def _load(model_id: str):
 
 class HFLocal(Backend):
     name = "hf"
-    key_salt = "v1"
+
+    def __init__(self, model: str, timeout: int = 600):
+        super().__init__(model, timeout)
+        self.key_salt = f"v1-max{os.environ.get('HF_MAX_NEW', '48')}"  # reply budget is part of the cache key
 
     def _call(self, prompt, image, extra_images=()):
         import torch

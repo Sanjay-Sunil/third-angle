@@ -120,6 +120,8 @@ def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
         raise ValueError(f"decompose mode is not defined for family {item.family!r}")
     if mode == "blank":
         return item.question + FORMAT, True
+    if mode == "blank_direct":  # matched control for "direct": same prompt, blank image
+        return item.question + DIRECT, True
     if mode == "breakdown":
         return item.question + BREAKDOWN + FORMAT, True
     raise ValueError(mode)
@@ -199,7 +201,7 @@ def run(dataset: Path, models: list[str], modes: list[str], out: Path, workers: 
         if mode == "swap":  # wrong-image control: another item of the same family and format
             pool = [o for o in items if o.family == it.family and o.answer_type == it.answer_type and o.id != it.id]
             img = base / pool[(items.index(it) * 7) % len(pool)].image if pool else img
-        elif mode == "blank":  # same question, plain white image instead of the real drawing
+        elif mode in ("blank", "blank_direct"):  # same question, plain white image instead of the real drawing
             img = _blank_image_for(base / it.image)
         resp = be.ask(prompt, img)
         ans, conf = parse(resp.text, it)

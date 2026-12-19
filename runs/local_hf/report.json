@@ -1,0 +1,107 @@
+{
+ "model": "Qwen/Qwen3.5-4B (4-bit, HF)",
+ "families": {
+  "boltcircle": {
+   "direct": [
+    0,
+    20
+   ],
+   "blank": [
+    0,
+    20
+   ],
+   "text": [
+    0,
+    20
+   ],
+   "picture_used": false
+  },
+  "impossible": {
+   "direct": [
+    12,
+    20
+   ],
+   "blank": [
+    12,
+    20
+   ],
+   "text": [
+    0,
+    0
+   ],
+   "picture_used": false
+  },
+  "routing": {
+   "direct": [
+    0,
+    20
+   ],
+   "blank": [
+    2,
+    20
+   ],
+   "text": [
+    0,
+    0
+   ],
+   "picture_used": false
+  },
+  "scale": {
+   "direct": [
+    3,
+    20
+   ],
+   "blank": [
+    5,
+    20
+   ],
+   "text": [
+    0,
+    20
+   ],
+   "picture_used": false
+  },
+  "spot": {
+   "direct": [
+    12,
+    20
+   ],
+   "blank": [
+    10,
+    20
+   ],
+   "text": [
+    0,
+    0
+   ],
+   "picture_used": true
+  }
+ },
+ "chains": {},
+ "layers": {
+  "boltcircle": {
+   "n": 8,
+   "wrong": 8,
+   "right_token_was_top": 0,
+   "median_commit": 31
+  },
+  "impossible": {
+   "n": 8,
+   "wrong": 4,
+   "right_token_was_top": 3,
+   "median_commit": 28
+  },
+  "scale": {
+   "n": 8,
+   "wrong": 7,
+   "right_token_was_top": 2,
+   "median_commit": 30
+  },
+  "spot": {
+   "n": 8,
+   "wrong": 2,
+   "right_token_was_top": 1,
+   "median_commit": 32
+  }
+ }
+}
