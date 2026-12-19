@@ -55,6 +55,17 @@ def _first(pattern: re.Pattern, text: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def _last(pattern: re.Pattern, text: str) -> str | None:
+    """Last match wins: a model often restates the template or its plan first and gives its real
+    reading afterwards. Takes the first non-empty capture group so a pattern may have alternatives."""
+    found = None
+    for m in pattern.finditer(text or ""):
+        g = next((x for x in m.groups() if x is not None), None)
+        if g is not None:
+            found = g.strip()
+    return found
+
+
 def true_steps(text_only: str, chain: Chain) -> dict[str, str]:
     """The generator's own value for each step, recovered from the item's text_only field."""
     return {s: v for s in chain.steps if (v := _first(chain.true_pattern[s], text_only)) is not None}
@@ -62,7 +73,7 @@ def true_steps(text_only: str, chain: Chain) -> dict[str, str]:
 
 def parse_model_steps(response: str, chain: Chain) -> dict[str, str]:
     """The model's own transcription of each step, in whatever order it wrote them."""
-    return {s: v for s in chain.steps if (v := _first(chain.model_pattern[s], response)) is not None}
+    return {s: v for s in chain.steps if (v := _last(chain.model_pattern[s], response)) is not None}
 
 
 def grade_record(item_text_only: str, record: dict, chain: Chain) -> dict:
@@ -156,6 +167,17 @@ def breakdown_summary(records: list[dict]) -> dict:
 
 _INT = r"(-?\d+)"
 
+
+def _bolt_model(n: int) -> str:
+    """The model's count for quadrant n. Either `QUADRANT n (...): 12` on one line, or a heading
+    followed within a few lines by `12 holes/teeth/bolts`. A number that is really a clock position
+    ("Quadrant 1: 3 o'clock to 6 o'clock") is rejected, so the preamble that restates the quadrants
+    cannot be read as a count."""
+    head = rf"QUADRANT\s*{n}\b"
+    labelled = rf"{head}[^\n]*?:[* \t]*(\d+)(?![\d.]|\s*(?:o.?clock|to\b|-))"
+    free = rf"{head}[^\n]*\n(?:(?!\W*quadrant\s*\d)[^\n]*\n){{0,6}}?[^\n]*?(?<!o.clock: )\b(\d+)\s+(?:holes?|teeth|tooth|bolts?|positions?)"
+    return rf"(?:{labelled})|(?:{free})"
+
 BOLTCIRCLE_CHAIN = Chain(
     family="boltcircle",
     steps=("q1", "q2", "q3", "q4"),
@@ -165,19 +187,16 @@ BOLTCIRCLE_CHAIN = Chain(
         "q3": re.compile(r"QUADRANT 3[^\n]*:\s*" + _INT),
         "q4": re.compile(r"QUADRANT 4[^\n]*:\s*" + _INT),
     },
-    model_pattern={
-        "q1": re.compile(r"QUADRANT\s*1[^\n]*?[:\-]\s*\**\s*" + _INT, re.I),
-        "q2": re.compile(r"QUADRANT\s*2[^\n]*?[:\-]\s*\**\s*" + _INT, re.I),
-        "q3": re.compile(r"QUADRANT\s*3[^\n]*?[:\-]\s*\**\s*" + _INT, re.I),
-        "q4": re.compile(r"QUADRANT\s*4[^\n]*?[:\-]\s*\**\s*" + _INT, re.I),
-    },
+    model_pattern={f"q{n}": re.compile(_bolt_model(n), re.I) for n in (1, 2, 3, 4)},
 )
 
 SCALE_CHAIN = Chain(
     family="scale",
     steps=("ratio",),
     true_pattern={"ratio": re.compile(r"(\d+\.\d+) times as long")},
-    model_pattern={"ratio": re.compile(r"RATIO[^\n]*?[:\-]\s*\**\s*(\d+\.?\d*)", re.I)},
+    model_pattern={"ratio": re.compile(
+        r"^\W*RATIO\s*:[^\n]*?(\d+\.?\d*)\s*(?:times|x|\u00d7)"      # RATIO: 25/28 ~ 0.89 times
+        r"|^\W*RATIO\s*:\s*\**\s*(\d+\.?\d*)(?![\d.]|\s*/)", re.I | re.M)},
     tolerance={"ratio": 0.03},  # within 3% of the true ratio counts as a correct read
 )
 

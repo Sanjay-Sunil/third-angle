@@ -110,3 +110,16 @@ Trap: never `git pull --autostash`/stash while a job appends to a file under run
 later rows are lost (this happened to decompose.jsonl once).
 Left: read the report, pick slides (impossible-L1-0003 layer-26 flip; bolt circle fixed "48" despite image divergence),
 optional Gemma/Qwen-2B comparison, optional more traces, optional deck/site tab.
+
+## Update (19 Dec, evening): local-model work closed out
+
+- Traces extended to 20 items per family (80 total, `runs/layer_traces/`, ~4 s/item). Impossible: 9 of 10 wrong answers
+  had the right token top-1 at some layer (median lock-in layer 28); boltcircle: 0 of 20, right token never on top.
+- Figures: `scripts/build_layer_figures.py` -> `docs/results/layers/fig_flip.png`, `fig_picture_effect.png`, `fig_gold_rank.png`.
+  Replay page rebuilt with all 80 items.
+- Jury deck: new slide 10 "Inside an open model" (deck is now 17 slides; slides after 9 moved down by one); slides 9 and 15 text
+  corrected; PDF re-exported. `docs/FINALE.md` 4:15-4:30 beat now points at it.
+- Decompose parser fixed (branch `fix-decompose-parsing`); stage 2 graded on all 20 rows.
+- Model comparison (Qwen3.5-2B, Gemma-4-E2B, matched direct + blank, 20 per family, `--model`/`--direct-only` flags on
+  `scripts/local_explain.py`): see `docs/LOCAL_MODEL_COMPARISON.md`.
+- Still open, needs Kaggle GPU, not local: fine-tuning, per-layer weight change, repeat-ask test.
