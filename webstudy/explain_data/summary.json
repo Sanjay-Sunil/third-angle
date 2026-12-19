@@ -4,7 +4,9 @@
   "runs/full_sonnet.jsonl",
   "runs/full_blank.jsonl",
   "runs/count_decompose.jsonl",
-  "runs/count_text.jsonl"
+  "runs/count_text.jsonl",
+  "runs/breakdown_haiku.jsonl",
+  "runs/breakdown_sonnet.jsonl"
  ],
  "models": [
   {
@@ -256,6 +258,188 @@
    "model": "claude:opus",
    "own_perception_acc": 1.0,
    "given_correct_views_acc": 1.0
+  }
+ ],
+ "breakdown_self_correction": [
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "assembly",
+   "n_sent": 19,
+   "n_valid": 19,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.15789473684210525
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "boltcircle",
+   "n_sent": 38,
+   "n_valid": 38,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "count",
+   "n_sent": 29,
+   "n_valid": 29,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.10344827586206896
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "impossible",
+   "n_sent": 20,
+   "n_valid": 20,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "match",
+   "n_sent": 73,
+   "n_valid": 73,
+   "n_errored": 0,
+   "n_self_corrected": 13,
+   "self_correction_rate": 0.1780821917808219
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "mirror",
+   "n_sent": 24,
+   "n_valid": 24,
+   "n_errored": 0,
+   "n_self_corrected": 7,
+   "self_correction_rate": 0.2916666666666667
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "routing",
+   "n_sent": 34,
+   "n_valid": 34,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "scale",
+   "n_sent": 25,
+   "n_valid": 25,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "section",
+   "n_sent": 19,
+   "n_valid": 19,
+   "n_errored": 0,
+   "n_self_corrected": 2,
+   "self_correction_rate": 0.10526315789473684
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "spot",
+   "n_sent": 21,
+   "n_valid": 21,
+   "n_errored": 0,
+   "n_self_corrected": 7,
+   "self_correction_rate": 0.3333333333333333
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "assembly",
+   "n_sent": 17,
+   "n_valid": 17,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.17647058823529413
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "boltcircle",
+   "n_sent": 40,
+   "n_valid": 40,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "count",
+   "n_sent": 27,
+   "n_valid": 27,
+   "n_errored": 0,
+   "n_self_corrected": 0,
+   "self_correction_rate": 0.0
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "impossible",
+   "n_sent": 15,
+   "n_valid": 15,
+   "n_errored": 0,
+   "n_self_corrected": 6,
+   "self_correction_rate": 0.4
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "match",
+   "n_sent": 76,
+   "n_valid": 76,
+   "n_errored": 0,
+   "n_self_corrected": 17,
+   "self_correction_rate": 0.2236842105263158
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "mirror",
+   "n_sent": 25,
+   "n_valid": 25,
+   "n_errored": 0,
+   "n_self_corrected": 11,
+   "self_correction_rate": 0.44
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "routing",
+   "n_sent": 36,
+   "n_valid": 36,
+   "n_errored": 0,
+   "n_self_corrected": 2,
+   "self_correction_rate": 0.05555555555555555
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "scale",
+   "n_sent": 24,
+   "n_valid": 24,
+   "n_errored": 0,
+   "n_self_corrected": 9,
+   "self_correction_rate": 0.375
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "section",
+   "n_sent": 15,
+   "n_valid": 15,
+   "n_errored": 0,
+   "n_self_corrected": 4,
+   "self_correction_rate": 0.26666666666666666
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "spot",
+   "n_sent": 23,
+   "n_valid": 23,
+   "n_errored": 0,
+   "n_self_corrected": 3,
+   "self_correction_rate": 0.13043478260869565
   }
  ]
 }

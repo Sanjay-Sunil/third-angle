@@ -125,11 +125,21 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
     q = (f"The image is an engineering drawing of a stepped shaft, drawn exactly to scale. One dimension is given in "
          f"mm ({given}). Find the {what}. Options: {opts}. Answer with a single letter.")
     nearest = min(abs(v - asked) / asked for i, v in enumerate(ladder) if i != k)
+    # A one-step chain (see thirdangle.eval.diagnose): the only thing a model can get wrong here is
+    # the measured ratio between the given span and the asked span -- there is no further step to
+    # decompose into, unlike count/boltcircle's parallel views/quadrants. Handing back this one
+    # true ratio as text is therefore both the "certificate" and the causal-fix control.
+    ratio = round(drawn / ((xs[gi + 1] - xs[gi]) / PX), 4)
+    text_only = (
+        f"On a stepped shaft drawn exactly to scale, one span is given as {given} mm. A second span, measured "
+        f"against the same scale, is {ratio:.4f} times as long as the given span. "
+        f"Find its length in mm. Options: {opts}. Answer with a single letter."
+    )
     return Item(
         id=item_id, family="scale", level=level, seed=seed, question=q, answer=LETTERS[k], answer_type="choice",
         options=list(LETTERS), image=f"images/{item_id}.png",
         dials={"gap": gap, "asked": kind, "steps": n, "given_mm": given, "asked_mm": asked},
         certificate={"generator_mm": asked, "remeasured_mm": remeasured, "option_mm": ladder[k],
-                     "min_distractor_gap": round(nearest, 4)},
-        image_sha256=sha256_file(path),
+                     "min_distractor_gap": round(nearest, 4), "measured_ratio": ratio},
+        text_only=text_only, image_sha256=sha256_file(path),
     )

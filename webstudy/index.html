@@ -784,6 +784,16 @@ html{scroll-behavior:smooth}
 </div>
 
 <div class="card">
+  <h2>Can it catch its own mistake? (all 10 families, no ground truth needed)</h2>
+  <p class="muted">A cheaper, family-agnostic diagnostic: every item a model got wrong is sent back with one
+    instruction — break your own reasoning into explicit sub-questions, answer each, then combine them. This
+    needs no per-family certificate, so it already covers every family. It's the model's own self-report, not a
+    checked verdict like the tables above — read a high rate as "more structure might have helped", not proof of
+    why it failed the first time.</p>
+  <div id="explain-breakdown-table"></div>
+</div>
+
+<div class="card">
   <h2>Looking inside an open-weight model</h2>
   <p class="muted">Claude/GPT/Gemini can't be opened up — but Qwen2.5-VL-3B-Instruct's weights are local. On this
     model, every wrong count collapses to the same literal answer regardless of the true count, even when shown a
@@ -1231,6 +1241,13 @@ async function loadExplain(){
     ["Model", "Own perception (image)", "Given the correct views (text)"],
     data.causal_fix.map(r => [CERT_MODEL_LABEL[r.model] || r.model, pctOrDash(r.own_perception_acc),
       pctOrDash(r.given_correct_views_acc)]));
+
+  if (data.breakdown_self_correction && data.breakdown_self_correction.length) {
+    document.getElementById("explain-breakdown-table").innerHTML = tableHTML(
+      ["Model", "Family", "Wrong answers sent", "Self-corrected", "Self-correction rate"],
+      data.breakdown_self_correction.map(r => [r.model, r.family, r.n_valid, r.n_self_corrected,
+        pctOrDash(r.self_correction_rate)]));
+  }
 }
 
 function tableHTML(headers, rows, nameCol){

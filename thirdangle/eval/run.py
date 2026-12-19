@@ -56,6 +56,28 @@ DECOMPOSE = (
     "Then reason about how the three views combine into a cube count."
 )
 
+# Per-family decompose prompts for thirdangle.eval.diagnose's subtask-walkthrough chains. count's
+# chain predates this registry (thirdangle.eval.certify_grade) and keeps its own prompt above;
+# these two follow the same idea for boltcircle (quadrant counts) and scale (the one measured
+# ratio) -- ask the model to state each chain step explicitly, in the exact labels
+# thirdangle.eval.diagnose.CHAINS knows how to parse back out, before it gives a final answer.
+DECOMPOSE_PROMPTS = {
+    "boltcircle": (
+        "\n\nFirst count one quarter at a time. Reading clockwise from the 3 o'clock position, state each "
+        "quarter's count on its own line, exactly like this:\n\n"
+        "QUADRANT 1 (3 o'clock to 6 o'clock): <integer>\n"
+        "QUADRANT 2 (6 o'clock to 9 o'clock): <integer>\n"
+        "QUADRANT 3 (9 o'clock to 12 o'clock): <integer>\n"
+        "QUADRANT 4 (12 o'clock to 3 o'clock): <integer>\n\n"
+        "Then add the four quadrant counts together for your final answer."
+    ),
+    "scale": (
+        "\n\nFirst state, on its own line, how many times as long the asked-for span is compared to the given "
+        "span, exactly like this: RATIO: <number> times. Then multiply that ratio by the given length in mm to "
+        "get the asked length, and pick the closest option."
+    ),
+}
+
 
 REWORDED = {
     # Same task, options in the opposite order and different wording (consistency probe).
@@ -89,9 +111,11 @@ def build_prompt(item: Item, mode: str) -> tuple[str, bool]:
             raise ValueError("item has no text-only version")
         return item.text_only + FORMAT, False
     if mode == "decompose":
-        if item.family != "count":
-            raise ValueError("decompose mode is only defined for the count family")
-        return item.question + DECOMPOSE + FORMAT, True
+        if item.family == "count":
+            return item.question + DECOMPOSE + FORMAT, True
+        if item.family in DECOMPOSE_PROMPTS:
+            return item.question + DECOMPOSE_PROMPTS[item.family] + FORMAT, True
+        raise ValueError(f"decompose mode is not defined for family {item.family!r}")
     if mode == "blank":
         return item.question + FORMAT, True
     if mode == "breakdown":

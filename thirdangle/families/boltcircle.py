@@ -60,6 +60,20 @@ def _holes(cv, n_pos, r_pitch, r_hole, phase, skip=()):
     return drawn
 
 
+def quadrant_counts(phase: float, n_pos: int, skip: tuple = ()) -> list[int]:
+    """How many of the n_pos evenly-spaced positions (minus any skipped) fall in each 90-degree
+    arc, read clockwise from 3 o'clock -- the generator's own answer to "count it one quarter at a
+    time", used as the certificate for a quadrant-decomposition diagnosis (see
+    thirdangle.eval.diagnose)."""
+    counts = [0, 0, 0, 0]
+    for i in range(n_pos):
+        if i in skip:
+            continue
+        a = (phase + 2 * math.pi * i / n_pos) % (2 * math.pi)
+        counts[int(a // (math.pi / 2))] += 1
+    return counts
+
+
 def _gear(cv, teeth, r_out, r_root, phase):
     pts = []
     for i in range(teeth):
@@ -85,6 +99,7 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
             answer = _holes(cv, n, 360, 9, phase)
             q_what, r_check, subject = "bolt holes on the bolt circle", [360], "flange"
             dials = {"positions": n, "rings": 1}
+            counted_phase, counted_n, counted_skip = phase, n, ()
         elif level == 2:
             n = int(rng.integers(64, 96))
             m = n + int(rng.choice([-3, -2, -1, 1, 2, 3]))
@@ -96,6 +111,7 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
             _holes(cv, m, 335, 7, phase + 0.04)
             q_what, r_check, subject = "holes on the MIDDLE ring of the three bolt circles", [365], "flange"
             dials = {"positions": n, "outer_ring": k, "inner_ring": m, "rings": 3}
+            counted_phase, counted_n, counted_skip = phase, n, ()
         elif level == 3:
             n = int(rng.integers(81, 141))
             _gear(cv, n, R, R - 14, phase)
@@ -104,6 +120,7 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
             answer = n
             q_what, r_check, subject = "teeth on this spur gear", [R - 7], "gear"
             dials = {"teeth": n}
+            counted_phase, counted_n, counted_skip = phase, n, ()
         else:
             n = int(rng.choice([72, 90, 96, 120]))
             k = int(rng.integers(3, 9))
@@ -113,6 +130,7 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
             answer = _holes(cv, n, 380, 6, phase, skip)
             q_what, r_check, subject = "bolt holes actually drawn on the bolt circle", [380], "flange"
             dials = {"positions": n, "omitted": k}
+            counted_phase, counted_n, counted_skip = phase, n, skip
         cv.text(18, S - 14, f"{subject.upper()} - FRONT VIEW", size=12, anchor="start", fill="#333333")
 
         item_id = f"boltcircle-L{level}-{idx:04d}"
@@ -129,9 +147,19 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
         raise RuntimeError(f"no bolt circle item for seed {seed}")
     q = (f"The image is an engineering drawing (front view) of a {subject}. Thin chain lines are centre lines "
          f"and the pitch circle. Count the {q_what} exactly as drawn. Answer with a single integer.")
+    quad = quadrant_counts(counted_phase, counted_n, counted_skip)
+    text_only = (
+        f"A {subject} has positions evenly spaced around a circle (some may be omitted). Counting clockwise "
+        f"from the 3 o'clock position, the quadrant counts of the {q_what} actually drawn are:\n"
+        f"QUADRANT 1 (3 o'clock to 6 o'clock): {quad[0]}\n"
+        f"QUADRANT 2 (6 o'clock to 9 o'clock): {quad[1]}\n"
+        f"QUADRANT 3 (9 o'clock to 12 o'clock): {quad[2]}\n"
+        f"QUADRANT 4 (12 o'clock to 3 o'clock): {quad[3]}\n"
+        f"How many {q_what} in total? Answer with a single integer."
+    )
     return Item(
         id=item_id, family="boltcircle", level=level, seed=seed, question=q, answer=str(answer),
         answer_type="int", image=f"images/{item_id}.png", dials=dials,
-        certificate={"generator_count": answer, "pixel_recount": recount},
-        image_sha256=sha256_file(path),
+        certificate={"generator_count": answer, "pixel_recount": recount, "quadrant_counts": quad},
+        text_only=text_only, image_sha256=sha256_file(path),
     )

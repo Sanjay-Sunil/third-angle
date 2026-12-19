@@ -17,11 +17,16 @@ sys.path.insert(0, str(ROOT))
 
 from thirdangle.eval.score import load, summarize  # noqa: E402
 from thirdangle.eval.certify_grade import grade_run, summarize as grade_summarize  # noqa: E402
+from thirdangle.eval import diagnose  # noqa: E402
 
 MODEL_META = {
     "claude-api:claude-haiku-4-5-20251001": {"label": "Claude Haiku 4.5"},
     "claude-api:claude-sonnet-5": {"label": "Claude Sonnet 5"},
     "claude:opus": {"label": "Claude Opus 5.5"},
+}
+BREAKDOWN_SOURCES = {
+    "claude-api:claude-haiku-4-5-20251001": "runs/breakdown_haiku.jsonl",
+    "claude-api:claude-sonnet-5": "runs/breakdown_sonnet.jsonl",
 }
 FAMILIES = ["boltcircle", "routing", "count", "section", "assembly", "scale", "match", "mirror", "spot",
             "impossible"]
@@ -84,16 +89,38 @@ def causal_fix():
     return rows
 
 
+def breakdown_self_correction():
+    """Stage 4 of the diagnosis pipeline (thirdangle.eval.diagnose.breakdown_summary): of the
+    items each model previously got wrong, how many did forcing an explicit sub-question
+    breakdown fix on its own, per family? No per-family ground truth needed -- runs/breakdown_*
+    was already collected by scripts/cot_breakdown.py over all 10 families."""
+    rows = []
+    for model, path in BREAKDOWN_SOURCES.items():
+        p = ROOT / path
+        if not p.exists():
+            continue
+        recs = load(p)
+        by_family = {}
+        for r in recs:
+            by_family.setdefault(r["family"], []).append(r)
+        for family, rs in sorted(by_family.items()):
+            s = diagnose.breakdown_summary(rs)
+            rows.append({"model": MODEL_META[model]["label"], "family": family, **s})
+    return rows
+
+
 def main(out_path: str = "webstudy/explain_data/summary.json") -> Path:
     out = {
         "generated_from": ["runs/full_haiku.jsonl", "runs/full_sonnet.jsonl", "runs/full_blank.jsonl",
-                           "runs/count_decompose.jsonl", "runs/count_text.jsonl"],
+                           "runs/count_decompose.jsonl", "runs/count_text.jsonl", "runs/breakdown_haiku.jsonl",
+                           "runs/breakdown_sonnet.jsonl"],
         "models": [{"id": m, **MODEL_META[m]} for m in MODEL_META],
         "families": FAMILIES,
         "by_family": family_table(),
         "blank_vs_real": blank_table(),
         "certificate_grading": certificate_grading(),
         "causal_fix": causal_fix(),
+        "breakdown_self_correction": breakdown_self_correction(),
     }
     path = ROOT / out_path
     path.parent.mkdir(parents=True, exist_ok=True)

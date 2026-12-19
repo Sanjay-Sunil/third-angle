@@ -85,6 +85,39 @@ caught and explained inline; your key is forwarded to the provider for one reque
 question, so you can watch the closing-the-loop result for yourself. The same page has a leaderboard tab
 comparing every model we've tested, with charts by family, by level and by calibration.
 
+## Model failure explainability
+
+Accuracy tells you *that* a model failed. The live site's **Why it failed** tab and
+[`docs/EXPLAINABILITY.md`](docs/EXPLAINABILITY.md) go further: a pipeline that localizes *where* in the task
+each failure happened, with each stage independently checkable, not just read from the model's own narration.
+
+1. **Blank-image gate.** Swap the real drawing for a plain white image of the same size. If accuracy barely
+   moves, the model wasn't using the picture either way — skip the deeper stages for that family, they'd be
+   measuring guesswork, not perception.
+2. **Certificate / chain grading.** Every family's generator can expose its own intermediate ground truth —
+   count's three orthographic views, bolt circle's four quadrant counts, scale's one measured ratio — as a
+   `text_only` field. Making the model transcribe that same intermediate before answering, then diffing it
+   cell-by-cell against the generator's known-correct value, splits a wrong answer into **perception** (it
+   misread a step) vs. **combination** (every step read right, final answer still wrong) —
+   [`thirdangle/eval/certify_grade.py`](thirdangle/eval/certify_grade.py) (count) and the generalized
+   [`thirdangle/eval/diagnose.py`](thirdangle/eval/diagnose.py) (any family with a chain).
+3. **Causal fix.** Hand the model its own `text_only` field — the correct intermediate, in plain text, no
+   image — and see if it now gets the final answer right. This is a controlled intervention, not a guess: if
+   handing back the correct reading doesn't fix it, perception wasn't the real bottleneck.
+4. **Self-breakdown (all 10 families, no ground truth required).** Send every wrong answer back with one
+   instruction — break your own reasoning into explicit sub-questions, answer each, then combine them — and
+   check whether that alone lets the model catch its own mistake. Cheaper and family-agnostic, but it's the
+   model's self-report, not a checked verdict; read it alongside stage 2, never instead of it.
+5. **Mechanistic cross-check (open-weight models only).** Closed APIs give no internals, so this runs on
+   Qwen2.5-VL-3B: attention-rollout heatmaps over the image at answer time, and a logit-lens readout of every
+   layer's top prediction, to see whether the internal signal matches the behavioral "perception failure"
+   diagnosis from stage 2 (`scripts/qwen_attention_case_study.py`, `scripts/qwen_logit_lens.py`).
+
+Coverage today: stage 1 and stage 4 already run on all 10 families; stage 2/3 are fully evidenced for `count`
+(Haiku 0%→81%, Sonnet 25%→100% once given the correct views) and the chain is built and unit-tested for
+`boltcircle`/`scale`, awaiting a model run to populate it — see [`docs/EXPLAINABILITY.md`](docs/EXPLAINABILITY.md)
+for the open items and what each additional family would cost to run.
+
 ## Quick start
 
 ```bash
