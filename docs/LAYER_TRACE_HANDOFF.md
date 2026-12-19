@@ -99,3 +99,14 @@ the heatmap scale at the 97th percentile for that reason).
 - The attentions tuple contains only the full-attention layers; map them with `config.text_config.layer_types`.
 - Word answers: the gold token must be tokenised the way the model writes it (leading space), else `p_gold` is 0.
 - HF downloads can stall on the xet backend; restart with `HF_HUB_DISABLE_XET=1` (it resumes).
+
+## Session end state (usage limit reached, 19 Dec ~21:30)
+
+Done: matched blank control (200 items), text control (20 items, 700-token budget), decompose (up to 20 items, check
+`wc -l runs/local_hf/decompose.jsonl`; if short, rerun `scripts/local_explain.py --n 10 --dn 10 --skip-direct`: the
+model replies are cached in runs/cache so it is fast), report in `docs/LOCAL_MODEL_EXPLANATION.md` and
+`runs/local_hf/report.json`. Rebuild it with `scripts/local_explain_report.py`.
+Trap: never `git pull --autostash`/stash while a job appends to a file under runs/: the file is replaced and the job's
+later rows are lost (this happened to decompose.jsonl once).
+Left: read the report, pick slides (impossible-L1-0003 layer-26 flip; bolt circle fixed "48" despite image divergence),
+optional Gemma/Qwen-2B comparison, optional more traces, optional deck/site tab.

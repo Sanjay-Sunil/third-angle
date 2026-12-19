@@ -11,8 +11,8 @@
     20
    ],
    "text": [
-    0,
-    20
+    10,
+    10
    ],
    "picture_used": false
   },
@@ -56,8 +56,8 @@
     20
    ],
    "text": [
-    0,
-    20
+    10,
+    10
    ],
    "picture_used": false
   },
@@ -77,7 +77,16 @@
    "picture_used": true
   }
  },
- "chains": {},
+ "chains": {
+  "boltcircle": {
+   "perception:q1+q2+q3+q4": 2,
+   "unparsed": 2
+  },
+  "scale": {
+   "unparsed": 1,
+   "perception:ratio": 2
+  }
+ },
  "layers": {
   "boltcircle": {
    "n": 8,
