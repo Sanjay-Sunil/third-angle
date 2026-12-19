@@ -85,6 +85,23 @@ caught and explained inline; your key is forwarded to the provider for one reque
 question, so you can watch the closing-the-loop result for yourself. The same page has a leaderboard tab
 comparing every model we've tested, with charts by family, by level and by calibration.
 
+## Demo Lab (local, live)
+
+A local page that walks one seed through the whole pipeline: a 3D, orbit-able model of the part (voxel
+families), the exact PNG/SVG drawings, the solver certificate, gates G1-G3, fault injection and a model's answer.
+
+```bash
+uv pip install -e ".[dev,demo]"
+scripts/demo_lab.sh            # http://127.0.0.1:8765
+```
+
+Pick a family, level and medium, then a random or typed seed, and press **Run pipeline**; the same seed always
+rebuilds byte-identical images (shown as two matching SHA-256 hashes). **Frozen item** loads one of the 420
+frozen v2/v3/v4 items and replays what Claude Opus, Gemini and GPT-6 Luna answered. **Ask model** makes a live
+call from a key in `.env` (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`; the key stays in the server
+process); replay needs no key. Bolt circle, routing, spot, scale and impossible figure are 2D drawings, so they show
+the PNG and certificate with no 3D panel.
+
 ## Quick start
 
 ```bash

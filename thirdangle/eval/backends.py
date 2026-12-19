@@ -284,6 +284,7 @@ class ClaudeAPI(Backend):
     No CLI login needed -- the same request shape the hosted BYOK site sends (webstudy/api/evaluate.js).
     """
     name = "claude-api"
+    max_tokens = 1024
 
     def _call(self, prompt, image, extra_images=()):
         import urllib.request
@@ -296,7 +297,7 @@ class ClaudeAPI(Backend):
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
         content.append({"type": "text", "text": prompt})
-        body = json.dumps({"model": self.model, "max_tokens": 1024,
+        body = json.dumps({"model": self.model, "max_tokens": self.max_tokens,
                            "messages": [{"role": "user", "content": content}]}).encode()
         req = urllib.request.Request(
             "https://api.anthropic.com/v1/messages", data=body,
@@ -322,6 +323,7 @@ class OpenAIAPI(Backend):
     another OpenAI-compatible endpoint (OpenRouter, a local vLLM/Ollama server, ...).
     """
     name = "openai-api"
+    max_tokens = 1024
 
     def _call(self, prompt, image, extra_images=()):
         import urllib.request
@@ -335,7 +337,7 @@ class OpenAIAPI(Backend):
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
         base_url = _env_key_optional("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        body = json.dumps({"model": self.model, "max_tokens": 1024,
+        body = json.dumps({"model": self.model, "max_tokens": self.max_tokens,
                            "messages": [{"role": "user", "content": content}]}).encode()
         req = urllib.request.Request(
             f"{base_url}/chat/completions", data=body,

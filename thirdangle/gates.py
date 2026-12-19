@@ -27,23 +27,26 @@ from .generate import SIMPLE
 from .items import Item, read_dataset, sha256_file
 
 
-def rebuild(item: Item, tmp: Path) -> Item:
+def rebuild(item: Item, tmp: Path, scene_out: dict | None = None) -> Item:
     twin_of = item.dials.get("twin_of")
     if twin_of:
         from .generate import make_twin
         base = copy.deepcopy(item)
         base.id, base.dials = twin_of, {k: v for k, v in item.dials.items() if k not in ("medium", "twin_of")}
-        return make_twin(rebuild(base, tmp), tmp, item.dials["medium"])
+        return make_twin(rebuild(base, tmp, scene_out), tmp, item.dials["medium"])
     idx = int(item.id.split("-")[2])
     if item.family == "mirror":
-        return mirror.make(item.seed, item.level, item.answer if item.answer in ("same", "mirror") else "same", tmp, idx)
+        return mirror.make(item.seed, item.level, item.answer if item.answer in ("same", "mirror") else "same", tmp, idx,
+                           scene_out=scene_out)
     if item.family == "match":
-        return match.make(item.seed, item.level, tmp, idx, item.dials.get("shift", 0))
+        return match.make(item.seed, item.level, tmp, idx, item.dials.get("shift", 0), scene_out=scene_out)
     if item.dials.get("override"):
         return SIMPLE[item.family].make(item.seed, item.level, tmp, idx, dial=item.dials["override"])
+    if item.family in ("section", "assembly"):
+        return SIMPLE[item.family].make(item.seed, item.level, tmp, idx, scene_out=scene_out)
     if item.family in SIMPLE:
         return SIMPLE[item.family].make(item.seed, item.level, tmp, idx)
-    return count.make(item.seed, item.level, tmp, idx, item.dials.get("convention", "third"))
+    return count.make(item.seed, item.level, tmp, idx, item.dials.get("convention", "third"), scene_out=scene_out)
 
 
 DRIFT = 0.03  # max share of ink pixels allowed to differ when only the renderer version differs

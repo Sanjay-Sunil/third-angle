@@ -70,3 +70,24 @@ def test_openai_api_respects_base_url_override(tmp_path, monkeypatch):
     assert resp.error == ""
     assert captured["url"] == "https://openrouter.ai/api/v1/chat/completions"
     assert captured["body"]["model"] == "some-vision-model"
+
+
+def test_api_backends_use_max_tokens_attribute(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    img = tmp_path / "a.png"
+    img.write_bytes(b"fake-png")
+    for cls, reply in ((ClaudeAPI, {"content": [{"type": "text", "text": "ok"}]}),
+                       (OpenAIAPI, {"choices": [{"message": {"content": "ok"}}]})):
+        be = cls("m")
+        seen = []
+
+        def fake(req, timeout=None, _reply=reply):
+            seen.append(json.loads(req.data)["max_tokens"])
+            return _fake_urlopen(_reply)(req, timeout)
+
+        with patch("urllib.request.urlopen", fake):
+            be.ask("q", img, use_cache=False)
+            be.max_tokens = 3500
+            be.ask("q", img, use_cache=False)
+        assert seen == [1024, 3500], cls

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Third Angle Demo Lab</title>
+<link rel="icon" href="/static/logo.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script type="importmap">{"imports":{"three":"/static/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <img src="/static/logo.svg" width="26" height="26" alt="">
+  <h1>Third Angle <span>Demo Lab</span></h1>
+  <span class="local">local only · no model is called unless you press Ask</span>
+</header>
+<main>
+  <section class="col" id="left">
+    <h2>1 · Pick a task</h2>
+    <label>Family <select id="family"></select></label>
+    <label>Level <select id="level"></select></label>
+    <label>Medium <select id="medium"></select></label>
+    <label>Seed
+      <span class="row"><input id="seed" type="text" inputmode="numeric" placeholder="random">
+      <button id="dice" title="Random seed" type="button">🎲</button></span>
+    </label>
+    <button id="run" class="primary" type="button">Run pipeline</button>
+    <hr>
+    <h2>or a frozen item</h2>
+    <label>Frozen item <select id="frozen"></select></label>
+    <button id="loadFrozen" type="button">Load frozen item</button>
+    <p class="hint" id="seedUsed"></p>
+  </section>
+
+  <section class="col" id="mid">
+    <h2>2 · The part and its drawings</h2>
+    <div id="tabs"></div>
+    <div id="viewer"><div id="viewerNote">Run the pipeline to see the part.</div></div>
+    <div id="drawing"></div>
+    <div id="downloads"></div>
+    <div id="determinism"></div>
+  </section>
+
+  <section class="col" id="right">
+    <h2>3 · Pipeline, live</h2>
+    <ol id="steps"></ol>
+    <h2>4 · Ask a model</h2>
+    <div id="model">
+      <label>Model <input id="modelName" type="text"></label>
+      <label>Answer mode
+        <select id="mode"><option value="direct">Direct (fast)</option><option value="think">Think first (slower)</option></select>
+      </label>
+      <button id="ask" class="primary" type="button" disabled>Ask model</button>
+      <p class="hint" id="askHint"></p>
+      <div id="askResult"></div>
+      <div id="recorded"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

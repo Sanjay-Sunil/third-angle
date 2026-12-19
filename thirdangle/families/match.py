@@ -53,7 +53,7 @@ def _moved_variants(part, rng, k=30):
     return out
 
 
-def make(seed: int, level: int, out_dir: Path, idx: int, shift: int = 0) -> Item:
+def make(seed: int, level: int, out_dir: Path, idx: int, shift: int = 0, scene_out: dict | None = None) -> Item:
     rng = np.random.default_rng(seed)
     lo_n, hi_n, grid = LEVELS[level]
     img_dir = out_dir / "images"
@@ -115,6 +115,11 @@ def make(seed: int, level: int, out_dir: Path, idx: int, shift: int = 0) -> Item
     for L in LETTERS:
         (img_dir / f"_{item_id}_{L}.png").unlink()
 
+    if scene_out is not None:
+        srt = lambda c: sorted(tuple(int(v) for v in x) for x in c)  # noqa: E731
+        scene_out["objects"] = [{"label": "answer part", "cells": srt(part)}] + [
+            {"label": L, "cells": srt(o)} for L, o in zip(LETTERS, options)]
+        scene_out["sheet"] = {"cells": srt(part), "convention": "third", "cut": None}
     return Item(
         id=item_id, family="match", level=level, seed=seed, question=QUESTION,
         answer=LETTERS[answer_pos], answer_type="choice", options=list(LETTERS), image=f"images/{item_id}.png",
