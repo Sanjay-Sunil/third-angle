@@ -23,7 +23,8 @@ QUESTION = (
 )
 
 
-def make(seed: int, level: int, out_dir: Path, idx: int, convention: str = "third") -> Item:
+def make(seed: int, level: int, out_dir: Path, idx: int, convention: str = "third",
+         scene_out: dict | None = None) -> Item:
     rng = np.random.default_rng(seed)
     lo_n, hi_n, grid = LEVELS[level]
     for _attempt in range(300):
@@ -54,6 +55,10 @@ def make(seed: int, level: int, out_dir: Path, idx: int, convention: str = "thir
         f"RIGHT view (columns = depth front to back, rows = height):\n{grid_text(sil['right'], Y, Z)}\n"
         "How many cubes does the part contain? Answer with a single integer."
     )
+    if scene_out is not None:
+        cells = sorted(tuple(int(v) for v in c) for c in part)
+        scene_out["objects"] = [{"label": "part", "cells": cells}]
+        scene_out["sheet"] = {"cells": cells, "convention": convention, "cut": None}
     return Item(
         id=item_id, family="count", level=level, seed=seed, question=QUESTION.replace(
             "third-angle", f"{convention}-angle"), answer=str(len(part)), answer_type="int",

@@ -144,3 +144,12 @@ Voxel and shaft parts only; small Opus samples; two vendors on the medium-twin a
 no formal human baseline in the reported numbers (solvability is proved by the certificates, not measured on
 people; a gamified hosted study collects real responses but isn't part of the scored results); older Gemini
 results (v2) predate the tool-use check.
+
+## 12. Demo Lab (local app)
+
+`demo/` is a local FastAPI app plus one static page; it imports `thirdangle/` and reuses the hosted factory's
+helpers (`space/app.py`), and adds nothing to the deployed site. The 3D view needs each voxel family's final cells, which
+`Item` does not keep. Rather than moving the sampler loops (their RNG draws interleave with solver retries, so
+splitting them risks changing frozen items), each voxel family's `make()` takes an optional `scene_out` dict and
+fills it from variables it already built; a test checks items and image bytes are identical with and without it.
+Frozen-item replay covers v2, v3 and v4: the voxel families live in v2/v3, v4 is the five 2D families.

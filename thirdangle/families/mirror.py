@@ -49,9 +49,9 @@ def _pool(name: str):
     return NON_IDENTITY
 
 
-def make(seed: int, level: int, want: str, out_dir: Path, idx: int) -> Item:
+def make(seed: int, level: int, want: str, out_dir: Path, idx: int, scene_out: dict | None = None) -> Item:
     if level == 6:
-        return make_odd(seed, out_dir, idx)
+        return make_odd(seed, out_dir, idx, scene_out)
     rng = np.random.default_rng(seed)
     n_arms, arm_len, pool_name = LEVELS[level]
     pool = _pool(pool_name)
@@ -99,6 +99,10 @@ def make(seed: int, level: int, want: str, out_dir: Path, idx: int) -> Item:
         "Is B the SAME object as A in a different orientation (a rotation), or the MIRROR IMAGE of A? "
         "Answer with exactly one word: same or mirror."
     )
+    if scene_out is not None:
+        srt = lambda c: sorted(tuple(int(v) for v in x) for x in c)  # noqa: E731
+        scene_out["objects"] = [{"label": "A", "cells": srt(a)}, {"label": "B", "cells": srt(b)}]
+        scene_out["sheet"] = None
     return Item(
         id=item_id, family="mirror", level=level, seed=seed, question=QUESTION, answer=want,
         answer_type="binary", options=["same", "mirror"], image=f"images/{item_id}.png",
@@ -110,7 +114,7 @@ def make(seed: int, level: int, want: str, out_dir: Path, idx: int) -> Item:
     )
 
 
-def make_odd(seed: int, out_dir: Path, idx: int) -> Item:
+def make_odd(seed: int, out_dir: Path, idx: int, scene_out: dict | None = None) -> Item:
     """Level 6: four line drawings, three rotations of A and one rotated mirror; pick the mirror."""
     from .. import render
     rng = np.random.default_rng(seed)
@@ -147,6 +151,10 @@ def make_odd(seed: int, out_dir: Path, idx: int) -> Item:
     img.save(path)
     for c in L:
         (img_dir / f"_{item_id}_{c}.png").unlink()
+    if scene_out is not None:
+        scene_out["objects"] = [{"label": L[i], "cells": sorted(tuple(int(v) for v in x) for x in f)}
+                                for i, f in enumerate(figs)]
+        scene_out["sheet"] = None
     return Item(
         id=item_id, family="mirror", level=6, seed=seed, question=QUESTION_ODD, answer=L[pos],
         answer_type="choice", options=list(L), image=f"images/{item_id}.png",

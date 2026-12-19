@@ -326,6 +326,7 @@ class ClaudeAPI(Backend):
     No CLI login needed -- the same request shape the hosted BYOK site sends (webstudy/api/evaluate.js).
     """
     name = "claude-api"
+    max_tokens = 3500  # 1024 was too tight once a model's reasoning eats the output budget
 
     def _call(self, prompt, image, extra_images=()):
         import urllib.request
@@ -338,7 +339,7 @@ class ClaudeAPI(Backend):
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
         content.append({"type": "text", "text": prompt})
-        body = json.dumps({"model": self.model, "max_tokens": 3500,
+        body = json.dumps({"model": self.model, "max_tokens": self.max_tokens,
                            # claude-sonnet-5 defaults into an extended-thinking mode on complex
                            # image reasoning that burns the entire max_tokens budget with an empty,
                            # unexposed "thinking" block and no visible answer (stop_reason:
@@ -370,6 +371,7 @@ class OpenAIAPI(Backend):
     another OpenAI-compatible endpoint (OpenRouter, a local vLLM/Ollama server, ...).
     """
     name = "openai-api"
+    max_tokens = 3500  # 1024 was too tight once a model's reasoning eats the output budget
 
     def _call(self, prompt, image, extra_images=()):
         import urllib.request
@@ -383,7 +385,7 @@ class OpenAIAPI(Backend):
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
         base_url = _env_key_optional("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        body = json.dumps({"model": self.model, "max_tokens": 3500,  # see claude-api note: 1024 was
+        body = json.dumps({"model": self.model, "max_tokens": self.max_tokens,  # see claude-api note: 1024 was
                            # too tight once a model's reasoning eats the whole output budget.
                            "messages": [{"role": "user", "content": content}]}).encode()
         req = urllib.request.Request(

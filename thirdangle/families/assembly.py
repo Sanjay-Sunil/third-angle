@@ -51,7 +51,7 @@ def _near_misses(q, rng, k=20):
     return out
 
 
-def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
+def make(seed: int, level: int, out_dir: Path, idx: int, scene_out: dict | None = None) -> Item:
     rng = np.random.default_rng(seed)
     box, rotate_opts = LEVELS[level]
     for _attempt in range(400):
@@ -109,6 +109,11 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
               f"{bx} x {by} x {bz} block of identical cubes, with no gaps or overlaps. Pieces may be turned "
               f"{'(the options are shown turned)' if rotate_opts else '(the options are shown in their fitting orientation)'}, "
               "but not mirrored. Which piece completes the block? Answer with a single letter.")
+    if scene_out is not None:
+        srt = lambda c: sorted(tuple(int(v) for v in x) for x in c)  # noqa: E731
+        scene_out["objects"] = [{"label": "given piece", "cells": srt(p)}] + [
+            {"label": L, "cells": srt(o)} for L, o in zip(LETTERS, opts)]
+        scene_out["sheet"] = None
     return Item(
         id=item_id, family="assembly", level=level, seed=seed, question=q_text, answer=LETTERS[pos],
         answer_type="choice", options=list(LETTERS), image=f"images/{item_id}.png",

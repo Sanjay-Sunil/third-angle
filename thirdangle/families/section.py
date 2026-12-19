@@ -52,7 +52,7 @@ def _distractors(part, cut, truth, rng):
     return out[:3]
 
 
-def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
+def make(seed: int, level: int, out_dir: Path, idx: int, scene_out: dict | None = None) -> Item:
     rng = np.random.default_rng(seed)
     lo_n, hi_n, grid, axis = LEVELS[level]
     for _attempt in range(300):
@@ -98,6 +98,10 @@ def make(seed: int, level: int, out_dir: Path, idx: int) -> Item:
          "are hidden edges) of a part built from identical cubes, with no overhangs. The chain line marked A-A is a "
          "cutting plane; the arrows show the viewing direction. Which hatched shape (A, B, C or D) is the "
          f"cross-section A-A, drawn in the same orientation as the {ORIENT[axis]}? Answer with a single letter.")
+    if scene_out is not None:
+        cells = sorted(tuple(int(v) for v in c) for c in part)
+        scene_out["objects"] = [{"label": "part", "cells": cells}]
+        scene_out["sheet"] = {"cells": cells, "convention": "third", "cut": cut}
     return Item(
         id=item_id, family="section", level=level, seed=seed, question=q, answer=LETTERS[pos], answer_type="choice",
         options=list(LETTERS), image=f"images/{item_id}.png",
