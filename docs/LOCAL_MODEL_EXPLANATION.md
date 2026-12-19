@@ -14,8 +14,8 @@ Model: Qwen3.5-4B, 4-bit, run in-process from Hugging Face weights (same weights
 
 ## Stage 2: which step breaks (decompose, graded against the generator's own values)
 
-- **boltcircle** (4 items): perception:q1+q2+q3+q4 2, unparsed 2
-- **scale** (3 items): perception:ratio 2, unparsed 1
+- **boltcircle** (10 items): perception:q1+q2+q3+q4 6, unparsed 4
+- **scale** (10 items): perception:ratio 6, unparsed 2, correct 2
 
 ## Stage 4: layer evidence (32 layers, logit lens)
 

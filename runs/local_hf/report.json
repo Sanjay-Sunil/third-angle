@@ -79,12 +79,13 @@
  },
  "chains": {
   "boltcircle": {
-   "perception:q1+q2+q3+q4": 2,
-   "unparsed": 2
+   "perception:q1+q2+q3+q4": 6,
+   "unparsed": 4
   },
   "scale": {
-   "unparsed": 1,
-   "perception:ratio": 2
+   "unparsed": 2,
+   "perception:ratio": 6,
+   "correct": 2
   }
  },
  "layers": {
