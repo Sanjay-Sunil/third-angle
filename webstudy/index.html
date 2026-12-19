@@ -11,6 +11,7 @@
   --line:#ececef; --line-strong:#d9d9de; --accent:#7c3aed; --accent-soft:#ede9fe;
   --good:#15803d; --bad:#dc2626;
   --m-opus:#d97757; --m-gemini:#1a73e8; --m-codex:#10a37f;
+  --m-sol:#059669; --m-astra:#65a30d; --m-nemotron:#76b900; --m-haiku:#f59e0b; --m-sonnet:#dc2626;
   --serif:"Source Serif 4",Georgia,serif; --sans:Inter,system-ui,sans-serif;
   color-scheme: light;
 }
@@ -98,6 +99,21 @@ svg.chart{width:100%;display:block;overflow:visible}
 .qwenshots img{width:100%;border-radius:8px;border:1px solid var(--line-strong)}
 .qwenshots figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
 @media (max-width:620px){.qwenshots{grid-template-columns:1fr}}
+
+/* explainability pipeline diagram */
+.pipeline{display:flex;align-items:stretch;gap:4px;margin-top:12px;flex-wrap:wrap}
+.pstep{flex:1;min-width:150px;padding:11px 12px;background:var(--paper);border:1px solid var(--line-strong);border-top:3px solid var(--ink-soft)}
+.pstep .pnum{font:600 .68rem "IBM Plex Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pstep .ptitle{font-weight:600;font-size:.92rem;margin:3px 0 4px;color:var(--ink)}
+.pstep small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35}
+.pstep.done{border-top-color:var(--good)}
+.pstep.partial{border-top-color:var(--accent)}
+.parrow{align-self:center;color:var(--muted);font-size:1.1rem;padding:0 2px}
+@media (max-width:760px){.parrow{transform:rotate(90deg)}.pstep{min-width:100%}}
+
+/* before/after dumbbell chart legend */
+.dlegend{display:flex;gap:16px;align-items:center;margin:8px 0 2px;font:500 .78rem "IBM Plex Mono",monospace;color:var(--muted)}
+.dlegend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .famcard{background:var(--card);padding:12px 14px}
 .famcard h3{margin-bottom:8px}
 .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-strong);border:1px solid var(--line-strong);margin-bottom:14px}
@@ -693,10 +709,14 @@ html{scroll-behavior:smooth}
 
 <div class="card">
   <h2>How every model tested so far compares</h2>
-  <p class="muted">Frozen v4 numbers — 200 certified items across five research-driven weakness families
-    (bolt-circle counting, pipe routing, spot-the-error, scale reading, impossible figures). Every call is checked
-    for tool use before it counts. Same data behind
-    <a href="https://github.com/Sanjay-Sunil/third-angle/tree/main/docs/results/v4">the frozen report</a>.</p>
+  <p class="muted">200 certified items across five research-driven weakness families (bolt-circle counting, pipe
+    routing, spot-the-error, scale reading, impossible figures), same task set for every model so the numbers are
+    directly comparable. Gemini 4 Hydrogen, Claude Opus, and GPT-6 Luna are the original frozen v4 run (every call
+    checked for tool use before it counts; same data behind
+    <a href="https://github.com/Sanjay-Sunil/third-angle/tree/main/docs/results/v4">the frozen report</a>). GPT-6
+    Sol, Nemotron 3.5 Super VL, Claude Haiku 4.5, and Claude Sonnet 5 are later additions run via API/CLI on the
+    identical item set — not yet full coverage for every model (see each row's n), added for comparison as that
+    coverage completes.</p>
   <div class="legend" id="legend"></div>
   <div id="statrow" class="statrow"></div>
 </div>
@@ -750,6 +770,27 @@ html{scroll-behavior:smooth}
   <p class="muted">A separate study on top of the main benchmark: Claude Haiku 4.5 and Sonnet 5, run over all 10
     task families (not just the five in the frozen v4 report), plus three follow-up tests built to find the actual
     cause of each failure, not just measure its rate.</p>
+  <div class="pipeline">
+    <div class="pstep done"><div class="pnum">Stage 1 · all 10 families</div><div class="ptitle">Blank-image gate</div>
+      <small>Swap the real drawing for a plain white image. Barely moves accuracy → it wasn't looking; skip the
+      rest for that family.</small></div>
+    <span class="parrow">→</span>
+    <div class="pstep partial"><div class="pnum">Stage 2 · count, boltcircle, scale</div><div class="ptitle">Certificate / chain grading</div>
+      <small>Make the model transcribe the generator's own known-correct intermediate, then diff it — wrong answers
+      split into perception vs. combination failure.</small></div>
+    <span class="parrow">→</span>
+    <div class="pstep partial"><div class="pnum">Stage 3 · count, boltcircle, scale</div><div class="ptitle">Causal fix</div>
+      <small>Hand back the correct intermediate as plain text, no image. If accuracy jumps, perception really was
+      the cause — a measured intervention, not a guess.</small></div>
+    <span class="parrow">→</span>
+    <div class="pstep done"><div class="pnum">Stage 4 · all 10 families</div><div class="ptitle">Self-breakdown</div>
+      <small>Ask the model to show its own work on items it got wrong. Free, no ground truth needed — a self-report,
+      not a checked verdict.</small></div>
+    <span class="parrow">→</span>
+    <div class="pstep partial"><div class="pnum">Stage 5 · Qwen2.5-VL only</div><div class="ptitle">Mechanistic cross-check</div>
+      <small>Attention heatmaps + logit lens on an open-weight model, since closed APIs give no internals to
+      inspect.</small></div>
+  </div>
 </div>
 
 <div class="card">
@@ -797,7 +838,11 @@ html{scroll-behavior:smooth}
 <div class="card">
   <h2>The causal test: handing back the correct views</h2>
   <p class="muted">If the model is given the correct views as plain text and recovers, the failure was perception,
-    not reasoning — a proven fix, not a guess.</p>
+    not reasoning — a proven fix, not a guess. Haiku and Sonnet, before (own perception, with the image) and after
+    (given the correct views, as text).</p>
+  <div class="dlegend"><span><i class="dot" style="background:var(--ink-soft)"></i>Own perception (image)</span>
+    <span><i class="dot" style="background:var(--accent)"></i>Given correct views (text)</span></div>
+  <div class="chartwrap"><svg class="chart" id="chart-count-fix"></svg></div>
   <div id="explain-fix-table"></div>
 </div>
 
@@ -977,8 +1022,14 @@ stopBtn.onclick = () => { stopped = true; };
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 /* ---------- Model leaderboard ---------- */
-const MCOLOR = { "claude:opus": "var(--m-opus)", "agy:gemini-4-hydrogen-medium": "var(--m-gemini)", "codex:gpt-6-luna": "var(--m-codex)" };
-const MCOLOR_HEX = { "claude:opus": "#d97757", "agy:gemini-4-hydrogen-medium": "#1a73e8", "codex:gpt-6-luna": "#10a37f" };
+const MCOLOR = { "claude:opus": "var(--m-opus)", "agy:gemini-4-hydrogen-medium": "var(--m-gemini)", "codex:gpt-6-luna": "var(--m-codex)",
+  "codex:gpt-6-sol": "var(--m-sol)", "codex:gpt-6-astra": "var(--m-astra)",
+  "nvidia-api:nvidia/nemotron-3.5-super-vl-120b-a12b": "var(--m-nemotron)",
+  "claude-api:claude-haiku-4-5-20251001": "var(--m-haiku)", "claude-api:claude-sonnet-5": "var(--m-sonnet)" };
+const MCOLOR_HEX = { "claude:opus": "#d97757", "agy:gemini-4-hydrogen-medium": "#1a73e8", "codex:gpt-6-luna": "#10a37f",
+  "codex:gpt-6-sol": "#059669", "codex:gpt-6-astra": "#65a30d",
+  "nvidia-api:nvidia/nemotron-3.5-super-vl-120b-a12b": "#76b900",
+  "claude-api:claude-haiku-4-5-20251001": "#f59e0b", "claude-api:claude-sonnet-5": "#dc2626" };
 const tooltip = document.getElementById("tooltip");
 function showTip(evt, html){ tooltip.innerHTML = html; tooltip.style.display = "block";
   tooltip.style.left = Math.min(evt.clientX + 12, window.innerWidth - 240) + "px";
@@ -1084,6 +1135,65 @@ function hBarChart(svgEl, rows, opts){
       sub.textContent = r.sub;
       g.appendChild(sub);
     }
+
+    g.addEventListener("mousemove", e => showTip(e, r.tip || r.label));
+    g.addEventListener("mouseleave", hideTip);
+    svgEl.appendChild(g);
+  });
+}
+
+/* Before -> after per row: a muted dot at r.before, an accent dot at r.after, joined by a line --
+   the causal-fix comparison (own perception vs. given the correct intermediate as text). */
+function dumbbellChart(svgEl, rows, opts){
+  opts = opts || {};
+  const W = 560, rowH = 46, padL = 20, padR = 46, padTop = 10, padBot = 10;
+  const H = padTop + padBot + rows.length * rowH;
+  svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svgEl.innerHTML = "";
+  const max = opts.max || 1;
+  const plotW = W - padL - padR;
+  const x = v => padL + plotW * (v / max);
+  rows.forEach((r, i) => {
+    const y = padTop + i * rowH;
+    const cy = y + rowH/2 - 6;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.classList.add("hoverbar");
+
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.setAttribute("x", padL); label.setAttribute("y", cy - 12);
+    label.setAttribute("class", "svglabel"); label.textContent = r.label;
+    g.appendChild(label);
+
+    const track = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    track.setAttribute("x1", padL); track.setAttribute("x2", padL + plotW);
+    track.setAttribute("y1", cy); track.setAttribute("y2", cy);
+    track.setAttribute("stroke", "var(--line)"); track.setAttribute("stroke-width", "2");
+    g.appendChild(track);
+
+    const x1 = x(r.before), x2 = x(r.after);
+    const conn = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    conn.setAttribute("x1", x1); conn.setAttribute("x2", x2);
+    conn.setAttribute("y1", cy); conn.setAttribute("y2", cy);
+    conn.setAttribute("stroke", "var(--ink-soft)"); conn.setAttribute("stroke-width", "2.5");
+    g.appendChild(conn);
+
+    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    arrow.setAttribute("x", (x1 + x2) / 2); arrow.setAttribute("y", cy - 9);
+    arrow.setAttribute("class", "svgmuted"); arrow.setAttribute("text-anchor", "middle");
+    arrow.textContent = (r.after >= r.before ? "+" : "") + Math.round((r.after - r.before) * 100) + "pt";
+    g.appendChild(arrow);
+
+    [[x1, "var(--ink-soft)", r.beforeLabel], [x2, "var(--accent)", r.afterLabel]].forEach(([cx, color, text]) => {
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("r", 6);
+      dot.setAttribute("fill", color); dot.setAttribute("stroke", "var(--card)"); dot.setAttribute("stroke-width", "2");
+      g.appendChild(dot);
+      const val = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      val.setAttribute("x", cx); val.setAttribute("y", cy + 20);
+      val.setAttribute("class", "svgmuted"); val.setAttribute("text-anchor", "middle");
+      val.textContent = text;
+      g.appendChild(val);
+    });
 
     g.addEventListener("mousemove", e => showTip(e, r.tip || r.label));
     g.addEventListener("mouseleave", hideTip);
@@ -1260,6 +1370,17 @@ async function loadExplain(){
     ["Model", "Own perception (image)", "Given the correct views (text)"],
     data.causal_fix.map(r => [CERT_MODEL_LABEL[r.model] || r.model, pctOrDash(r.own_perception_acc),
       pctOrDash(r.given_correct_views_acc)]));
+
+  const fixHS = data.causal_fix.filter(r => r.model === "claude:haiku" || r.model === "claude:sonnet");
+  if (fixHS.length) {
+    dumbbellChart(document.getElementById("chart-count-fix"), fixHS.map(r => ({
+      label: CERT_MODEL_LABEL[r.model] || r.model,
+      before: r.own_perception_acc || 0, after: r.given_correct_views_acc || 0,
+      beforeLabel: pctOrDash(r.own_perception_acc), afterLabel: pctOrDash(r.given_correct_views_acc),
+      tip: `<b>${esc(CERT_MODEL_LABEL[r.model] || r.model)}</b> on <b>count</b><br>Own perception (image): ${pctOrDash(r.own_perception_acc)}`
+        + `<br>Given correct views (text): ${pctOrDash(r.given_correct_views_acc)}`,
+    })), { max: 1 });
+  }
 
   if (data.breakdown_self_correction && data.breakdown_self_correction.length) {
     document.getElementById("explain-breakdown-table").innerHTML = tableHTML(
