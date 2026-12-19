@@ -17,7 +17,7 @@ Live: the **Leaderboard** tab (the 5 v4 families, every model on the identical i
 | Claude Haiku 4.5 | Anthropic | API | Full, all 10 families |
 | Gemini 4 Hydrogen | Google | `agy` (Antigravity) CLI | Frozen v4, 5 families |
 | GPT-6 Luna | OpenAI | `codex` CLI | Full, all 10 families |
-| GPT-6 Sol | OpenAI | `codex` CLI | Partial (quota-limited, see below) |
+| GPT-6 Sol | OpenAI | `codex` CLI | Full, all 10 families (416/420; 4 transient timeouts, not quota) |
 | GPT-6 Astra | OpenAI | `codex` CLI | Partial (quota-limited, see below) |
 | Nemotron 3.5 Super VL (120B) | NVIDIA | API (`nvidia-api` backend) | Full, all 10 families |
 
@@ -25,26 +25,30 @@ GPT-6 Sol and Astra are run through a ChatGPT Plus account's `codex` CLI quota, 
 smaller than pay-per-token API access and resets on its own schedule (not something this project
 controls). `scripts/run_gpt_careful.py` runs them with bounded parallelism and stops issuing new
 work the instant a response looks like a usage-limit hit, so coverage grows across whatever windows
-are available rather than being blocked on a single long run. See each table's `n` for exact
-coverage at the time these numbers were generated.
+are available rather than being blocked on a single long run. Sol's remaining 60 items (`routing`,
+`match`, `scale`, `impossible`, `spot`) completed in a single pass well inside the available quota;
+the 4 still missing are a transient `codex` workspace reconnect and three timeouts, not a usage
+limit. See each table's `n` for exact coverage at the time these numbers were generated.
 
 ## Accuracy by family, every model
 
 | Family | Haiku | Sonnet | Opus | Nemotron | GPT-6 Luna | GPT-6 Sol | GPT-6 Astra |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | boltcircle | 0% | 0% | 75% | 0% | 8% | 40% | — |
-| routing | 0% | 10% | 68% | 5% | 8% | 18% | — |
+| routing | 0% | 10% | 68% | 5% | 8% | 18% (n=39) | — |
 | count | 9% | 16% | 6% | 12% | 66% | 88% | **100%** (n=32) |
 | section | 21% | 32% | 25% | 38% | 92% | 88% | 100% (n=4, small sample) |
 | assembly | 17% | 29% | 42% | 38% | 25% | 58% | — |
-| scale | 29% | 38% | 92% | 20% | 98% | 96% | — |
-| match | 30% | 27% | 24% | 36% | 48% | 63% | **94%** (n=103) |
+| scale | 29% | 38% | 92% | 20% | 98% | 92% | — |
+| match | 30% | 27% | 24% | 36% | 48% | 63% (n=104) | **94%** (n=103) |
 | mirror | 33% | 31% | 42% | 47% | 50% | 69% | **92%** (n=36) |
-| spot | 48% | 34% | 72% | 32% | 50% | 57% | — |
-| impossible | 50% | 62% | 57% | 41% | 48% | 58% | — |
+| spot | 48% | 34% | 72% | 32% | 50% | 60% (n=40) | — |
+| impossible | 50% | 62% | 57% | 41% | 48% | 57% (n=37) | — |
 
 (`—` = not yet run for that family; GPT-6 Astra's full-suite run was deliberately paused partway
-through to conserve CLI quota for the families it hadn't reached yet.)
+through to conserve CLI quota for the families it hadn't reached yet. GPT-6 Sol is at full coverage
+in every family except `routing` (n=39/40) and `impossible` (n=37/40) — the 4 missing responses are
+the transient errors noted above, not a quota limit.)
 
 ## What stands out
 

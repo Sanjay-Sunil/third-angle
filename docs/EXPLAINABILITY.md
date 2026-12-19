@@ -157,7 +157,9 @@ shows *are* at least using the image on `count` (real accuracy well above blank 
   silently dropped, which is what let an earlier pass burn through hundreds of calls against a
   dead ChatGPT Plus quota before the real cause was found), and `scripts/run_gpt_careful.py` stops
   issuing new work the moment one of those looks like a usage-limit hit instead of continuing to
-  exhaust it. `luna` is complete (420/420); `sol`/`astra` are resuming each time the quota resets.
+  exhaust it. `luna` and `sol` are complete (420/420 and 416/420 -- the remaining 4 are a transient
+  `codex` workspace reconnect and three timeouts, not a quota limit); `astra` is still partial (4 of
+  10 families) and resumes each time its quota resets.
 - **Chains for the other 7 families** (`routing`, `section`, `assembly`, `match`, `mirror`, `spot`,
   `impossible`) aren't designed. Each has a natural decomposition (routing: junction-by-junction
   trace; section: which edges the cutting plane crosses; assembly: candidate piece orientation;

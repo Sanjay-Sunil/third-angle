@@ -1,0 +1,1 @@
+{"item": "match-L4-0000-c3", "family": "match", "level": 4, "model": "codex:gpt-6-luna", "mode": "image", "repeat": 0, "gold": "A", "pred": null, "confidence": 38, "correct": false, "cost_usd": 0.0, "seconds": 54.44, "cached": true, "error": "", "response": "A | CONFIDENCE: 38"}
