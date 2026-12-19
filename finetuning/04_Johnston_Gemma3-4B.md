@@ -12,7 +12,7 @@ You are helping **Johnston** fine-tune **Gemma3-4B** and inspect its layers. Fol
 
 **Ask the human, do not guess.** Stop and ask Johnston (one short question at a time, with your
 suggested answer) when:
-- a value is missing in this file (for example access to the private Kaggle dataset, which Nevil grants). There is no fixed deadline and the success rule is already frozen (section 5), so do not ask about those;
+- a value is missing in this file (for example a Kaggle login problem). There is no fixed deadline and the success rule is already frozen (section 5), so do not ask about those;
 - a model ID, package, API name or Kaggle limit does not match what you see (this file was written
   from model cards and memory, nothing in it has been run);
 - a check in section 9 fails, or a result looks too good or too bad (for example accuracy jumps
@@ -131,7 +131,7 @@ built from these folders is the single source of truth: everyone checks the hash
 Re-run the leak check any time with `python scripts/build_ft_data.py --check`.
 
 **Uploaded to Kaggle (19 Dec 2026, by Nevil): `https://www.kaggle.com/datasets/anonymousguy011/thirdangle-ft-v1`** (slug `anonymousguy011/thirdangle-ft-v1`,
-private: Nevil must share it with your Kaggle username, or make it public). Folders: `train`, `val`, `t1`, `t2`, `t3`, `t4_blank`,
+**public**, anyone can use it. Do not ask Nevil for access and do not use his account). Folders: `train`, `val`, `t1`, `t2`, `t3`, `t4_blank`,
 each with `images/`, `items.jsonl`, `manifest.sha256`. In a Kaggle notebook it is mounted at `/kaggle/input/thirdangle-ft-v1/`.
 SHA-256 of each `manifest.sha256` as downloaded back from Kaggle (matches the local build for all six):
 
@@ -144,7 +144,7 @@ SHA-256 of each `manifest.sha256` as downloaded back from Kaggle (matches the lo
 | `t3` | 40 | `0a7aef4bf7f3dd1e847611f349c9debde3d6ec179f55a753a69b12bb6c902846` |
 | `t4_blank` | 140 | `383df5daf0ba48c2d4e75701d26d4f59f9034c9b0a0a49074581a5a799242149` |
 
-Your first step is to attach this dataset and check these six hashes with `sha256sum <folder>/manifest.sha256`, then check each image against its manifest line.
+**Use your OWN Kaggle account, never Nevil's.** Sign in to Kaggle with your own login, open the link above, click *New Notebook* (or *Add Input* in an existing notebook), and the dataset is mounted for you. No sharing or permission from Nevil is needed. Your first step is to attach this dataset and check these six hashes with `sha256sum <folder>/manifest.sha256`, then check each image against its manifest line.
 
 ### 2.3 Blank-image test set (T4)
 
