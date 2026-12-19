@@ -162,18 +162,26 @@ class CodexCLI(Backend):
             for img in imgs:
                 cmd += ["-i", img]
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, stdin=subprocess.DEVNULL)
-        text, commands = "", 0
+        text, commands, turn_error = "", 0, ""
         for line in p.stdout.splitlines():
             try:
-                item = json.loads(line).get("item") or {}
+                d = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            if d.get("type") in ("error", "turn.failed") and not turn_error:
+                # top-level events (usage limits, auth failures, ...) -- distinct from the per-item
+                # events below, and previously silently dropped, which hid the real cause behind
+                # whatever MCP-plugin noise happened to be at the tail of stderr.
+                turn_error = d.get("message") or (d.get("error") or {}).get("message", "") or str(d)[:200]
+            item = d.get("item") or {}
             if item.get("type") == "agent_message":
                 text = item.get("text", "")
             elif item.get("type") == "command_execution":
                 commands += 1
         if commands:
             return Response(text=text, error=f"tool_use: {commands} command(s) run", raw={"commands": commands})
+        if turn_error:
+            return Response(text=text, error=turn_error[:200])
         if not text:
             return Response(text="", error=f"no output (exit {p.returncode}): {p.stderr[-300:]}")
         return Response(text=text)
@@ -404,6 +412,9 @@ class NvidiaAPI(Backend):
     """
     name = "nvidia-api"
 
+    def __init__(self, model: str, timeout: int = 420):  # hard families run long even without
+        super().__init__(model, timeout)                 # hidden thinking -- 240s/3500tok wasn't enough
+
     def _call(self, prompt, image, extra_images=()):
         import urllib.request
         content = []
@@ -415,7 +426,7 @@ class NvidiaAPI(Backend):
         if image is not None:
             data = base64.b64encode(Path(image).read_bytes()).decode()
             content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
-        body = json.dumps({"model": self.model, "max_tokens": 3500, "chat_template_kwargs": {"thinking": False},
+        body = json.dumps({"model": self.model, "max_tokens": 6000, "chat_template_kwargs": {"thinking": False},
                            "messages": [{"role": "user", "content": content}]}).encode()
         req = urllib.request.Request(
             "https://integrate.api.nvidia.com/v1/chat/completions", data=body,
