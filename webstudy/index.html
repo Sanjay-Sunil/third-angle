@@ -776,6 +776,22 @@ html{scroll-behavior:smooth}
   <div id="explain-cert-table"></div>
 </div>
 
+<div class="card" id="card-chain-grading" style="display:none">
+  <h2>Certificate grading, generalized — <code>boltcircle</code> and <code>scale</code></h2>
+  <p class="muted">The same verified perception-vs-combination grading as the <code>count</code> card above, built
+    on a reusable subtask-chain framework instead of a bespoke parser: boltcircle's chain is the four clock-quadrant
+    hole counts, scale's is the one measured length ratio. Each needs the model to state that intermediate
+    explicitly, which is then diffed against the generator's own known-correct value.</p>
+  <div id="explain-chain-table"></div>
+</div>
+
+<div class="card" id="card-chain-fix" style="display:none">
+  <h2>The causal test, generalized — <code>boltcircle</code> and <code>scale</code></h2>
+  <p class="muted">Same intervention as the count-family causal test: hand back the correct chain step(s) as plain
+    text and see if the model now gets the final answer right.</p>
+  <div id="explain-chain-fix-table"></div>
+</div>
+
 <div class="card">
   <h2>The causal test: handing back the correct views</h2>
   <p class="muted">If the model is given the correct views as plain text and recovers, the failure was perception,
@@ -1247,6 +1263,22 @@ async function loadExplain(){
       ["Model", "Family", "Wrong answers sent", "Self-corrected", "Self-correction rate"],
       data.breakdown_self_correction.map(r => [r.model, r.family, r.n_valid, r.n_self_corrected,
         pctOrDash(r.self_correction_rate)]));
+  }
+
+  if (data.chain_grading && data.chain_grading.length) {
+    document.getElementById("card-chain-grading").style.display = "block";
+    document.getElementById("explain-chain-table").innerHTML = tableHTML(
+      ["Family", "Model", "n", "Final accuracy", "Perception failure", "Combination failure", "Unparsed"],
+      data.chain_grading.map(r => [r.family, CERT_MODEL_LABEL[r.model] || r.model, r.n, pctOrDash(r.acc),
+        pctOrDash(r.perception_failure_share), pctOrDash(r.combination_failure_share), pctOrDash(r.unparsed_share)]));
+  }
+
+  if (data.chain_causal_fix && data.chain_causal_fix.length) {
+    document.getElementById("card-chain-fix").style.display = "block";
+    document.getElementById("explain-chain-fix-table").innerHTML = tableHTML(
+      ["Family", "Model", "Own perception (image)", "Given the correct step(s) (text)"],
+      data.chain_causal_fix.map(r => [r.family, r.model, pctOrDash(r.own_perception_acc),
+        pctOrDash(r.given_correct_steps_acc)]));
   }
 }
 

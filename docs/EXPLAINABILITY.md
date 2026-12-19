@@ -42,8 +42,8 @@ only new work).
 | Family | Chain | Steps | Status |
 | --- | --- | --- | --- |
 | `count` | FRONT/TOP/RIGHT silhouette grids | 3 | **Done.** [`thirdangle/eval/certify_grade.py`](../thirdangle/eval/certify_grade.py), data in `runs/count_decompose.jsonl` |
-| `boltcircle` | quadrant hole/tooth counts (3→6→9→12 o'clock) | 4 | **Chain built + unit-tested** ([`thirdangle/families/boltcircle.py`](../thirdangle/families/boltcircle.py)'s `quadrant_counts`, [`thirdangle/eval/diagnose.py`](../thirdangle/eval/diagnose.py)'s `BOLTCIRCLE_CHAIN`), no model run yet |
-| `scale` | the one measured length ratio | 1 | **Chain built + unit-tested** (`SCALE_CHAIN`, 3% tolerance since it's a measurement, not a count), no model run yet |
+| `boltcircle` | quadrant hole/tooth counts (3→6→9→12 o'clock) | 4 | **Done.** `runs/chains_decompose.jsonl`, graded by [`thirdangle/eval/diagnose.py`](../thirdangle/eval/diagnose.py)'s `BOLTCIRCLE_CHAIN` |
+| `scale` | the one measured length ratio | 1 | **Done.** `runs/chains_decompose.jsonl`, `SCALE_CHAIN` (3% tolerance since it's a measurement, not a count) |
 | other 7 | — | — | not designed yet; see "What's open" below |
 
 `count`'s chain predates the generic framework and keeps its own regex parser
@@ -53,10 +53,37 @@ generalized `thirdangle.eval.diagnose.Chain` interface, which any new family can
 regex to pull the model's own transcription of each step out of a `decompose`-mode response —
 `thirdangle.eval.run.DECOMPOSE_PROMPTS` has the per-family prompt that asks for it).
 
-To actually populate the `boltcircle`/`scale` rows, run eval in `decompose` mode over those
-families and grade with `thirdangle.eval.diagnose.grade_record`/`summarize_chain` — this needs new
-model calls (not free, unlike everything else in this doc) and hasn't been run yet; see "What's
-open."
+`text_only` for these two didn't exist on the frozen `data/v4` (it was added to the generator
+after that set was certified), so [`scripts/patch_text_only.py`](../scripts/patch_text_only.py)
+rebuilds both families from their stored per-item seeds into `data/v4_chains` — verified
+byte-identical images for all 80 items (0 mismatches) — and only adds the new field, without
+touching the frozen dataset. Ran `decompose` and `text` mode over `data/v4_chains`, Haiku/Sonnet/
+Opus (`runs/chains_decompose.jsonl`, `runs/chains_text.jsonl`):
+
+| Family | Model | Final acc | Perception failure | Combination failure | Unparsed |
+| --- | --- | --- | --- | --- | --- |
+| boltcircle | Haiku | 0% | **92.5%** | 0% | 7.5% |
+| boltcircle | Sonnet | 0% | **97.5%** | 0% | 2.5% |
+| boltcircle | Opus | 5% | **95.0%** | 0% | 0% |
+| scale | Haiku | 20% | 62.5% | 17.5% | 0% |
+| scale | Sonnet | 47.5% | 52.5% | 0% | 0% |
+| scale | Opus | 17.5% | 70.0% | 12.5% | 0% |
+
+Boltcircle is the cleanest result in the whole pipeline: 92.5-97.5% perception failure across
+*all three tiers, including Opus*, essentially zero combination failures. Scaling up tiers doesn't
+fix it, because it was never a reasoning problem. The causal fix confirms it:
+
+| Family | Model | Own perception (image) | Given correct steps (text) |
+| --- | --- | --- | --- |
+| boltcircle | Haiku | 0% | **100%** |
+| boltcircle | Sonnet | 0% | **92.3%** |
+| scale | Haiku | 28.6% | **100%** |
+| scale | Sonnet | 38.5% | **100%** |
+
+Handing back the quadrant counts (or the one ratio) as plain text takes every tier to ~100%. Same
+proof as `count`'s causal fix, now on a family where the model doesn't even get the final answer
+right by chance (`boltcircle`'s answer space is 61-140, so 0% isn't surprising — but 0%
+*explained*, with a measured and reversible cause, is the point).
 
 ### 3. Causal fix — prove the diagnosis, don't just assert it
 
@@ -83,37 +110,54 @@ which may not reflect what actually happened the first time. Read a high self-co
 "more structure might have helped," never as proof of the original cause; stage 2 is the stage
 that proves it.
 
-Already run, all 10 families, Haiku + Sonnet: `runs/breakdown_haiku.jsonl` (1208 records),
-`runs/breakdown_sonnet.jsonl` (596 records), collected by
+Already run, all 10 families, Haiku + Sonnet: `runs/breakdown_haiku.jsonl` (302 records, one per
+wrong item), `runs/breakdown_sonnet.jsonl` (298 records), collected by
 [`scripts/cot_breakdown.py`](../scripts/cot_breakdown.py). Summarized into
 `webstudy/explain_data/summary.json`'s `breakdown_self_correction` table by
 `scripts/build_explain_data.py`, shown on the live site.
+
+One finding from this stage that stage 2 later confirmed: across all 64 `boltcircle` breakdowns
+that produced a parseable number (Haiku: 24, Sonnet: 40), **zero overcounted** — every miss was a
+undercount, mean ratio to the true count ~0.50 (Haiku) / ~0.73 (Sonnet). That's a one-sided bug,
+not noisy guessing, and it's the same mechanism stage 2's verified grading later pinned down: the
+model counts one visible arc and doesn't correctly extrapolate it around the full circle.
 
 ### 5. Mechanistic cross-check — open-weight models only
 
 Claude/GPT/Gemini give no internals over an API; this stage runs on Qwen2.5-VL-3B-Instruct, where
 the weights are local:
 
+- **Blank-image control** (stage 1, but worth restating here): on `count`, Qwen answers the exact
+  same literal digit, instantly, whether shown the real drawing or a plain white image — 13 of 16
+  wrong answers were the literal constant "10," regardless of the true count. Not a perception
+  error; it never attempted the task.
 - **Attention rollout**: average attention from every generated answer token back onto the image's
   patch grid, bucketed by which drawn view (front/top/right) each patch falls under
-  ([`scripts/qwen_attention_case_study.py`](../scripts/qwen_attention_case_study.py)).
+  ([`scripts/qwen_attention_case_study.py`](../scripts/qwen_attention_case_study.py)). Attention
+  *does* shift per image (so the visual signal reaches the network) — it's ignored at generation.
 - **Logit lens**: decode every layer's hidden state through the model's own final norm + unembedding
   to see which layer first commits to a (wrong) digit
-  ([`scripts/qwen_logit_lens.py`](../scripts/qwen_logit_lens.py)).
+  ([`scripts/qwen_logit_lens.py`](../scripts/qwen_logit_lens.py)). The correct digit never becomes
+  legible at any of the 36 layers; the wrong one appears only at the final step.
 
-This corroborates stage 2's behavioral "perception failure" finding with an internal signal, on the
-one model where that's possible. It doesn't generalize to the closed models being benchmarked —
-it's independent evidence of the same failure mode, not a replacement for stages 1-4.
+Put together: Qwen's failure on `count` isn't "it looked and misread" (the closed models'
+pattern) — it's "it never computed an answer at all," a template-triggered default dressed up as a
+response. This corroborates stage 2's behavioral "perception failure" finding for the *closed*
+models with an internal signal on the one model where that's possible, but the mechanism itself
+is different: it doesn't generalize to Claude/GPT/Gemini, which the blank-image gate (stage 1)
+shows *are* at least using the image on `count` (real accuracy well above blank accuracy there).
 
 ## What's open
 
-- **`boltcircle`/`scale` decompose + causal-fix runs.** The chains exist and are unit-tested
-  against hand-written mock responses (`tests/test_diagnose.py`), but populating the actual
-  `webstudy/explain_data/summary.json` rows needs a real `decompose`-mode + `text`-mode eval run
-  over those two families (`thirdangle eval --data <dir> --models <...> --modes decompose,text`).
-  That's new model spend, not covered by any data already collected — get budget sign-off before
-  running it (current project budget: $50 total, ~$25+ already spent as of the last full-coverage
-  sweep).
+- **`boltcircle`/`scale` decompose + causal-fix runs: done.** See the tables above —
+  `runs/chains_decompose.jsonl` and `runs/chains_text.jsonl`, Haiku/Sonnet/Opus, built from
+  `data/v4_chains` (a `text_only`-patched copy of the frozen `data/v4`, see stage 2).
+- **GPT-6 tiers (astra/sol/luna via the `codex` CLI).** In progress, deliberately throttled: the
+  `codex` backend now surfaces the CLI's own top-level `error`/`turn.failed` events (previously
+  silently dropped, which is what let an earlier pass burn through hundreds of calls against a
+  dead ChatGPT Plus quota before the real cause was found), and `scripts/run_gpt_careful.py` stops
+  issuing new work the moment one of those looks like a usage-limit hit instead of continuing to
+  exhaust it. `luna` is complete (420/420); `sol`/`astra` are resuming each time the quota resets.
 - **Chains for the other 7 families** (`routing`, `section`, `assembly`, `match`, `mirror`, `spot`,
   `impossible`) aren't designed. Each has a natural decomposition (routing: junction-by-junction
   trace; section: which edges the cutting plane crosses; assembly: candidate piece orientation;

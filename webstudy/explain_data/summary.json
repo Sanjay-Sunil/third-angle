@@ -441,5 +441,87 @@
    "n_self_corrected": 3,
    "self_correction_rate": 0.13043478260869565
   }
+ ],
+ "chain_grading": [
+  {
+   "family": "boltcircle",
+   "model": "claude-api:claude-haiku-4-5-20251001",
+   "n": 40,
+   "acc": 0.0,
+   "perception_failure_share": 0.925,
+   "combination_failure_share": 0.0,
+   "unparsed_share": 0.075
+  },
+  {
+   "family": "boltcircle",
+   "model": "claude-api:claude-opus-4-5",
+   "n": 40,
+   "acc": 0.05,
+   "perception_failure_share": 0.95,
+   "combination_failure_share": 0.0,
+   "unparsed_share": 0.0
+  },
+  {
+   "family": "boltcircle",
+   "model": "claude-api:claude-sonnet-5",
+   "n": 40,
+   "acc": 0.0,
+   "perception_failure_share": 0.975,
+   "combination_failure_share": 0.0,
+   "unparsed_share": 0.025
+  },
+  {
+   "family": "scale",
+   "model": "claude-api:claude-haiku-4-5-20251001",
+   "n": 40,
+   "acc": 0.2,
+   "perception_failure_share": 0.625,
+   "combination_failure_share": 0.175,
+   "unparsed_share": 0.0
+  },
+  {
+   "family": "scale",
+   "model": "claude-api:claude-opus-4-5",
+   "n": 40,
+   "acc": 0.175,
+   "perception_failure_share": 0.7,
+   "combination_failure_share": 0.125,
+   "unparsed_share": 0.0
+  },
+  {
+   "family": "scale",
+   "model": "claude-api:claude-sonnet-5",
+   "n": 40,
+   "acc": 0.475,
+   "perception_failure_share": 0.525,
+   "combination_failure_share": 0.0,
+   "unparsed_share": 0.0
+  }
+ ],
+ "chain_causal_fix": [
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "boltcircle",
+   "own_perception_acc": 0.0,
+   "given_correct_steps_acc": 1.0
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "boltcircle",
+   "own_perception_acc": 0.0,
+   "given_correct_steps_acc": 0.9230769230769231
+  },
+  {
+   "model": "Claude Haiku 4.5",
+   "family": "scale",
+   "own_perception_acc": 0.2857142857142857,
+   "given_correct_steps_acc": 1.0
+  },
+  {
+   "model": "Claude Sonnet 5",
+   "family": "scale",
+   "own_perception_acc": 0.38461538461538464,
+   "given_correct_steps_acc": 1.0
+  }
  ]
 }

@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 from thirdangle.eval.score import load, summarize  # noqa: E402
 from thirdangle.eval.certify_grade import grade_run, summarize as grade_summarize  # noqa: E402
 from thirdangle.eval import diagnose  # noqa: E402
+from thirdangle.items import read_dataset  # noqa: E402
 
 MODEL_META = {
     "claude-api:claude-haiku-4-5-20251001": {"label": "Claude Haiku 4.5"},
@@ -89,6 +90,57 @@ def causal_fix():
     return rows
 
 
+def chain_grading():
+    """Stage 2 (thirdangle.eval.diagnose) for boltcircle/scale: verified perception-vs-combination
+    grading, the same idea as certificate_grading() but via the generalized Chain framework instead
+    of count's bespoke parser. Needs runs/chains_decompose.jsonl (data/v4_chains, which carries the
+    text_only the frozen data/v4/items.jsonl predates -- see scripts/patch_text_only.py)."""
+    path = ROOT / "runs/chains_decompose.jsonl"
+    if not path.exists():
+        return []
+    items = {i.id: i for i in read_dataset(ROOT / "data/v4_chains")}
+    recs = load(path)
+    out = []
+    for family, chain in diagnose.CHAINS.items():
+        grades = []
+        for r in recs:
+            if r["family"] != family or r.get("error"):
+                continue
+            it = items.get(r["item"])
+            if it is None:
+                continue
+            grades.append(diagnose.grade_record(it.text_only, r, chain))
+        for row in diagnose.summarize_chain(grades):
+            out.append({"family": family, **row})
+    return out
+
+
+def chain_causal_fix():
+    """The causal-fix comparison (stage 3) for boltcircle/scale: real-image accuracy (already in
+    full_haiku/full_sonnet/v4.jsonl) vs. given-the-correct-steps-as-text accuracy
+    (runs/chains_text.jsonl)."""
+    path = ROOT / "runs/chains_text.jsonl"
+    if not path.exists():
+        return []
+    text_acc = {(r["model"], r["family"]): r["acc"]
+                for r in summarize(load(path), keys=("model", "family"))}
+    haiku = {r["family"]: r["acc"] for r in summarize(load(ROOT / "runs/full_haiku.jsonl"), keys=("model", "family"))}
+    sonnet = {r["family"]: r["acc"] for r in summarize(load(ROOT / "runs/full_sonnet.jsonl"), keys=("model", "family"))}
+    opus_v4 = {r["family"]: r["acc"] for r in summarize(
+        [r for r in load(ROOT / "runs/v4.jsonl") if r["model"] == "claude:opus"], keys=("model", "family"))}
+    own = {("claude-api:claude-haiku-4-5-20251001", f): acc for f, acc in haiku.items()}
+    own.update({("claude-api:claude-sonnet-5", f): acc for f, acc in sonnet.items()})
+    own.update({("claude-api:claude-opus-4-5", f): acc for f, acc in opus_v4.items()})
+    rows = []
+    for family in diagnose.CHAINS:
+        for model in MODEL_META:
+            if (model, family) in text_acc:
+                rows.append({"model": MODEL_META[model]["label"], "family": family,
+                              "own_perception_acc": own.get((model, family)),
+                              "given_correct_steps_acc": text_acc[(model, family)]})
+    return rows
+
+
 def breakdown_self_correction():
     """Stage 4 of the diagnosis pipeline (thirdangle.eval.diagnose.breakdown_summary): of the
     items each model previously got wrong, how many did forcing an explicit sub-question
@@ -121,6 +173,8 @@ def main(out_path: str = "webstudy/explain_data/summary.json") -> Path:
         "certificate_grading": certificate_grading(),
         "causal_fix": causal_fix(),
         "breakdown_self_correction": breakdown_self_correction(),
+        "chain_grading": chain_grading(),
+        "chain_causal_fix": chain_causal_fix(),
     }
     path = ROOT / out_path
     path.parent.mkdir(parents=True, exist_ok=True)
