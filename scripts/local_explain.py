@@ -38,7 +38,13 @@ def main():
     ap.add_argument("--dn", type=int, default=10)
     ap.add_argument("--skip-direct", action="store_true")
     ap.add_argument("--skip-decompose", action="store_true")
+    ap.add_argument("--model", default="Qwen/Qwen3.5-4B", help="HF model id, run as hf:<id>")
+    ap.add_argument("--out", default=None, help="output folder (default runs/local_hf for the 4B, else runs/local_hf_<name>)")
+    ap.add_argument("--direct-only", action="store_true", help="only the matched direct + blank_direct stage (model comparison)")
     a = ap.parse_args()
+    global MODEL, OUT
+    MODEL = f"hf:{a.model}"
+    OUT = Path(a.out) if a.out else (OUT if a.model == "Qwen/Qwen3.5-4B" else Path("runs/local_hf_" + a.model.split("/")[-1]))
     OUT.mkdir(parents=True, exist_ok=True)
     v4 = read_dataset(Path("data/v4"))
     keep = spread(v4, a.n)
@@ -46,6 +52,8 @@ def main():
     if "--skip-direct" not in sys.argv:
         run(Path("data/v4"), [MODEL], ["direct", "blank_direct"], OUT / "direct_blank.jsonl", workers=1,
             filter_fn=lambda i: i.id in keep)
+    if a.direct_only:
+        return
     ch = read_dataset(Path("data/v4_chains"))
     keepc = spread(ch, a.n)
     os.environ["HF_MAX_NEW"] = "700"  # text/decompose modes ask it to think first

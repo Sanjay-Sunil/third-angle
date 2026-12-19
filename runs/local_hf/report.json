@@ -90,28 +90,28 @@
  },
  "layers": {
   "boltcircle": {
-   "n": 8,
-   "wrong": 8,
+   "n": 20,
+   "wrong": 20,
    "right_token_was_top": 0,
-   "median_commit": 31
+   "median_commit": 32
   },
   "impossible": {
-   "n": 8,
-   "wrong": 4,
-   "right_token_was_top": 3,
+   "n": 20,
+   "wrong": 10,
+   "right_token_was_top": 9,
    "median_commit": 28
   },
   "scale": {
-   "n": 8,
-   "wrong": 7,
-   "right_token_was_top": 2,
+   "n": 20,
+   "wrong": 17,
+   "right_token_was_top": 4,
    "median_commit": 30
   },
   "spot": {
-   "n": 8,
-   "wrong": 2,
-   "right_token_was_top": 1,
-   "median_commit": 32
+   "n": 20,
+   "wrong": 11,
+   "right_token_was_top": 2,
+   "median_commit": 27
   }
  }
 }

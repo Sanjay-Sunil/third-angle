@@ -21,7 +21,7 @@ Model: Qwen3.5-4B, 4-bit, run in-process from Hugging Face weights (same weights
 
 | Family | Items | Right | Wrong where the right token was on top at some layer | Median lock-in layer of wrong answers |
 | --- | --- | --- | --- | --- |
-| boltcircle | 8 | 0 | 0 of 8 | 31 |
-| impossible | 8 | 4 | 3 of 4 | 28 |
-| scale | 8 | 1 | 2 of 7 | 30 |
-| spot | 8 | 6 | 1 of 2 | 32 |
+| boltcircle | 20 | 0 | 0 of 20 | 32 |
+| impossible | 20 | 10 | 9 of 10 | 28 |
+| scale | 20 | 3 | 4 of 17 | 30 |
+| spot | 20 | 9 | 2 of 11 | 27 |
