@@ -1,7 +1,7 @@
 """Test 1: does a higher image resolution fix the count? Same 20 bolt-circle (and scale) items, direct mode,
 only the image-token budget changes (HF_MAX_IMAGE_TOKENS; 700 = current default, ~740 px of a 960 px drawing).
 
-    HF_MAX_IMAGE_TOKENS=1200 .venv/bin/python scripts/resolution_test.py --tag 1200
+    HF_MAX_IMAGE_TOKENS=1200 .venv/bin/python scripts/resolution_check.py --tag 1200
 Writes runs/local_hf_res/direct_<tag>.jsonl.
 """
 import argparse, os, sys

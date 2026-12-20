@@ -125,7 +125,7 @@ optional Gemma/Qwen-2B comparison, optional more traces, optional deck/site tab.
 - Still open, needs Kaggle GPU, not local: fine-tuning, per-layer weight change, repeat-ask test.
 
 ## Update (19 Dec, night): tests for "what to change" (1, 2, 3)
-Report: `docs/WHERE_TO_INTERVENE.md`. Scripts: `scripts/resolution_test.py`, `build_probe_data.py`, `layer_probe.py`, `layer_probe_fit.py`,
+Report: `docs/WHERE_TO_INTERVENE.md`. Scripts: `scripts/resolution_check.py`, `build_probe_data.py`, `layer_probe.py`, `layer_probe_fit.py`,
 `layer_probe_controls.py`, `layer_patch.py`. Results: `runs/probe/`, `runs/local_hf_res/`. Resolution does not help; the count is readable
 from the answer-position state at every layer (error ~1.3 holes) while the model's answer misses by ~38; picture states steer the answer in
 layers 1-21. Caveat: count ~ total ink on level 1. Gemma-4-E2B not run (4.4 GiB embedding table; offload failed). Test 4 (LoRA) is Kaggle.

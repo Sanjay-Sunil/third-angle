@@ -236,7 +236,7 @@ teach you anything.** The flawed file is kept only for the record: `runs/probe/p
 
 ### 4.7 Tool F: higher resolution ("is it just too blurry?")
 We shrink 960 pixel drawings to about 740 pixels for the model. Maybe the holes are too small to see.
-Test: run the same 20 bolt-circle questions at 700 and at 1,200 image tokens (`scripts/resolution_test.py`).
+Test: run the same 20 bolt-circle questions at 700 and at 1,200 image tokens (`scripts/resolution_check.py`).
 **Result (measured):** 0/20 both times; average miss 38.5 holes versus 37.4. So blur is not the cause.
 
 ---
@@ -411,7 +411,7 @@ not help. Next step: train the later layers and check the weights.*
 | Behaviour tests on Qwen3.5-4B | `scripts/local_explain.py`, report `docs/LOCAL_MODEL_EXPLANATION.md` |
 | Layer traces (80), figures | `scripts/layer_trace.py`, `scripts/build_layer_figures.py`, `docs/results/layers/` |
 | Layer-by-layer story page | `scripts/build_layer_story.py` -> `docs/results/layers/story.html` |
-| Resolution, probe, patching | `scripts/resolution_test.py`, `layer_probe*.py`, `layer_patch.py`; report `docs/WHERE_TO_INTERVENE.md` |
+| Resolution, probe, patching | `scripts/resolution_check.py`, `layer_probe*.py`, `layer_patch.py`; report `docs/WHERE_TO_INTERVENE.md` |
 | Fine-tune plan and frozen rule | `finetuning/04_*.md`, `finetuning/success_rule.sha256` |
 | Fine-tune + layer study on a GPU | `finetuning/kaggle/qwen4b/run.py` (Kaggle) and `finetuning/colab/qwen4b_colab.ipynb` (Colab) |
 | Keep a copy so a run can resume elsewhere | `scripts/colab_sync.sh` |
