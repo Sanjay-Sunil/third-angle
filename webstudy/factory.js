@@ -394,6 +394,7 @@ async function generate(){
 function renderItem(d, ms, premade){
   const it = d.item;
   $("f-out").style.display = "block";
+  $("f-3d").style.display = "none";
   $("f-faultcard").style.display = premade ? "none" : "block";
   $("f-img").src = it.imageUrl || ("data:image/png;base64," + it.image_png_b64);
   $("f-img").alt = `Engineering drawing: ${FAMILIES[it.family][0]}, level ${it.level}`;
@@ -448,6 +449,7 @@ function reveal(it, yours){
     ${TAKEAWAY[it.family] ? `<div class="take">${esc(TAKEAWAY[it.family])}</div>` : ""}`;
   $("f-ans").style.display = "block";
   $("f-cert").classList.remove("hidden");
+  if (apiUp && window.Part3D && window.Part3D.families.includes(it.family)) window.Part3D.show(it, API);
   markStep(1); markStep(2);
 }
 

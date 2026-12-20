@@ -101,6 +101,39 @@ def generate(family: str = "boltcircle", level: int = 2, seed: int | None = None
                 "model_calls": 0}
 
 
+PART3D_FAMILIES = ("count", "match", "mirror", "section", "assembly")
+
+
+def _make_scene(family: str, level: int, seed: int, out: Path) -> dict:
+    """Rebuild a task from its seed and return the cube geometry the generator used."""
+    scene: dict = {}
+    if family == "mirror":
+        mirror.make(seed, level, "same" if seed % 2 == 0 else "mirror", out, 0, scene_out=scene)
+    elif family == "match":
+        match.make(seed, level, out, 0, scene_out=scene)
+    elif family == "count":
+        count.make(seed, level, out, 0, "third", scene_out=scene)
+    else:
+        SIMPLE[family].make(seed, level, out, 0, scene_out=scene)
+    return scene
+
+
+@app.get("/api/part3d")
+def part3d(family: str = "count", level: int = 2, seed: int = 1):
+    """The 3D cube geometry behind a task: same seed, same part the drawing was made from."""
+    if family not in PART3D_FAMILIES:
+        raise HTTPException(400, f"family must be one of {', '.join(PART3D_FAMILIES)}")
+    if level not in (1, 2, 3, 4):
+        raise HTTPException(400, "level must be 1-4")
+    seed %= 2**31
+    with BUSY, tempfile.TemporaryDirectory() as d:
+        scene = _make_scene(family, level, seed, Path(d) / "item")
+    sheet = scene.get("sheet") or {}
+    return {"family": family, "level": level, "seed": seed, "unit": "cube",
+            "objects": [{"label": o["label"], "cells": [list(c) for c in o["cells"]]} for o in scene["objects"]],
+            "cut": sheet.get("cut"), "axes": {"x": "right", "y": "away from viewer", "z": "up"}}
+
+
 @app.get("/api/faults")
 def faults(family: str = "boltcircle", level: int = 2, seed: int = 1, medium: str = "clean"):
     """The same three corruptions as gates.fault_injection, applied to this one item."""
