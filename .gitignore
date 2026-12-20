@@ -19,3 +19,4 @@ submission/Video/
 data/ft/
 data/probe/
 runs/probe/*.npz
+finetuning/results/**/adapter_step*/

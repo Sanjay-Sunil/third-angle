@@ -283,8 +283,38 @@ Outcomes use fixed words: **Real gain**, **Shortcut**, **No gain**, **Partial**.
 Freezing the rule first is how you stay honest. If you pick the pass mark after seeing the score, you will always pass.
 A negative result is still a result.
 
-**The fine-tune result is not in this guide yet.** The run was in progress when this was written. When it finishes, the numbers
-appear in `finetuning/results/` (and the report). Nothing here should be read as a fine-tune result.
+### 5.5 What actually happened (the real result, Kaggle T4, 108 minutes, 62 steps, 1,000 drawings)
+
+Data: `finetuning/results/qwen3.5-4b/`. Visual version: `docs/results/finetune/report.html`.
+
+**The label from our frozen rule is "No gain".** Test on 100 new drawings:
+
+| Test | Result | Verdict |
+| --- | --- | --- |
+| S1 accuracy up by 15 points, paired test significant | 0% to 10% (+10 points, p = 0.002) | not met (rise too small) |
+| S2 not a shortcut (blank picture must not "improve") | blank 0/140 to 0/140 | met |
+| S3 misread share goes down | 22% to 90% | not met (but see below) |
+| S4 other task (scale), report only | 2.5% to 32.5% | reported |
+| S5 small earlier set moves the same way | 0% to 17.5% | met |
+
+We did **not** change the rule after seeing this. That is the point of freezing it.
+
+**What the label leaves out (measured, same files):**
+- Before training, 67 of 100 replies had no readable answer. After, all 100 do.
+- After training the answers follow the real count: correlation 0.96, average miss 4.1 holes. Always guessing the average would miss by 15.1.
+- With the picture blanked, the same model misses by 63.9 holes and gets 0 exact. So it does use the picture now.
+- Exact match is just very strict. A miss of 4 holes is a wrong answer.
+
+**Two numbers that look like gains or losses but mostly are not:**
+- S3 "got worse": the untouched model's replies were mostly unreadable (78%), so they were not counted as "misread". The tuned model writes readable steps that are a few holes off. The rule counts those as misreads.
+- The +30 points on scale: 37 of 40 untouched replies had no readable answer. Most of the gain is following the answer format. We cannot claim it learned to read scale drawings.
+
+**Inside the model (measured):**
+- A simple probe could already read the count from the model's inner state before training (about 1.2 holes off), and it can after (about 1.0 to 1.2). So training did not create the information. It changed how the model uses it.
+- Training changed every layer by only 0.4 to 0.5% of its size, most around layers 12 to 17 and least around layers 23 to 27. Our earlier guess, "the late layers matter most", is **not** what this shows. This is a good example of a guess being wrong and the data saying so.
+- Linear-attention layers only had their MLP parts patched. Only the layers that have q, k, v, o matrices got those patched too.
+
+**Honest limits:** 1,000 of 3,000 drawings (time), one run and seed, 100 test drawings, and a script bug lost the blank-picture probe control (fixed in the code, not re-run).
 
 ---
 

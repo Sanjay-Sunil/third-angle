@@ -89,3 +89,15 @@ Evidence: `runs/colab/smoke_stage_lines.txt`.
 2. Pull `results/` and check: no skipped-update flood, a falling loss, T2 and blank accuracies, the outcome label per the frozen rule.
 3. Fill the numbers into the study guide, build the visual report, update the layer figures with base vs tuned.
 4. Only then say anything about whether fine-tuning the later layers fixes the count.
+
+---
+## Update (20 Dec, morning): the full run finished
+The queued Kaggle kernel `thirdangle-qwen4b-full` ran to the end (108 minutes, 62 optimizer steps, 1,000 drawings, no skipped updates).
+Results are in `finetuning/results/qwen3.5-4b/`; the visual report is `docs/results/finetune/report.html`. The adapter (82 MB) is kept locally and git-ignored.
+
+- **Label from the frozen rule: No gain.** T2 exact accuracy 0% to 10% (+10, rule needs +15; paired test p = 0.002). Blank picture 0/140 to 0/140 (S2 met). Misread share 22% to 90% (S3 not met, mostly because 78% of untouched replies were unreadable). Scale (unseen task) 2.5% to 32.5% (reported; mostly answer format: 37/40 untouched replies unreadable). Small earlier set 0% to 17.5%.
+- **What the label misses:** answers now track the true count (correlation 0.96, average miss 4.1 holes vs 15.1 for guessing the average); on a blank picture the miss is 63.9 holes. 67 of 100 untouched replies had no readable answer.
+- **Layers:** the count is readable inside the model before and after training at about the same level (about 1.0 to 1.4 holes); weight change is small (0.4 to 0.5% of each layer), most around layers 12 to 17, least around 23 to 27. The earlier "late layers" guess is not supported.
+- **Bug found in my script:** the T2-only blank score and the blank-picture probe control matched no items (blank ids are prefixed `t2-`/`t1-`). The all-blank score (140 items) is correct. Fixed in `run.py`, not re-run.
+- **Not done:** training on all 3,000 drawings, a second seed, attention maps, patching on the tuned model, a tested resume path.
+- Colab was not needed in the end; the Kaggle kernel completed.

@@ -87,7 +87,7 @@ t1 = [r for r in t1 if r["family"] == "boltcircle"]
 t3 = [r for r in t3 if r["family"] == "scale"]
 if SMOKE:
     train, val, t1, t2, t3 = train[:32], val[:8], t1[:4], t2[:8], t3[:4]
-    _t2ids = {r["id"] for r in t2}; t4 = [r for r in t4 if r["id"] in _t2ids]  # blank copies of exactly these T2 items
+    _t2ids = {"t2-" + r["id"] for r in t2}; t4 = [r for r in t4 if r["id"] in _t2ids]  # blank copies of exactly these T2 items
 random.Random(42).shuffle(train)
 train = train[:TRAIN_N] if not SMOKE else train
 log("SETUP", f"items: train {len(train)} val {len(val)} T1 {len(t1)} T2 {len(t2)} T3 {len(t3)} T4blank {len(t4)}")
@@ -428,7 +428,7 @@ def diag(rows):
 b2, u2 = RES["base"]["t2_chain"], RES["tuned"]["t2_chain"]
 bb, ub = RES["base"]["t4_blank"], RES["tuned"]["t4_blank"]
 t2ids = {r["id"] for r in t2}
-bb2 = [r for r in bb if r["id"] in t2ids]; ub2 = [r for r in ub if r["id"] in t2ids]  # blank copies of T2 only
+bb2 = [r for r in bb if r["id"][3:] in t2ids and r["id"].startswith("t2-")]; ub2 = [r for r in ub if r["id"][3:] in t2ids and r["id"].startswith("t2-")]  # blank copies of T2 only
 pairs = {r["id"]: r["correct"] for r in b2}
 bc = sum(1 for r in u2 if (not pairs[r["id"]]) and r["correct"]); cc = sum(1 for r in u2 if pairs[r["id"]] and not r["correct"])
 a = {"base": acc_of(b2), "tuned": acc_of(u2)}
@@ -517,7 +517,7 @@ def target_vec(it, which):  # P1..P4 -> quadrant count, PT -> total
 
 
 probes = {}
-t2_blank_items = [r for r in t4 if r["id"] in t2ids]
+t2_blank_items = [r for r in t4 if r["id"].startswith("t2-") and r["id"][3:] in t2ids]
 for which, ctx in (("base", "disable"), ("tuned", "enable")):
     log("LAYERS", f"features for {which}")
     if ctx == "disable":

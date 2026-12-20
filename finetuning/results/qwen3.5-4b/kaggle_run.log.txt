@@ -1,0 +1,286 @@
+[{"stream_name":"stdout","time":1.692635545,"data":"[19:13:19][SETUP] start. SMOKE=False TRAIN_N=1000 MAXNEW=320\n"}
+,{"stream_name":"stdout","time":1.6928205250000001,"data":"[19:13:19][RESUME] state dir /kaggle/working/state; imported 0 files from a previous session; already present: []\n"}
+,{"stream_name":"stdout","time":1.6928344069999999,"data":"[19:13:19][SETUP] pip install (transformers peft accelerate matplotlib flash-linear-attention)\n"}
+,{"stream_name":"stdout","time":33.93753859,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.8.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":33.937583781,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":37.895920597,"data":"[19:13:55][SETUP] fla install: ok\n"}
+,{"stream_name":"stdout","time":51.93947706,"data":"[19:14:09][SETUP] torch 2.11.0+cu130 transformers 5.27.1 peft 0.22.0 cuda True\n"}
+,{"stream_name":"stdout","time":51.975655405,"data":"[19:14:09][SETUP] Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":51.975686652,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":52.634541293,"data":"[19:14:10][SETUP] dataset at /kaggle/input/datasets/anonymousguy011/thirdangle-ft-v1; manifest hashes ALL MATCH\n"}
+,{"stream_name":"stdout","time":53.091864483,"data":"[19:14:10][SETUP] items: train 1000 val 200 T1 40 T2 100 T3 40 T4blank 140\n"}
+,{"stream_name":"stdout","time":53.223169817,"data":"[19:14:10][SETUP] downloading Qwen/Qwen3.5-4B\n"}
+,{"stream_name":"stderr","time":53.715078253,"data":"\rFetching 14 files:   0%|          | 0/14 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":98.592707729,"data":"\rFetching 14 files:   7%|▋         | 1/14 [00:00\u003c00:01,  8.06it/s]\rFetching 14 files:  43%|████▎     | 6/14 [00:00\u003c00:00, 29.70it/s]\rFetching 14 files:  79%|███████▊  | 11/14 [00:00\u003c00:00, 27.03it/s]\rFetching 14 files:  86%|████████▌ | 12/14 [00:20\u003c00:00, 27.03it/s]\rFetching 14 files:  93%|█████████▎| 13/14 [00:44\u003c00:05,  5.37s/it]\rFetching 14 files: 100%|██████████| 14/14 [00:44\u003c00:00,  4.62s/it]\rFetching 14 files: 100%|██████████| 14/14 [00:44\u003c00:00,  3.21s/it]\n"}
+,{"stream_name":"stderr","time":99.553335013,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":110.914111144,"data":"\rLoading weights:   0%|          | 0/723 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/723 [00:01\u003c21:11,  1.76s/it]\rLoading weights:  16%|█▋        | 118/723 [00:01\u003c00:06, 87.89it/s]\rLoading weights:  25%|██▌       | 183/723 [00:02\u003c00:05, 91.43it/s]\rLoading weights:  31%|███       | 223/723 [00:02\u003c00:05, 97.01it/s]\rLoading weights:  35%|███▍      | 252/723 [00:03\u003c00:04, 95.62it/s]\rLoading weights:  38%|███▊      | 274/723 [00:03\u003c00:04, 100.30it/s]\rLoading weights:  41%|████      | 293/723 [00:03\u003c00:04, 98.63it/s] \rLoading weights:  43%|████▎     | 309/723 [00:03\u003c00:04, 101.86it/s]\rLoading weights:  45%|████▌     | 326/723 [00:03\u003c00:03, 101.98it/s]\rLoading weights:  47%|████▋     | 340/723 [00:03\u003c00:03, 107.09it/s]\rLoading weights:  49%|████▉     | 354/723 [00:04\u003c00:03, 110.05it/s]\rLoading weights:  51%|█████     | 367/723 [00:04\u003c00:03, 96.07it/s] \rLoading weights:  53%|█████▎    | 383/723 [00:04\u003c00:03, 98.76it/s]\rLoading weights:  55%|█████▍    | 397/723 [00:04\u003c00:03, 97.04it/s]\rLoading weights:  57%|█████▋    | 412/723 [00:04\u003c00:03, 101.37it/s]\rLoading weights:  60%|█████▉    | 431/723 [00:04\u003c00:02, 120.61it/s]\rLoading weights:  74%|███████▍  | 538/723 [00:04\u003c00:00, 341.92it/s]\rLoading weights:  90%|████████▉ | 648/723 [00:05\u003c00:00, 531.28it/s]\rLoading weights:  99%|█████████▉| 716/723 [00:05\u003c00:00, 563.55it/s]\rLoading weights: 100%|██████████| 723/723 [00:05\u003c00:00, 140.41it/s]\n"}
+,{"stream_name":"stderr","time":112.31491722,"data":"\rFetching 8 files:   0%|          | 0/8 [00:00\u003c?, ?it/s]\rFetching 8 files:  25%|██▌       | 2/8 [00:00\u003c00:00, 16.74it/s]\rFetching 8 files: 100%|██████████| 8/8 [00:00\u003c00:00, 10.90it/s]\rFetching 8 files: 100%|██████████| 8/8 [00:00\u003c00:00, 11.18it/s]\n"}
+,{"stream_name":"stderr","time":115.740489866,"data":"\rFetching 21 files:   0%|          | 0/21 [00:00\u003c?, ?it/s]\rFetching 21 files:   5%|▍         | 1/21 [00:00\u003c00:02,  7.89it/s]\rFetching 21 files:  43%|████▎     | 9/21 [00:00\u003c00:00, 40.52it/s]\rFetching 21 files:  86%|████████▌ | 18/21 [00:00\u003c00:00, 55.58it/s]\rFetching 21 files: 100%|██████████| 21/21 [00:00\u003c00:00, 54.03it/s]\n"}
+,{"stream_name":"stderr","time":120.979993152,"data":"\rFetching 335 files:   0%|          | 0/335 [00:00\u003c?, ?it/s]\rFetching 335 files:   1%|          | 2/335 [00:00\u003c00:23, 13.99it/s]\rFetching 335 files:   3%|▎         | 10/335 [00:00\u003c00:07, 43.09it/s]\rFetching 335 files:   5%|▌         | 18/335 [00:00\u003c00:05, 55.50it/s]\rFetching 335 files:   8%|▊         | 26/335 [00:00\u003c00:05, 61.49it/s]\rFetching 335 files:  10%|█         | 34/335 [00:00\u003c00:04, 65.44it/s]\rFetching 335 files:  13%|█▎        | 42/335 [00:00\u003c00:04, 67.74it/s]\rFetching 335 files:  15%|█▍        | 50/335 [00:00\u003c00:04, 69.17it/s]\rFetching 335 files:  17%|█▋        | 58/335 [00:00\u003c00:03, 69.63it/s]\rFetching 335 files:  20%|█▉        | 66/335 [00:01\u003c00:03, 69.62it/s]\rFetching 335 files:  22%|██▏       | 73/335 [00:01\u003c00:03, 66.36it/s]\rFetching 335 files:  24%|██▍       | 80/335 [00:01\u003c00:04, 62.70it/s]\rFetching 335 files:  26%|██▌       | 87/335 [00:01\u003c00:04, 61.89it/s]\rFetching 335 files:  28%|██▊       | 95/335 [00:01\u003c00:03, 64.67it/s]\rFetching 335 files:  31%|███       | 103/335 [00:01\u003c00:03, 66.74it/s]\rFetching 335 files:  33%|███▎      | 111/335 [00:01\u003c00:03, 68.31it/s]\rFetching 335 files:  36%|███▌      | 119/335 [00:01\u003c00:03, 68.43it/s]\rFetching 335 files:  38%|███▊      | 127/335 [00:01\u003c00:02, 69.59it/s]\rFetching 335 files:  40%|████      | 135/335 [00:02\u003c00:02, 70.16it/s]\rFetching 335 files:  43%|████▎     | 143/335 [00:02\u003c00:02, 69.97it/s]\rFetching 335 files:  45%|████▌     | 151/335 [00:02\u003c00:02, 67.57it/s]\rFetching 335 files:  47%|████▋     | 158/335 [00:02\u003c00:02, 67.93it/s]\rFetching 335 files:  50%|████▉     | 166/335 [00:02\u003c00:02, 69.73it/s]\rFetching 335 files:  52%|█████▏    | 174/335 [00:02\u003c00:02, 66.92it/s]\rFetching 335 files:  54%|█████▍    | 182/335 [00:02\u003c00:02, 67.78it/s]\rFetching 335 files:  57%|█████▋    | 190/335 [00:02\u003c00:02, 69.45it/s]\rFetching 335 files:  59%|█████▉    | 198/335 [00:02\u003c00:01, 70.25it/s]\rFetching 335 files:  61%|██████▏   | 206/335 [00:03\u003c00:01, 69.10it/s]\rFetching 335 files:  64%|██████▍   | 214/335 [00:03\u003c00:01, 69.52it/s]\rFetching 335 files:  66%|██████▋   | 222/335 [00:03\u003c00:01, 70.26it/s]\rFetching 335 files:  69%|██████▊   | 230/335 [00:03\u003c00:01, 70.11it/s]\rFetching 335 files:  71%|███████   | 238/335 [00:03\u003c00:01, 70.94it/s]\rFetching 335 files:  73%|███████▎  | 246/335 [00:03\u003c00:01, 71.84it/s]\rFetching 335 files:  76%|███████▌  | 254/335 [00:03\u003c00:01, 72.02it/s]\rFetching 335 files:  78%|███████▊  | 262/335 [00:03\u003c00:01, 71.52it/s]\rFetching 335 files:  81%|████████  | 270/335 [00:04\u003c00:00, 71.10it/s]\rFetching 335 files:  83%|████████▎ | 278/335 [00:04\u003c00:00, 70.18it/s]\rFetching 335 files:  85%|████████▌ | 286/335 [00:04\u003c00:00, 68.16it/s]\rFetching 335 files:  87%|████████▋ | 293/335 [00:04\u003c00:00, 66.05it/s]\rFetching 335 files:  90%|████████▉ | 300/335 [00:04\u003c00:00, 63.71it/s]\rFetching 335 files:  92%|█████████▏| 307/335 [00:04\u003c00:00, 62.04it/s]\rFetching 335 files:  94%|█████████▎| 314/335 [00:04\u003c00:00, 60.90it/s]\rFetching 335 files:  96%|█████████▌| 322/335 [00:04\u003c00:00, 62.94it/s]\rFetching 335 files:  99%|█████████▊| 330/335 [00:04\u003c00:00, 65.62it/s]\rFetching 335 files: 100%|██████████| 335/335 [00:04\u003c00:00, 67.06it/s]\n"}
+,{"stream_name":"stderr","time":123.880771819,"data":"\rFetching 21 files:   0%|          | 0/21 [00:00\u003c?, ?it/s]\rFetching 21 files: 100%|██████████| 21/21 [00:00\u003c00:00, 1297.47it/s]\n"}
+,{"stream_name":"stderr","time":124.089363506,"data":"\rFetching 335 files:   0%|          | 0/335 [00:00\u003c?, ?it/s]\rFetching 335 files:  46%|████▋     | 155/335 [00:00\u003c00:00, 1530.52it/s]\rFetching 335 files:  98%|█████████▊| 327/335 [00:00\u003c00:00, 1612.04it/s]\rFetching 335 files: 100%|██████████| 335/335 [00:00\u003c00:00, 1624.28it/s]\n"}
+,{"stream_name":"stderr","time":124.847547229,"data":"\rFetching 21 files:   0%|          | 0/21 [00:00\u003c?, ?it/s]\rFetching 21 files: 100%|██████████| 21/21 [00:00\u003c00:00, 1398.48it/s]\n"}
+,{"stream_name":"stderr","time":130.614078865,"data":"\rFetching 43 files:   0%|          | 0/43 [00:00\u003c?, ?it/s]\rFetching 43 files:   2%|▏         | 1/43 [00:00\u003c00:05,  7.65it/s]\rFetching 43 files:  21%|██        | 9/43 [00:00\u003c00:00, 44.35it/s]\rFetching 43 files:  37%|███▋      | 16/43 [00:00\u003c00:00, 52.69it/s]\rFetching 43 files:  53%|█████▎    | 23/43 [00:00\u003c00:00, 56.16it/s]\rFetching 43 files:  70%|██████▉   | 30/43 [00:00\u003c00:00, 58.02it/s]\rFetching 43 files:  86%|████████▌ | 37/43 [00:00\u003c00:00, 60.00it/s]\rFetching 43 files: 100%|██████████| 43/43 [00:05\u003c00:00,  8.36it/s]\n"}
+,{"stream_name":"stderr","time":136.27380222,"data":"\rFetching 21 files:   0%|          | 0/21 [00:00\u003c?, ?it/s]\rFetching 21 files: 100%|██████████| 21/21 [00:00\u003c00:00, 1312.87it/s]\n"}
+,{"stream_name":"stderr","time":136.305985959,"data":"\rFetching 43 files:   0%|          | 0/43 [00:00\u003c?, ?it/s]\rFetching 43 files: 100%|██████████| 43/43 [00:00\u003c00:00, 1570.76it/s]\n"}
+,{"stream_name":"stderr","time":136.939374784,"data":"\rFetching 21 files:   0%|          | 0/21 [00:00\u003c?, ?it/s]\rFetching 21 files: 100%|██████████| 21/21 [00:00\u003c00:00, 1293.99it/s]\n"}
+,{"stream_name":"stderr","time":137.148040581,"data":"\rFetching 335 files:   0%|          | 0/335 [00:00\u003c?, ?it/s]\rFetching 335 files:  46%|████▋     | 155/335 [00:00\u003c00:00, 1541.43it/s]\rFetching 335 files:  97%|█████████▋| 326/335 [00:00\u003c00:00, 1626.05it/s]\rFetching 335 files: 100%|██████████| 335/335 [00:00\u003c00:00, 1626.36it/s]\n"}
+,{"stream_name":"stderr","time":137.46875091,"data":"\rFetching 8 files:   0%|          | 0/8 [00:00\u003c?, ?it/s]\rFetching 8 files: 100%|██████████| 8/8 [00:00\u003c00:00, 1270.71it/s]\n"}
+,{"stream_name":"stdout","time":137.481793625,"data":"[19:15:35][SETUP] model loaded in fp16 (32 text layers), GPU mem 9.1 GB\n"}
+,{"stream_name":"stdout","time":137.481814967,"data":"[19:15:35][SETUP] settings: max image tokens 700, fp16 compute, sdpa attention\n"}
+,{"stream_name":"stdout","time":137.484329296,"data":"[19:15:35][BASE] == base: T2 chain\n"}
+,{"stream_name":"stderr","time":138.192328751,"data":"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`\n"}
+,{"stream_name":"stderr","time":138.192388495,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":296.232865393,"data":"[19:18:13][BASE] chain 8/100 acc so far 0.00 (159s)\n"}
+,{"stream_name":"stderr","time":296.855518205,"data":"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`\n"}
+,{"stream_name":"stderr","time":296.855557523,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":330.992213724,"data":"[19:18:48][BASE] chain 16/100 acc so far 0.00 (194s)\n"}
+,{"stream_name":"stdout","time":365.410567988,"data":"[19:19:23][BASE] chain 24/100 acc so far 0.00 (228s)\n"}
+,{"stream_name":"stdout","time":394.000901995,"data":"[19:19:51][BASE] chain 32/100 acc so far 0.00 (257s)\n"}
+,{"stream_name":"stdout","time":418.53970862,"data":"[19:20:16][BASE] chain 40/100 acc so far 0.00 (281s)\n"}
+,{"stream_name":"stdout","time":443.207042703,"data":"[19:20:40][BASE] chain 48/100 acc so far 0.00 (306s)\n"}
+,{"stream_name":"stdout","time":472.199774187,"data":"[19:21:09][BASE] chain 56/100 acc so far 0.00 (335s)\n"}
+,{"stream_name":"stdout","time":506.649216784,"data":"[19:21:44][BASE] chain 64/100 acc so far 0.00 (369s)\n"}
+,{"stream_name":"stdout","time":541.194865156,"data":"[19:22:18][BASE] chain 72/100 acc so far 0.00 (404s)\n"}
+,{"stream_name":"stdout","time":569.559594649,"data":"[19:22:47][BASE] chain 80/100 acc so far 0.00 (432s)\n"}
+,{"stream_name":"stdout","time":604.028820758,"data":"[19:23:21][BASE] chain 88/100 acc so far 0.00 (467s)\n"}
+,{"stream_name":"stdout","time":638.45440444,"data":"[19:23:56][BASE] chain 96/100 acc so far 0.00 (501s)\n"}
+,{"stream_name":"stdout","time":665.602071437,"data":"[19:24:23][BASE] chain 100/100 acc so far 0.00 (528s)\n"}
+,{"stream_name":"stdout","time":665.619600086,"data":"[19:24:23][BASE] == base: T4 blank chain\n"}
+,{"stream_name":"stderr","time":665.621816212,"data":"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`\n"}
+,{"stream_name":"stderr","time":665.62183677,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":693.406622569,"data":"[19:24:51][BASE] chain blank 8/140 acc so far 0.00 (28s)\n"}
+,{"stream_name":"stdout","time":721.174797214,"data":"[19:25:18][BASE] chain blank 16/140 acc so far 0.00 (56s)\n"}
+,{"stream_name":"stdout","time":744.613945218,"data":"[19:25:42][BASE] chain blank 24/140 acc so far 0.00 (79s)\n"}
+,{"stream_name":"stdout","time":772.343358618,"data":"[19:26:10][BASE] chain blank 32/140 acc so far 0.00 (107s)\n"}
+,{"stream_name":"stdout","time":795.858719092,"data":"[19:26:33][BASE] chain blank 40/140 acc so far 0.00 (130s)\n"}
+,{"stream_name":"stdout","time":816.824952442,"data":"[19:26:54][BASE] chain blank 48/140 acc so far 0.00 (151s)\n"}
+,{"stream_name":"stdout","time":837.774921338,"data":"[19:27:15][BASE] chain blank 56/140 acc so far 0.00 (172s)\n"}
+,{"stream_name":"stdout","time":858.743292527,"data":"[19:27:36][BASE] chain blank 64/140 acc so far 0.00 (193s)\n"}
+,{"stream_name":"stdout","time":886.508584343,"data":"[19:28:04][BASE] chain blank 72/140 acc so far 0.00 (221s)\n"}
+,{"stream_name":"stdout","time":920.386841585,"data":"[19:28:38][BASE] chain blank 80/140 acc so far 0.00 (255s)\n"}
+,{"stream_name":"stdout","time":954.219821539,"data":"[19:29:11][BASE] chain blank 88/140 acc so far 0.00 (289s)\n"}
+,{"stream_name":"stdout","time":981.885483252,"data":"[19:29:39][BASE] chain blank 96/140 acc so far 0.00 (316s)\n"}
+,{"stream_name":"stdout","time":1010.038992105,"data":"[19:30:07][BASE] chain blank 104/140 acc so far 0.00 (344s)\n"}
+,{"stream_name":"stdout","time":1038.202829024,"data":"[19:30:35][BASE] chain blank 112/140 acc so far 0.00 (373s)\n"}
+,{"stream_name":"stdout","time":1061.718266141,"data":"[19:30:59][BASE] chain blank 120/140 acc so far 0.00 (396s)\n"}
+,{"stream_name":"stdout","time":1089.356305079,"data":"[19:31:27][BASE] chain blank 128/140 acc so far 0.00 (424s)\n"}
+,{"stream_name":"stdout","time":1116.990238408,"data":"[19:31:54][BASE] chain blank 136/140 acc so far 0.00 (451s)\n"}
+,{"stream_name":"stdout","time":1137.123733585,"data":"[19:32:14][BASE] chain blank 140/140 acc so far 0.00 (472s)\n"}
+,{"stream_name":"stdout","time":1137.146546717,"data":"[19:32:14][BASE] == base: T1 chain\n"}
+,{"stream_name":"stdout","time":1165.714131528,"data":"[19:32:43][BASE] chain 8/40 acc so far 0.00 (29s)\n"}
+,{"stream_name":"stdout","time":1194.131054135,"data":"[19:33:11][BASE] chain 16/40 acc so far 0.00 (57s)\n"}
+,{"stream_name":"stdout","time":1222.627693527,"data":"[19:33:40][BASE] chain 24/40 acc so far 0.00 (85s)\n"}
+,{"stream_name":"stdout","time":1250.994975256,"data":"[19:34:08][BASE] chain 32/40 acc so far 0.00 (114s)\n"}
+,{"stream_name":"stdout","time":1279.154934287,"data":"[19:34:36][BASE] chain 40/40 acc so far 0.00 (142s)\n"}
+,{"stream_name":"stdout","time":1279.185658459,"data":"[19:34:36][BASE] == base: T3 chain (scale, unseen task)\n"}
+,{"stream_name":"stdout","time":1306.759776247,"data":"[19:35:04][BASE] chain 8/40 acc so far 0.00 (28s)\n"}
+,{"stream_name":"stdout","time":1334.064398371,"data":"[19:35:31][BASE] chain 16/40 acc so far 0.00 (55s)\n"}
+,{"stream_name":"stdout","time":1360.79395552,"data":"[19:35:58][BASE] chain 24/40 acc so far 0.04 (82s)\n"}
+,{"stream_name":"stdout","time":1387.861056983,"data":"[19:36:25][BASE] chain 32/40 acc so far 0.03 (109s)\n"}
+,{"stream_name":"stdout","time":1414.779599858,"data":"[19:36:52][BASE] chain 40/40 acc so far 0.03 (136s)\n"}
+,{"stream_name":"stdout","time":1414.815967117,"data":"[19:36:52][BASE] base summary: {\"t2_chain\": 0.0, \"t4_blank\": 0.0, \"t1_chain\": 0.0, \"t3_chain\": 0.025}\n"}
+,{"stream_name":"stdout","time":1414.818536745,"data":"[19:36:52][BASE] G2 most-common-answer baseline on T2: answer 84 -\u003e 0.04\n"}
+,{"stream_name":"stdout","time":1438.871711319,"data":"[19:37:16][BASE] chain 4/50 acc so far 0.00 (24s)\n"}
+,{"stream_name":"stdout","time":1462.800923262,"data":"[19:37:40][BASE] chain 8/50 acc so far 0.00 (48s)\n"}
+,{"stream_name":"stdout","time":1480.147278578,"data":"[19:37:57][BASE] chain 12/50 acc so far 0.00 (65s)\n"}
+,{"stream_name":"stdout","time":1504.016981497,"data":"[19:38:21][BASE] chain 16/50 acc so far 0.00 (89s)\n"}
+,{"stream_name":"stdout","time":1527.935184716,"data":"[19:38:45][BASE] chain 20/50 acc so far 0.00 (113s)\n"}
+,{"stream_name":"stdout","time":1551.848289161,"data":"[19:39:09][BASE] chain 24/50 acc so far 0.00 (137s)\n"}
+,{"stream_name":"stdout","time":1575.667393998,"data":"[19:39:33][BASE] chain 28/50 acc so far 0.00 (161s)\n"}
+,{"stream_name":"stdout","time":1599.427139338,"data":"[19:39:57][BASE] chain 32/50 acc so far 0.00 (185s)\n"}
+,{"stream_name":"stdout","time":1623.420723635,"data":"[19:40:21][BASE] chain 36/50 acc so far 0.00 (209s)\n"}
+,{"stream_name":"stdout","time":1647.273993545,"data":"[19:40:45][BASE] chain 40/50 acc so far 0.00 (232s)\n"}
+,{"stream_name":"stdout","time":1671.042190944,"data":"[19:41:08][BASE] chain 44/50 acc so far 0.00 (256s)\n"}
+,{"stream_name":"stdout","time":1695.241103568,"data":"[19:41:32][BASE] chain 48/50 acc so far 0.00 (280s)\n"}
+,{"stream_name":"stdout","time":1719.037346268,"data":"[19:41:56][BASE] chain 50/50 acc so far 0.00 (304s)\n"}
+,{"stream_name":"stdout","time":1719.048523695,"data":"[19:41:56][BASE] G6 noise floor: 1/50 answers changed on a repeat\n"}
+,{"stream_name":"stdout","time":1719.048542012,"data":"[19:41:56][BASE] G1: base T2 0.0 vs blank T4 0.0\n"}
+,{"stream_name":"stderr","time":1719.073713252,"data":"/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.\n"}
+,{"stream_name":"stderr","time":1719.073732714,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":1719.484426446,"data":"[19:41:57][TRAIN] LoRA r16/a32/d0.05 on 128 modules, trainable params 21.2M, adapter dtype torch.float32\n"}
+,{"stream_name":"stderr","time":1719.485618658,"data":"/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.\n"}
+,{"stream_name":"stderr","time":1719.485635205,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1719.581871341,"data":"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`\n"}
+,{"stream_name":"stderr","time":1719.581899639,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":1719.627905379,"data":"[19:41:57][TRAIN] example 0 target:\n"}
+,{"stream_name":"stdout","time":1719.627934735,"data":"QUADRANT 1 (3 o'clock to 6 o'clock): 22\n"}
+,{"stream_name":"stdout","time":1719.627939022,"data":"QUADRANT 2 (6 o'clock to 9 o'clock): 22\n"}
+,{"stream_name":"stdout","time":1719.627942853,"data":"QUADRANT 3 (9 o'clock to 12 o'clock): 21\n"}
+,{"stream_name":"stdout","time":1719.627946543,"data":"QUADRANT 4 (12 o'clock to 3 o'clock): 23\n"}
+,{"stream_name":"stdout","time":1719.627950283,"data":"ANSWER: 88\n"}
+,{"stream_name":"stdout","time":1719.631366307,"data":"[19:41:57][TRAIN] example 0: 845 tokens, 86 target tokens trained, loss only on those\n"}
+,{"stream_name":"stdout","time":1719.631377631,"data":"[19:41:57][TRAIN] 62 optimizer steps x 16 items, lr 1e-4 cosine warmup 20\n"}
+,{"stream_name":"stderr","time":1719.855832398,"data":"[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.\n"}
+,{"stream_name":"stderr","time":1929.08010526,"data":"/kaggle/src/script.py:372: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stderr","time":1929.0801924,"data":"Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stderr","time":1929.080198507,"data":"  scaler.scale(loss).backward(); loss_acc += float(loss)\n"}
+,{"stream_name":"stderr","time":1929.136105479,"data":"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`\n"}
+,{"stream_name":"stderr","time":1929.136134514,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":1975.690049916,"data":"[19:46:13][TRAIN] step 1/62 loss 0.3080 gnorm 3.45 lr 1.00e-05 elapsed 4.3m eta 260.3m mem 12.0GB\n"}
+,{"stream_name":"stdout","time":2024.051217944,"data":"[19:47:01][TRAIN] step 2/62 loss 0.2913 gnorm 3.28 lr 1.50e-05 elapsed 5.1m eta 152.2m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2072.671088008,"data":"[19:47:50][TRAIN] step 3/62 loss 0.2448 gnorm 2.58 lr 2.00e-05 elapsed 5.9m eta 115.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2120.910062861,"data":"[19:48:38][TRAIN] step 4/62 loss 0.1746 gnorm 1.39 lr 2.50e-05 elapsed 6.7m eta 97.0m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2169.371400933,"data":"[19:49:27][TRAIN] step 5/62 loss 0.1331 gnorm 0.89 lr 3.00e-05 elapsed 7.5m eta 85.4m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2218.015384224,"data":"[19:50:15][TRAIN] step 6/62 loss 0.0963 gnorm 0.54 lr 3.50e-05 elapsed 8.3m eta 77.5m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2266.296261429,"data":"[19:51:04][TRAIN] step 7/62 loss 0.0969 gnorm 0.34 lr 4.00e-05 elapsed 9.1m eta 71.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2314.622804558,"data":"[19:51:52][TRAIN] step 8/62 loss 0.0919 gnorm 0.21 lr 4.50e-05 elapsed 9.9m eta 66.9m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2362.879694819,"data":"[19:52:40][TRAIN] step 9/62 loss 0.0855 gnorm 0.17 lr 5.00e-05 elapsed 10.7m eta 63.1m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2411.347868806,"data":"[19:53:29][TRAIN] step 10/62 loss 0.0829 gnorm 0.16 lr 5.50e-05 elapsed 11.5m eta 59.9m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2438.590150442,"data":"[19:53:56][TRAIN]   val loss 0.0694\n"}
+,{"stream_name":"stdout","time":2438.935005257,"data":"[19:53:56][TRAIN]   checkpoint saved at step 10 (resumable)\n"}
+,{"stream_name":"stdout","time":2487.231656483,"data":"[19:54:44][TRAIN] step 11/62 loss 0.0785 gnorm 0.17 lr 6.00e-05 elapsed 12.8m eta 59.3m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2535.597924653,"data":"[19:55:33][TRAIN] step 12/62 loss 0.0768 gnorm 0.17 lr 6.50e-05 elapsed 13.6m eta 56.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2583.806060389,"data":"[19:56:21][TRAIN] step 13/62 loss 0.0829 gnorm 0.29 lr 7.00e-05 elapsed 14.4m eta 54.3m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2632.112488548,"data":"[19:57:09][TRAIN] step 14/62 loss 0.0738 gnorm 0.19 lr 7.50e-05 elapsed 15.2m eta 52.1m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2680.700179353,"data":"[19:57:58][TRAIN] step 15/62 loss 0.0753 gnorm 0.72 lr 8.00e-05 elapsed 16.0m eta 50.2m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2729.34218979,"data":"[19:58:47][TRAIN] step 16/62 loss 0.0832 gnorm 0.44 lr 8.50e-05 elapsed 16.8m eta 48.4m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2778.000409771,"data":"[19:59:35][TRAIN] step 17/62 loss 0.0876 gnorm 0.81 lr 9.00e-05 elapsed 17.6m eta 46.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2826.445826126,"data":"[20:00:24][TRAIN] step 18/62 loss 0.0603 gnorm 0.69 lr 9.50e-05 elapsed 18.4m eta 45.1m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2874.814134802,"data":"[20:01:12][TRAIN] step 19/62 loss 0.0720 gnorm 0.21 lr 1.00e-04 elapsed 19.3m eta 43.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2923.4572582,"data":"[20:02:01][TRAIN] step 20/62 loss 0.0624 gnorm 0.23 lr 1.00e-04 elapsed 20.1m eta 42.1m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":2949.258857679,"data":"[20:02:27][TRAIN]   val loss 0.0596\n"}
+,{"stream_name":"stdout","time":2949.778377986,"data":"[20:02:27][TRAIN]   checkpoint saved at step 20 (resumable)\n"}
+,{"stream_name":"stdout","time":2998.025705583,"data":"[20:03:15][TRAIN] step 21/62 loss 0.0707 gnorm 0.66 lr 9.99e-05 elapsed 21.3m eta 41.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3046.457537954,"data":"[20:04:04][TRAIN] step 22/62 loss 0.0622 gnorm 0.38 lr 9.94e-05 elapsed 22.1m eta 40.2m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3095.13792918,"data":"[20:04:52][TRAIN] step 23/62 loss 0.0750 gnorm 0.54 lr 9.87e-05 elapsed 22.9m eta 38.9m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3143.683568058,"data":"[20:05:41][TRAIN] step 24/62 loss 0.0651 gnorm 0.75 lr 9.78e-05 elapsed 23.7m eta 37.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3192.041290118,"data":"[20:06:29][TRAIN] step 25/62 loss 0.0600 gnorm 0.19 lr 9.65e-05 elapsed 24.5m eta 36.3m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3192.337375055,"data":"[20:06:30][TRAIN]   saved adapter_step25 in /kaggle/working\n"}
+,{"stream_name":"stdout","time":3240.721180694,"data":"[20:07:18][TRAIN] step 26/62 loss 0.0759 gnorm 0.76 lr 9.50e-05 elapsed 25.4m eta 35.1m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3289.101561175,"data":"[20:08:06][TRAIN] step 27/62 loss 0.0624 gnorm 0.60 lr 9.33e-05 elapsed 26.2m eta 33.9m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3337.463057635,"data":"[20:08:55][TRAIN] step 28/62 loss 0.0563 gnorm 0.12 lr 9.13e-05 elapsed 27.0m eta 32.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3385.925456799,"data":"[20:09:43][TRAIN] step 29/62 loss 0.0627 gnorm 0.34 lr 8.91e-05 elapsed 27.8m eta 31.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3434.518717486,"data":"[20:10:32][TRAIN] step 30/62 loss 0.0711 gnorm 0.45 lr 8.67e-05 elapsed 28.6m eta 30.5m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3460.314144475,"data":"[20:10:58][TRAIN]   val loss 0.0586\n"}
+,{"stream_name":"stdout","time":3460.785056058,"data":"[20:10:58][TRAIN]   checkpoint saved at step 30 (resumable)\n"}
+,{"stream_name":"stdout","time":3509.27704308,"data":"[20:11:47][TRAIN] step 31/62 loss 0.0612 gnorm 0.38 lr 8.40e-05 elapsed 29.8m eta 29.8m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3557.863298441,"data":"[20:12:35][TRAIN] step 32/62 loss 0.0727 gnorm 0.19 lr 8.12e-05 elapsed 30.6m eta 28.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3606.419663678,"data":"[20:13:24][TRAIN] step 33/62 loss 0.0603 gnorm 0.23 lr 7.82e-05 elapsed 31.4m eta 27.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3654.781329962,"data":"[20:14:12][TRAIN] step 34/62 loss 0.0614 gnorm 0.29 lr 7.50e-05 elapsed 32.3m eta 26.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3703.247508233,"data":"[20:15:00][TRAIN] step 35/62 loss 0.0634 gnorm 0.36 lr 7.17e-05 elapsed 33.1m eta 25.5m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3751.463226502,"data":"[20:15:49][TRAIN] step 36/62 loss 0.0584 gnorm 0.12 lr 6.83e-05 elapsed 33.9m eta 24.5m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3799.844013322,"data":"[20:16:37][TRAIN] step 37/62 loss 0.0574 gnorm 0.11 lr 6.47e-05 elapsed 34.7m eta 23.4m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3848.23001482,"data":"[20:17:25][TRAIN] step 38/62 loss 0.0596 gnorm 0.13 lr 6.11e-05 elapsed 35.5m eta 22.4m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3896.43441403,"data":"[20:18:14][TRAIN] step 39/62 loss 0.0619 gnorm 0.14 lr 5.75e-05 elapsed 36.3m eta 21.4m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3944.754747635,"data":"[20:19:02][TRAIN] step 40/62 loss 0.0598 gnorm 0.24 lr 5.37e-05 elapsed 37.1m eta 20.4m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":3970.506500835,"data":"[20:19:28][TRAIN]   val loss 0.0548\n"}
+,{"stream_name":"stdout","time":3970.969006684,"data":"[20:19:28][TRAIN]   checkpoint saved at step 40 (resumable)\n"}
+,{"stream_name":"stdout","time":4019.501396012,"data":"[20:20:17][TRAIN] step 41/62 loss 0.0656 gnorm 0.23 lr 5.00e-05 elapsed 38.3m eta 19.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4068.022688503,"data":"[20:21:05][TRAIN] step 42/62 loss 0.0578 gnorm 0.16 lr 4.63e-05 elapsed 39.1m eta 18.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4116.380976268,"data":"[20:21:54][TRAIN] step 43/62 loss 0.0656 gnorm 0.12 lr 4.25e-05 elapsed 39.9m eta 17.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4164.847907355,"data":"[20:22:42][TRAIN] step 44/62 loss 0.0606 gnorm 0.15 lr 3.89e-05 elapsed 40.8m eta 16.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4213.381069966,"data":"[20:23:31][TRAIN] step 45/62 loss 0.0571 gnorm 0.19 lr 3.53e-05 elapsed 41.6m eta 15.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4261.650424179,"data":"[20:24:19][TRAIN] step 46/62 loss 0.0632 gnorm 0.17 lr 3.17e-05 elapsed 42.4m eta 14.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4310.194630088,"data":"[20:25:07][TRAIN] step 47/62 loss 0.0596 gnorm 0.16 lr 2.83e-05 elapsed 43.2m eta 13.8m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4358.771443206,"data":"[20:25:56][TRAIN] step 48/62 loss 0.0629 gnorm 0.20 lr 2.50e-05 elapsed 44.0m eta 12.8m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4407.217477422,"data":"[20:26:44][TRAIN] step 49/62 loss 0.0534 gnorm 0.19 lr 2.18e-05 elapsed 44.8m eta 11.9m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4455.682950223,"data":"[20:27:33][TRAIN] step 50/62 loss 0.0570 gnorm 0.12 lr 1.88e-05 elapsed 45.6m eta 10.9m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4481.4115092,"data":"[20:27:59][TRAIN]   val loss 0.0466\n"}
+,{"stream_name":"stdout","time":4481.875441426,"data":"[20:27:59][TRAIN]   checkpoint saved at step 50 (resumable)\n"}
+,{"stream_name":"stdout","time":4482.181037376,"data":"[20:27:59][TRAIN]   saved adapter_step50 in /kaggle/working\n"}
+,{"stream_name":"stdout","time":4530.770592448,"data":"[20:28:48][TRAIN] step 51/62 loss 0.0551 gnorm 0.13 lr 1.60e-05 elapsed 46.9m eta 10.1m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4579.187773683,"data":"[20:29:36][TRAIN] step 52/62 loss 0.0523 gnorm 0.11 lr 1.33e-05 elapsed 47.7m eta 9.2m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4627.627814745,"data":"[20:30:25][TRAIN] step 53/62 loss 0.0545 gnorm 0.22 lr 1.09e-05 elapsed 48.5m eta 8.2m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4676.237065866,"data":"[20:31:13][TRAIN] step 54/62 loss 0.0600 gnorm 0.20 lr 8.69e-06 elapsed 49.3m eta 7.3m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4724.666199372,"data":"[20:32:02][TRAIN] step 55/62 loss 0.0547 gnorm 0.17 lr 6.70e-06 elapsed 50.1m eta 6.4m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4773.173757611,"data":"[20:32:50][TRAIN] step 56/62 loss 0.0533 gnorm 0.13 lr 4.95e-06 elapsed 50.9m eta 5.5m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4821.698829825,"data":"[20:33:39][TRAIN] step 57/62 loss 0.0511 gnorm 0.17 lr 3.46e-06 elapsed 51.7m eta 4.5m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4870.067933429,"data":"[20:34:27][TRAIN] step 58/62 loss 0.0576 gnorm 0.18 lr 2.22e-06 elapsed 52.5m eta 3.6m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4918.445027874,"data":"[20:35:16][TRAIN] step 59/62 loss 0.0563 gnorm 0.25 lr 1.25e-06 elapsed 53.3m eta 2.7m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4967.047412542,"data":"[20:36:04][TRAIN] step 60/62 loss 0.0533 gnorm 0.13 lr 5.58e-07 elapsed 54.1m eta 1.8m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":4992.922128234,"data":"[20:36:30][TRAIN]   val loss 0.0452\n"}
+,{"stream_name":"stdout","time":4993.415800713,"data":"[20:36:31][TRAIN]   checkpoint saved at step 60 (resumable)\n"}
+,{"stream_name":"stdout","time":5042.080880162,"data":"[20:37:19][TRAIN] step 61/62 loss 0.0505 gnorm 0.20 lr 1.40e-07 elapsed 55.4m eta 0.9m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":5090.738160254,"data":"[20:38:08][TRAIN] step 62/62 loss 0.0555 gnorm 0.15 lr 0.00e+00 elapsed 56.2m eta 0.0m mem 12.1GB\n"}
+,{"stream_name":"stdout","time":5116.480246484,"data":"[20:38:34][TRAIN]   val loss 0.0452\n"}
+,{"stream_name":"stdout","time":5116.953937439,"data":"[20:38:34][TRAIN]   checkpoint saved at step 62 (resumable)\n"}
+,{"stream_name":"stdout","time":5117.242488136,"data":"[20:38:34][TRAIN]   saved adapter_step62 in /kaggle/working\n"}
+,{"stream_name":"stdout","time":5117.265040139,"data":"[20:38:35][TUNED] == tuned: T2 chain\n"}
+,{"stream_name":"stdout","time":5132.994362211,"data":"[20:38:50][TUNED] chain 8/100 acc so far 0.00 (16s)\n"}
+,{"stream_name":"stdout","time":5148.668519188,"data":"[20:39:06][TUNED] chain 16/100 acc so far 0.06 (31s)\n"}
+,{"stream_name":"stdout","time":5164.365858768,"data":"[20:39:22][TUNED] chain 24/100 acc so far 0.08 (47s)\n"}
+,{"stream_name":"stdout","time":5179.467851742,"data":"[20:39:37][TUNED] chain 32/100 acc so far 0.12 (62s)\n"}
+,{"stream_name":"stdout","time":5195.102614369,"data":"[20:39:52][TUNED] chain 40/100 acc so far 0.10 (78s)\n"}
+,{"stream_name":"stdout","time":5210.628831664,"data":"[20:40:08][TUNED] chain 48/100 acc so far 0.10 (93s)\n"}
+,{"stream_name":"stdout","time":5225.727834789,"data":"[20:40:23][TUNED] chain 56/100 acc so far 0.09 (108s)\n"}
+,{"stream_name":"stdout","time":5241.378026138,"data":"[20:40:39][TUNED] chain 64/100 acc so far 0.09 (124s)\n"}
+,{"stream_name":"stdout","time":5257.0442458,"data":"[20:40:54][TUNED] chain 72/100 acc so far 0.08 (140s)\n"}
+,{"stream_name":"stdout","time":5272.048665372,"data":"[20:41:09][TUNED] chain 80/100 acc so far 0.09 (155s)\n"}
+,{"stream_name":"stdout","time":5287.722989322,"data":"[20:41:25][TUNED] chain 88/100 acc so far 0.09 (170s)\n"}
+,{"stream_name":"stdout","time":5303.267129232,"data":"[20:41:41][TUNED] chain 96/100 acc so far 0.09 (186s)\n"}
+,{"stream_name":"stdout","time":5314.895217105,"data":"[20:41:52][TUNED] chain 100/100 acc so far 0.10 (198s)\n"}
+,{"stream_name":"stdout","time":5314.89744488,"data":"[20:41:52][TUNED] == tuned: T4 blank chain\n"}
+,{"stream_name":"stdout","time":5329.43588075,"data":"[20:42:07][TUNED] chain blank 8/140 acc so far 0.00 (15s)\n"}
+,{"stream_name":"stdout","time":5344.470150692,"data":"[20:42:22][TUNED] chain blank 16/140 acc so far 0.00 (30s)\n"}
+,{"stream_name":"stdout","time":5359.429522131,"data":"[20:42:37][TUNED] chain blank 24/140 acc so far 0.00 (45s)\n"}
+,{"stream_name":"stdout","time":5374.081881957,"data":"[20:42:51][TUNED] chain blank 32/140 acc so far 0.00 (59s)\n"}
+,{"stream_name":"stdout","time":5388.97095765,"data":"[20:43:06][TUNED] chain blank 40/140 acc so far 0.00 (74s)\n"}
+,{"stream_name":"stdout","time":5404.025708063,"data":"[20:43:21][TUNED] chain blank 48/140 acc so far 0.00 (89s)\n"}
+,{"stream_name":"stdout","time":5419.052140062,"data":"[20:43:36][TUNED] chain blank 56/140 acc so far 0.00 (104s)\n"}
+,{"stream_name":"stdout","time":5434.249988793,"data":"[20:43:51][TUNED] chain blank 64/140 acc so far 0.00 (119s)\n"}
+,{"stream_name":"stdout","time":5448.854323897,"data":"[20:44:06][TUNED] chain blank 72/140 acc so far 0.00 (134s)\n"}
+,{"stream_name":"stdout","time":5463.996462185,"data":"[20:44:21][TUNED] chain blank 80/140 acc so far 0.00 (149s)\n"}
+,{"stream_name":"stdout","time":5479.025776603,"data":"[20:44:36][TUNED] chain blank 88/140 acc so far 0.00 (164s)\n"}
+,{"stream_name":"stdout","time":5493.949053207,"data":"[20:44:51][TUNED] chain blank 96/140 acc so far 0.00 (179s)\n"}
+,{"stream_name":"stdout","time":5509.301880672,"data":"[20:45:07][TUNED] chain blank 104/140 acc so far 0.00 (194s)\n"}
+,{"stream_name":"stdout","time":5524.780531422,"data":"[20:45:22][TUNED] chain blank 112/140 acc so far 0.00 (210s)\n"}
+,{"stream_name":"stdout","time":5539.663622226,"data":"[20:45:37][TUNED] chain blank 120/140 acc so far 0.00 (225s)\n"}
+,{"stream_name":"stdout","time":5554.703560608,"data":"[20:45:52][TUNED] chain blank 128/140 acc so far 0.00 (240s)\n"}
+,{"stream_name":"stdout","time":5569.687983126,"data":"[20:46:07][TUNED] chain blank 136/140 acc so far 0.00 (255s)\n"}
+,{"stream_name":"stdout","time":5580.882301226,"data":"[20:46:18][TUNED] chain blank 140/140 acc so far 0.00 (266s)\n"}
+,{"stream_name":"stdout","time":5580.88456033,"data":"[20:46:18][TUNED] == tuned: T1 chain\n"}
+,{"stream_name":"stdout","time":5595.906962803,"data":"[20:46:33][TUNED] chain 8/40 acc so far 0.12 (15s)\n"}
+,{"stream_name":"stdout","time":5611.110116965,"data":"[20:46:48][TUNED] chain 16/40 acc so far 0.12 (30s)\n"}
+,{"stream_name":"stdout","time":5626.272406478,"data":"[20:47:04][TUNED] chain 24/40 acc so far 0.25 (45s)\n"}
+,{"stream_name":"stdout","time":5641.22139321,"data":"[20:47:18][TUNED] chain 32/40 acc so far 0.19 (60s)\n"}
+,{"stream_name":"stdout","time":5656.344185904,"data":"[20:47:34][TUNED] chain 40/40 acc so far 0.17 (75s)\n"}
+,{"stream_name":"stdout","time":5656.354840778,"data":"[20:47:34][TUNED] == tuned: T3 chain (scale, unseen task)\n"}
+,{"stream_name":"stdout","time":5664.057406629,"data":"[20:47:41][TUNED] chain 8/40 acc so far 0.38 (8s)\n"}
+,{"stream_name":"stdout","time":5671.878591689,"data":"[20:47:49][TUNED] chain 16/40 acc so far 0.31 (16s)\n"}
+,{"stream_name":"stdout","time":5679.042809464,"data":"[20:47:56][TUNED] chain 24/40 acc so far 0.33 (23s)\n"}
+,{"stream_name":"stdout","time":5686.814237463,"data":"[20:48:04][TUNED] chain 32/40 acc so far 0.34 (30s)\n"}
+,{"stream_name":"stdout","time":5694.283618638,"data":"[20:48:12][TUNED] chain 40/40 acc so far 0.33 (38s)\n"}
+,{"stream_name":"stdout","time":5694.294178303,"data":"[20:48:12][TUNED] tuned summary: {\"t2_chain\": 0.1, \"t4_blank\": 0.0, \"t1_chain\": 0.175, \"t3_chain\": 0.325}\n"}
+,{"stream_name":"stdout","time":5694.294216263,"data":"[20:48:12][TUNED] == tuned: direct prompt T2\n"}
+,{"stream_name":"stdout","time":5710.101045292,"data":"[20:48:27][TUNED] direct 16/100 acc so far 0.00 (16s)\n"}
+,{"stream_name":"stderr","time":5710.308583623,"data":"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`\n"}
+,{"stream_name":"stderr","time":5710.308620495,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":5723.716919612,"data":"[20:48:41][TUNED] direct 32/100 acc so far 0.00 (29s)\n"}
+,{"stream_name":"stdout","time":5737.865369331,"data":"[20:48:55][TUNED] direct 48/100 acc so far 0.00 (44s)\n"}
+,{"stream_name":"stdout","time":5751.542462326,"data":"[20:49:09][TUNED] direct 64/100 acc so far 0.00 (57s)\n"}
+,{"stream_name":"stdout","time":5765.20113677,"data":"[20:49:22][TUNED] direct 80/100 acc so far 0.00 (71s)\n"}
+,{"stream_name":"stdout","time":5779.230117271,"data":"[20:49:36][TUNED] direct 96/100 acc so far 0.00 (85s)\n"}
+,{"stream_name":"stdout","time":5783.073902928,"data":"[20:49:40][TUNED] direct 100/100 acc so far 0.00 (89s)\n"}
+,{"stream_name":"stdout","time":5783.074828292,"data":"[20:49:40][TUNED] == tuned: direct prompt T1\n"}
+,{"stream_name":"stdout","time":5796.705085378,"data":"[20:49:54][TUNED] direct 16/40 acc so far 0.00 (14s)\n"}
+,{"stream_name":"stdout","time":5810.33541664,"data":"[20:50:08][TUNED] direct 32/40 acc so far 0.00 (27s)\n"}
+,{"stream_name":"stdout","time":5817.283092209,"data":"[20:50:15][TUNED] direct 40/40 acc so far 0.00 (34s)\n"}
+,{"stream_name":"stdout","time":5817.307722234,"data":"[20:50:15][SCORE] T2 chain: base 0.0 -\u003e tuned 0.1 (gain +10.0 pts, McNemar p 0.002)\n"}
+,{"stream_name":"stdout","time":5817.307747733,"data":"[20:50:15][SCORE] blank (T2 items): base None -\u003e tuned None; perception share 0.22 -\u003e 0.9\n"}
+,{"stream_name":"stdout","time":5817.307753011,"data":"[20:50:15][SCORE] S1 False S2 True S3 False S5 True; T3 change +30.0 pts. OUTCOME: No gain\n"}
+,{"stream_name":"stdout","time":5817.307757444,"data":"[20:50:15][LAYERS] 7.2 weight change per layer/module\n"}
+,{"stream_name":"stdout","time":5817.605777643,"data":"[20:50:15][LAYERS] weight change computed for 32 layers\n"}
+,{"stream_name":"stdout","time":5817.605806439,"data":"[20:50:15][LAYERS] 7.1 probes at P1..P4 and PT, base (adapter off) vs tuned (adapter on), plus blank control\n"}
+,{"stream_name":"stdout","time":5817.605855707,"data":"[20:50:15][LAYERS] features for base\n"}
+,{"stream_name":"stdout","time":6122.985607833,"data":"[20:55:20][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6123.29453363,"data":"[20:55:21][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6123.534624182,"data":"[20:55:21][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6123.795033301,"data":"[20:55:21][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6124.032281041,"data":"[20:55:21][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6124.032375726,"data":"[20:55:21][LAYERS] base: best PT layer on T2 {'layer': 31, 'mae': 1.34, 'within1': 0.53}\n"}
+,{"stream_name":"stdout","time":6124.032466218,"data":"[20:55:21][LAYERS] features for tuned\n"}
+,{"stream_name":"stdout","time":6451.729437694,"data":"[21:00:49][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6451.974719207,"data":"[21:00:49][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6452.286729213,"data":"[21:00:50][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6452.540554309,"data":"[21:00:50][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6452.781606001,"data":"[21:00:50][LAYERS] no features for T2_blank; skipped\n"}
+,{"stream_name":"stdout","time":6452.781646093,"data":"[21:00:50][LAYERS] tuned: best PT layer on T2 {'layer': 21, 'mae': 1.22, 'within1': 0.63}\n"}
+,{"stream_name":"stdout","time":6454.87510185,"data":"[21:00:52][DONE] all stages finished in 108 min. Outcome: No gain. Results in /kaggle/working/results\n"}
+,{"stream_name":"stderr","time":6461.785012872,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":6461.78504886,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":6461.99235751,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":6461.992381849,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":6462.77491737,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":6463.751026866,"data":"[NbConvertApp] Writing 458553 bytes to __results__.html\n"}
+]

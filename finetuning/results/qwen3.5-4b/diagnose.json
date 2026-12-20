@@ -1,0 +1,16 @@
+{
+ "base": {
+  "correct": 0.0,
+  "perception": 0.22,
+  "combination": 0.0,
+  "unparsed": 0.78,
+  "n": 100
+ },
+ "tuned": {
+  "correct": 0.1,
+  "perception": 0.9,
+  "combination": 0.0,
+  "unparsed": 0.0,
+  "n": 100
+ }
+}
